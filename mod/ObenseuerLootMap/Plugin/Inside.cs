@@ -14,8 +14,11 @@ namespace ObenseuerLootMap
         InnerDoorData hoveredInner; VertData hoveredVert; Vector2 hoveredInsideAt;
         internal bool InsideHovered { get { return hoveredInner != null || hoveredVert != null; } }
 
+        ConfigEntry<bool> cfgWood;
+
         void BindInsideConfig()
         {
+            cfgWood = Config.Bind("Filters", "TreeDebris", true, "Show trees and wood piles you can chop with an axe on the map.");
             cfgInside = Config.Bind("Filters", "InsideDoorsAndStairs", true, "Show the doors inside buildings (with their lock), stairs, ladders and elevator stops, and tree debris (wood piles to chop with an axe) on the map.");
         }
 
@@ -39,6 +42,7 @@ namespace ObenseuerLootMap
             Color prev = GUI.color;
             foreach (InnerDoorData d in sd.idoors)
             {
+                if (!cfgInside.Value) break;
                 if (!InsideOnFloor(d.y)) continue;
                 Vector2 p = GuiPointOnMap(new Vector3(d.x, d.y, d.z));
                 if (!mapScreenRect.Contains(p)) continue;
@@ -54,6 +58,7 @@ namespace ObenseuerLootMap
             }
             foreach (VertData v in sd.verts)
             {
+                if (v.k == "w" ? !cfgWood.Value : !cfgInside.Value) continue;
                 if (!InsideOnFloor(v.y)) continue;
                 Vector2 p = GuiPointOnMap(new Vector3(v.x, v.y, v.z));
                 if (!mapScreenRect.Contains(p)) continue;

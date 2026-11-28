@@ -1710,7 +1710,7 @@ public partial class LootMapPlugin : BaseUnityPlugin
 		{
 			DrawDoors();
 		}
-		if (cfgEnabled.Value && cfgInside.Value)
+		if (cfgEnabled.Value && (cfgInside.Value || cfgWood.Value))
 		{
 			DrawInside();
 		}
@@ -2107,6 +2107,7 @@ public partial class LootMapPlugin : BaseUnityPlugin
 			cfgShops.Value = GUILayout.Toggle(cfgShops.Value, " " + Loc.T("Shops"), Array.Empty<GUILayoutOption>());
 			cfgDoors.Value = GUILayout.Toggle(cfgDoors.Value, " " + Loc.T("Doors"), Array.Empty<GUILayoutOption>());
 			cfgInside.Value = GUILayout.Toggle(cfgInside.Value, " " + Loc.T("Inside doors, stairs, lifts"), Array.Empty<GUILayoutOption>());
+			cfgWood.Value = GUILayout.Toggle(cfgWood.Value, " " + Loc.T("Tree debris (axe)"), Array.Empty<GUILayoutOption>());
 			cfgFreeOnly.Value = GUILayout.Toggle(cfgFreeOnly.Value, " " + Loc.T("Only free to take"), Array.Empty<GUILayoutOption>());
 			cfgOnlyNow.Value = GUILayout.Toggle(cfgOnlyNow.Value, " " + Loc.T("Searching: only where it is now"), Array.Empty<GUILayoutOption>());
 			cfgAccess.Value = GUILayout.Toggle(cfgAccess.Value, " " + Loc.T("Searching: mark spots behind locked doors"), Array.Empty<GUILayoutOption>());

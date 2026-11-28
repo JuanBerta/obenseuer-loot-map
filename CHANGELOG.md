@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## 0.8.2
+- Mod: new Tree debris (axe) toggle in the panel: marks the trees and wood piles you can chop with an axe (56 trees and wood piles in the open map and the second sewer-side area; some only appear after an event). Website: the Tree debris layer now has its data (it was empty) and includes the trees too.
 - Website: item pages now show shelf life (how long it stays fresh, in a fridge, what it spoils into). Recipes that must be learned now list the books that teach them (Read: LMAO-Tables, magazines, Myconomicon) with how many recipes a reading gives, and a book's page lists the recipes it can teach. Learning from dialogue, pickups in the world and mail is not in the data yet.
 - Website: the shopping list's Trade run now shows the crafting time of the whole list and the profit per hour in OC and RM (crafting time only: no walking, no waiting, no failed crafts).
 - Website: the Tenement cost calculator can now load your save (Globals.tnmt, read in the browser, never uploaded). It fills in what you already have and lists the apartments one by one, so each apartment can have its own target tier (or be left out), then groups the plan by contractor: who builds each step, where to find them on the map, and the items to bring (minus what they already hold for you).
