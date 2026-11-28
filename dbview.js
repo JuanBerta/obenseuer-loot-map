@@ -8,7 +8,7 @@ const IDX = window.OBS_INDEX;
 const SCN = Object.fromEntries(IDX.scenes.map(s => [s.slug, s]));
 const SECTIONS = [
   ['items', 'Items'], ['recipes', 'Recipes'], ['vendors', 'Vendors'], ['tenement', 'Tenement'], ['upgrades', 'Upgrades'],
-  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['best', 'What to craft'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
+  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
 ];
 let DB = null, X = null;                       // raw data, derived indexes
 const V = { sec: 'items', key: null, q: '', f: '', e: '', e2: '', min: '', w: '', sk: '', lv: '', view: 'list', col: '', dir: 1, sort: 'name', lim: 300, init: false };
@@ -335,7 +335,7 @@ function secIcon(k) {
     case 'vendors': return imgIco(placeIcon('One Stop Shop'));
     case 'tenement': case 'upgrades': return imgIco(placeIcon('Tenement'));
     case 'tenants': { const t = DB.tenants.find(t => DB.icons && DB.icons.people && DB.icons.people[t[0]] != null); return t ? pIco(t[0]) : imgIco(placeIcon('Open Homes Company')); }
-    case 'furniture': return imgIco(placeIcon('Möbelmann Furnitures', 'Commercial Furniture Shop'));
+    case 'stations': case 'furniture': return imgIco(placeIcon('Möbelmann Furnitures', 'Commercial Furniture Shop'));
     case 'notes': { const r = Object.keys(DB.items).find(id => DB.items[id][2].includes('Readable')); return r ? iIco(r) : ''; }
   }
   return '';
@@ -463,6 +463,9 @@ const fxLine = id => { const st = DB.items[id] && DB.items[id][9]; if (!st) retu
 // Recipe filter by skill level: up to level N, or the levels you set on the Your skills page
 const lvOk = r => { if (!V.lv) return true; const need = r[4] || 0; return V.lv === 'me' ? need <= lvlOf(r[3]) : need <= +V.lv; };
 // ---------- lists ----------
+let STNREC = null; const stnSoldMemo = {};
+const stnQ = f => f[5] && f[5].length ? Math.max(...f[5].map(x => x[9] || 1)) : 1;   // equipment quality of a workstation
+const stnSold = id => stnSoldMemo[id] != null ? stnSoldMemo[id] : (stnSoldMemo[id] = DB.vendors.some(v => furnSells(v, +id)));
 function rows() {
   const q = V.q.trim().toLowerCase(), m = s => !q || String(s).toLowerCase().includes(q);
   const I = DB.items;
@@ -511,6 +514,20 @@ function rows() {
       .map(v => [v.key, v.n, sceneName(v.sc), vIco(v)]);
     case 'tenants': return RT.r.filter(r => (m(r.n) || r.w.some(m) || r.at.some(m)) && (!V.f || (V.f === 'OC' ? r.oc : V.f === 'RM' ? r.rm : r.sz.includes(V.f))))
       .sort((a, b) => a.n.localeCompare(b.n)).map(r => [r.n, r.n, rentLine(r), pIco(r.n)]);
+    case 'stations': {
+      if (!STNREC) { STNREC = {}; for (const r of DB.recipes) STNREC[r[2]] = (STNREC[r[2]] || 0) + 1; }
+      const mx = parseFloat(V.min) || 0, mq = parseFloat(V.e2) || 0;
+      const oc = f => f[2] + f[3] * 10, nRec = f => (f[4] || []).reduce((a, t) => a + (STNREC[t] || 0), 0);
+      const list = Object.entries(DB.furniture).filter(([id, f]) => f[4] && f[4].length
+        && (m(f[0]) || f[4].some(m) || (f[8] || []).some(m) || (f[9] || []).some(m))
+        && (!V.f || f[4].includes(V.f))
+        && (!V.e || (V.e === 'free' ? oc(f) === 0 : V.e === 'oc' ? f[2] > 0 : V.e === 'rm' ? f[3] > 0 : true))
+        && (!mx || (oc(f) > 0 && oc(f) <= mx)) && (!mq || stnQ(f) >= mq)
+        && (!V.w.includes('s') || stnSold(id)) && (!V.w.includes('p') || powerOf(f).some(e => e[0] === 0)));
+      const cmp = { pricelo: (a, b) => oc(a[1]) - oc(b[1]), pricehi: (a, b) => oc(b[1]) - oc(a[1]), value: (a, b) => oc(b[1]) - oc(a[1]), qual: (a, b) => stnQ(b[1]) - stnQ(a[1]), recipes: (a, b) => nRec(b[1]) - nRec(a[1]) }[V.sort];
+      return list.sort((a, b) => (cmp ? cmp(a, b) : 0) || a[1][0].localeCompare(b[1][0]))
+        .map(([id, f]) => [id, f[0], f[4].join(', ') + ' \u00b7 quality ' + fmt(stnQ(f)) + ' \u00b7 ' + price(f), fIco(id)]);
+    }
     case 'furniture': return Object.entries(DB.furniture).filter(([id, f]) => (m(f[0]) || (f[9] || []).some(m)) && (!V.f || f[1] === V.f))
       .sort(V.sort === 'value' ? (a, b) => (b[1][2] + b[1][3] * 10) - (a[1][2] + a[1][3] * 10) : (a, b) => a[1][0].localeCompare(b[1][0]))
       .map(([id, f]) => [id, f[0], (f[4] && f[4].length ? '⚒ ' : '') + price(f), fIco(id)]);
@@ -538,6 +555,16 @@ const sort = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</
   if (V.sec === 'tenement') return opt(X.itemCats, 'All categories') + sort;
   if (V.sec === 'recipes') return opt(X.rTypes, 'All stations') + recSkillSel() + `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</option>${so('rprofit', 'Best profit at shops')}${so('rhour', 'Best profit per hour')}${so('profit', 'Best craft profit (base values)')}${so('cost', 'Cheapest ingredients')}${so('lvhi', 'Highest skill level needed')}${so('lvlo', 'Lowest skill level needed')}${so('skill', 'Skill (then highest level)')}${so('station', 'Station')}${so('faillo', 'Lowest fail chance')}${so('failhi', 'Highest fail chance')}</select>` + contSel();
   if (V.sec === 'tenants') return `<select id="dbF" aria-label="Filter tenants"><option value="">All tenants</option>${[['Small', 'Accept a small apartment'], ['Medium', 'Accept a medium apartment'], ['Large', 'Accept a large apartment'], ['OC', 'Pay OC'], ['RM', 'Pay RM']].map(([k, t]) => `<option value="${k}" ${V.f === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  if (V.sec === 'stations') {
+    const types = Object.keys(X.furnTypes).filter(k => X.furnTypes[k].some(id => DB.furniture[id] && DB.furniture[id][4] && DB.furniture[id][4].length)).sort();
+    const sortS = `<select id="dbSort" aria-label="Sort"><option value="name">A\u2013Z</option>${so('pricelo', 'Price: low to high')}${so('pricehi', 'Price: high to low')}${so('qual', 'Best quality first')}${so('recipes', 'Most recipes first')}</select>`;
+    const chipsS = [['s', 'Sold in shops'], ['p', 'Needs electricity']].map(([k, t]) => `<button type="button" class="tg${V.w.includes(k) ? ' on' : ''}" data-w="${k}" aria-pressed="${V.w.includes(k)}">${t}</button>`).join('');
+    return opt(types, 'All workstation types') + sortS
+      + `<select id="dbSP" aria-label="Price"><option value="">Any price</option>${[['free', 'No price (not sold)'], ['oc', 'Costs OC'], ['rm', 'Costs RM']].map(([k, t]) => `<option value="${k}" ${V.e === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`
+      + `<select id="dbSQ" aria-label="Minimum quality" title="Equipment quality multiplies the quality of what you craft and cuts the fail chance"><option value="">Any quality</option>${['1', '1.5', '2', '3', '4'].map(q => `<option value="${q}" ${V.e2 === q ? 'selected' : ''}>Quality ${q}+</option>`).join('')}</select>`
+      + `<input id="dbMin" type="number" min="0" step="any" inputmode="decimal" placeholder="Max price (OC)" aria-label="Maximum price in OC (1 RM = 10 OC)" value="${esc(V.min)}">`
+      + `<div class="chips">${chipsS}</div>`;
+  }
   if (V.sec === 'furniture') return opt(X.fCats, 'All categories') + sort;
   if (V.sec === 'vendors') return `<select id="dbF" aria-label="Filter vendors"><option value="">All vendors</option>${[['items', 'Sell items'], ['buys', 'Buy from you'], ['furniture', 'Furniture'], ['vending', 'Vending machines']].map(([k, t]) => `<option value="${k}" ${V.f === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return '';
@@ -559,6 +586,7 @@ const INTRO = {
   upgrades: 'Everything you can build in the tenement: one ladder of tiers per category, with money, materials, build time, requirements and the contractors who can build it.',
   tenants: 'The tenants the game can offer for your apartments: who moves in with them, which apartment sizes they accept, their base rent per rent period and what they demand before moving in.',
   furniture: 'Every piece of furniture, its price, the shops that sell and buy it, and what it lets you craft.',
+  stations: 'Every workstation you can craft at. Search by name or recipe type, and filter by type, price, equipment quality, whether shops sell it and whether it needs electricity. 1 RM = 10 OC.',
   list: 'Recipes you plan to make, with everything you need and where to find it.',
   notes: 'Things in the game data that look wrong or inconsistent. Some may be intentional.',
 };
@@ -573,6 +601,8 @@ function renderSide() {
   const sk = $('#dbSk'); if (sk) sk.onchange = () => { V.sk = sk.value; V.lim = 300; renderList(); };
   const lv = $('#dbLv'); if (lv) lv.onchange = () => { V.lv = lv.value; V.lim = 300; renderList(); };
   const sc = $('#dbCont'); if (sc) sc.onchange = () => { contPick = sc.value; try { localStorage.setItem('obs-cont', contPick); } catch (e) {} clearRP(); renderList(); renderDetail(); };
+  const sp = $('#dbSP'); if (sp) sp.onchange = () => { V.e = sp.value; V.lim = 300; renderList(); };
+  const sq = $('#dbSQ'); if (sq) sq.onchange = () => { V.e2 = sq.value; V.lim = 300; renderList(); };
   const e = $('#dbE'); if (e) e.onchange = () => {
     V.e = e.value; V.lim = 300; if (!V.e) { V.e2 = ''; V.min = ''; }
     V.sort = V.e ? 'eh' : (['eh', 'el', 'ep'].includes(V.sort) ? 'name' : V.sort); renderSide();
@@ -968,7 +998,7 @@ const missing = () => `<div class="card"><h2>Not found</h2><p class="muted">This
 function renderDetail() {
   const el = $('#dbDetail'), k = V.key, bare = BARE.has(V.sec), tbl = tableOn();
   const back = `<a class="dbback${tbl && V.sec === 'items' ? ' show' : ''}" href="#/db/${bare ? 'items' : V.sec}">${tbl && V.sec === 'items' ? '← Back to the table' : '← Back to the list'}</a>`;
-  const home = { upgrades: 'categories', items: 'items', recipes: 'recipes', vendors: 'vendors', tenants: 'tenants', furniture: 'pieces of furniture' };
+  const home = { upgrades: 'categories', items: 'items', recipes: 'recipes', vendors: 'vendors', tenants: 'tenants', furniture: 'pieces of furniture', stations: 'workstations' };
   if (V.sec === 'notes') el.innerHTML = notesCard();
   else if (V.sec === 'list') el.innerHTML = listCard();
   else if (V.sec === 'skills') el.innerHTML = skillsCard();
@@ -976,7 +1006,7 @@ function renderDetail() {
   else if (EXTRA[V.sec]) el.innerHTML = EXTRA[V.sec]();
   else if (k == null && tbl) el.innerHTML = tableCard();
   else if (k == null) el.innerHTML = V.sec === 'tenement' ? tenementHome() : V.sec === 'upgrades' ? upgradesHome() : V.sec === 'vendors' ? vendorsHome() : `<div class="card"><h2>${esc(SECTIONS.find(s => s[0] === V.sec)[1])}</h2><p class="muted">${rows().length} ${home[V.sec]}. Pick one on the left.</p></div>`;
-  else el.innerHTML = { upgrades: upgradeCard, items: itemCard, tenement: itemCard, recipes: recipeCard, vendors: vendorCard, tenants: tenantCard, furniture: furnCard }[V.sec](k);
+  else el.innerHTML = { upgrades: upgradeCard, items: itemCard, tenement: itemCard, recipes: recipeCard, vendors: vendorCard, tenants: tenantCard, furniture: furnCard, stations: furnCard }[V.sec](k);
   if (k != null || bare) el.insertAdjacentHTML('afterbegin', back);
   if (k != null && !bare) { recentAdd(V.sec, k); const c = el.querySelector('.card .dbhead, .card h2'); if (c) c.insertAdjacentHTML('beforeend', '<button type="button" class="copypage" data-copypage title="Copy a link to this page">Copy link</button>'); }
   else if (k == null && !bare && (V.sec === 'items' || V.sec === 'recipes')) { const rc = recentRows(); if (rc) el.insertAdjacentHTML('afterbegin', rc); }

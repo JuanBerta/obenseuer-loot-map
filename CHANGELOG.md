@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## 0.8.2
+- Website: new Workstations section in the database. Search workstations by name or by what they craft, and filter by type, price (free, OC, RM, or a maximum in OC), equipment quality, whether shops sell it and whether it needs electricity. Sort by price, quality or number of recipes.
 - Mod: new Tree debris (axe) toggle in the panel: marks the trees and wood piles you can chop with an axe (56 trees and wood piles in the open map and the second sewer-side area; some only appear after an event). Website: the Tree debris layer now has its data (it was empty) and includes the trees too.
 - Website: item pages now show shelf life (how long it stays fresh, in a fridge, what it spoils into). Recipes that must be learned now list the books that teach them (Read: LMAO-Tables, magazines, Myconomicon) with how many recipes a reading gives, and a book's page lists the recipes it can teach. Learning from dialogue, pickups in the world and mail is not in the data yet.
 - Website: the shopping list's Trade run now shows the crafting time of the whole list and the profit per hour in OC and RM (crafting time only: no walking, no waiting, no failed crafts).
