@@ -1,12 +1,12 @@
 // Adds small icons to headings, labels, tags and the section menu so the database pages read at a glance.
 // It only decorates what is already on the page (it never changes the data) and runs again whenever the page redraws.
 (function () {
-  const H = [['when used', '✨'], ['shelf life', '⏳'], ['every way', '🧭'], ['learned by', '📖'], ['teaches', '📚'],
+  const H = [['how to craft', '\u2692\ufe0f'], ['used to craft', '\ud83d\udd01'], ['when used', '✨'], ['shelf life', '⏳'], ['every way', '🧭'], ['learned by', '📖'], ['teaches', '📚'],
     ['recipes', '🧪'], ['sold by', '🛒'], ['bought by', '💰'], ['dismantling', '🔧'], ['price by quality', '💎'],
     ['profit by quality', '📈'], ['lowest and highest', '📊'], ['trade run', '🚚'], ['workstation', '🛠️'], ['ingredient', '🥕'],
     ['found in', '📦'], ['used in', '🔁'], ['skills', '🎓'], ['other game skills', '🎓'], ['power', '⚡'], ['tree debris', '🪓'],
     ['modifiers', '🎛️'], ['requires', '🔑'], ['makes', '⚒️'], ['loot', '📦'], ['sells', '🛒'], ['buys', '💰']];
-  const L = [['nutrition', '🍖'], ['thirst', '💧'], ['depression', '🧠'], ['health', '❤️'], ['bleeding', '🩸'], ['tiredness', '😴'],
+  const L = [['spoils', '\ud83e\udda0'], ['nutrition', '🍖'], ['thirst', '💧'], ['depression', '🧠'], ['health', '❤️'], ['bleeding', '🩸'], ['tiredness', '😴'],
     ['hygiene', '🧼'], ['alcohol', '🍺'], ['nicotine', '🚬'], ['high', '🍄'], ['smv', '🔮'], ['buy', '🛒'], ['craft', '⚒️'],
     ['loot', '📦'], ['find', '📦'], ['as a group', '🧩'], ['sell', '💰'], ['fresh for', '🌱'], ['in a fridge', '🧊'],
     ['integrity', '🩹'], ['quality', '💎'], ['read', '📖'], ['time', '⏱️'], ['profit', '📈'], ['skill', '🎓']];
