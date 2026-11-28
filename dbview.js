@@ -597,6 +597,26 @@ function renderList() {
 }
 
 // ---------- detail cards ----------
+const lifeTxt = h => h >= 48 ? `${+(h / 24).toFixed(h / 24 >= 10 ? 0 : 1)} d (${Math.round(h)} h)` : `${+h.toFixed(1)} h`;
+// How long it stays fresh: integrity falls by a fixed share per hour (a fridge slows it); when it hits zero it turns into the spoiled item.
+function perishBlock(it) {
+  const p = it[11]; if (!p) return '';
+  const [loss, fr, sp] = p, h = 1 / loss;
+  return `<h3>Shelf life</h3><div class="facts"><span>Fresh for</span><span>${lifeTxt(h)}</span><span>In a fridge</span><span>${fr === 0 ? 'does not spoil' : fr === 1 ? 'same as outside' : lifeTxt(h / fr) + ' <small class="muted">(spoils at ' + Math.round(fr * 100) + '% of that rate)</small>'}</span><span>Integrity loss</span><span>${+(loss * 100).toFixed(3)}% per hour</span>${sp && DB.items[sp] ? `<span>Spoils to</span><span>${il(sp)}</span>` : ''}</div>`;
+}
+// A book or magazine: the recipes it can teach (build_db.py puts the books on each recipe, field 16).
+function teachBlock(id) {
+  const rs = Object.values(X.R).filter(r => (r[16] || []).some(b => b[0] === +id)); if (!rs.length) return '';
+  const b = rs[0][16].find(x => x[0] === +id);
+  return `<h3>Teaches recipes · ${rs.length}</h3><p class="muted">${b[1] && b[2] > 0 ? `Reading it teaches ${b[2]} of these at random (it favours ones you do not know yet).` : 'Reading it teaches all of these.'}</p>${ul(rs.sort((a, c) => a[1].localeCompare(c[1])).slice(0, 80).map(r => `<span>${rl(r[0])}</span><small>${esc(r[3] || '')}${r[4] ? ' ' + r[4] + '+' : ''}</small>`))}${rs.length > 80 ? `<p class="muted">…and ${rs.length - 80} more.</p>` : ''}`;
+}
+// Where a recipe that has to be learned comes from.
+function learnedBy(r) {
+  if (!r[12]) return '';
+  const bk = r[16] || [];
+  const rows = bk.map(([b, n, mx]) => `<span>Read</span><span>${il(b)} <small class="muted">${n ? (mx > 0 ? `teaches ${mx} of its ${n} recipes at random` : `teaches all ${n} of its recipes`) : 'teaches this recipe'}</small></span>`);
+  return `<h3>Learned by</h3>${rows.length ? `<div class="facts">${rows.join('')}</div>` : ''}<p class="muted">${rows.length ? 'Other ways to get it (a dialogue, something lying in the world, mail) are not in this data yet.' : 'No book teaches it. The game hands it out some other way (a dialogue, something lying in the world, mail), which is not in this data yet.'}</p>`;
+}
 function itemCard(id) {
   const it = DB.items[id]; if (!it) return missing();
   const [t, val, cats, desc, stack, eff, grp, wall] = it;
@@ -611,6 +631,7 @@ function itemCard(id) {
     if (st.fx) rows.push(`<span>Special effect</span><span>${esc(st.fx)}${st.fxa ? ' ' + sgn(st.fxa) : ''}</span>`);
     h += `<h3>When used</h3><div class="facts">${rows.join('')}</div><p class="muted">Base values. The game scales depression by your mood, and everything by freshness and quality.</p>`;
   }
+  h += perishBlock(it) + teachBlock(id);
   const mk = [...(X.makes[id] || [])].sort((a, b) => X.R[a][1].localeCompare(X.R[b][1]));
   if (mk.length) h += `<h3>How to craft · ${mk.length}</h3>${mk.map(r => craftBlock(r, id)).join('')}`;
   if (grp.length) h += `<h3>Any of these counts · ${grp.length}</h3>${ul(grp.map(il))}`;
@@ -693,8 +714,8 @@ function recipeCard(id) {
     ${fout.length ? `<div class="flow"><span class="failtag">On fail ${Math.round(fail * 100)}%</span><div class="fl">${fout.map(x => chipOf(x, 'bad')).join('')}</div></div>` : ''}
     ${out.some(x => fxLine(x[0])) ? `<ul class="items">${out.filter(x => fxLine(x[0])).map(x => `<li><span>${iname(x[0])}${fxLine(x[0])}</span></li>`).join('')}</ul>` : ''}
     <h3>Details</h3><div class="facts"><span>Skill</span><span>${esc(skill)}${minS ? ' · min ' + minS : ''}</span><span>Fail chance</span><span>${Math.round(fail * 100)}% base, ${Math.round(failNow(r) * 100)}% for you${stationFor(r) ? ' at the ' + esc(stationFor(r).n) : ''}</span>
-    <span>Time</span><span>${hrs(time)}</span><span>Recipe needed</span><span>${req ? 'yes, learn it first' : 'no'}</span><span>Value</span><span>${econText(id)}</span>
-    ${cond.length ? `<span>Station must be</span><span>${cond.map(esc).join(', ')}</span>` : ''}${tags.length ? `<span>Learned from</span><span>${tags.map(esc).join(', ')}</span>` : ''}</div>`;
+    <span>Time</span><span>${hrs(time)}</span><span>Recipe needed</span><span>${req ? 'yes, learn it first' : 'no: it shows up once its ingredients are in'}</span><span>Value</span><span>${econText(id)}</span>
+    ${cond.length ? `<span>Station must be</span><span>${cond.map(esc).join(', ')}</span>` : ''}${tags.length ? `<span>Learned from</span><span>${tags.map(esc).join(', ')}</span>` : ''}</div>${learnedBy(r)}`;
   h += tradeBlock(id);
   if (inp.length) { const sl = bestSceneFor(inp.map(x => x[0]));
     h += `<h3>Where to find the ingredients</h3>${sl ? mapBtn(sl, inp.map(x => iname(x[0])).join(' | '), 'Find the ingredients on the map') : '<p class="muted">None of them is in a placed container.</p>'}<p class="muted">Lights up every container, shop and workstation that has any of ${inp.length > 1 ? 'these ' + inp.length + ' ingredients' : 'this ingredient'}, starting in the place with the most.</p>`; }

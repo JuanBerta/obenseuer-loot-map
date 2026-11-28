@@ -42,7 +42,22 @@ def stats(it):
 
 # ---- items
 items = {}
-for it in read_json('Items.json'):
+ITEMS_RAW = read_json('Items.json')
+IDS = {}   # FullSerializer writes repeated objects once ($id) and points at them elsewhere ($ref)
+def _walk(o):
+    if isinstance(o, dict):
+        if '$id' in o: IDS[str(o['$id'])] = o
+        for v in o.values(): _walk(v)
+    elif isinstance(o, list):
+        for v in o: _walk(v)
+_walk(ITEMS_RAW)
+def _res(o):
+    while isinstance(o, dict) and '$ref' in o: o = IDS.get(str(o['$ref']), {})
+    return o
+def _lst(o):
+    o = _res(o)
+    return o.get('$content', []) if isinstance(o, dict) else (o or [])
+for it in ITEMS_RAW:
     eff = [[a['Type'], a.get('Amount', 0)] for a in it.get('Actions') or [] if isinstance(a, dict) and a.get('Type') in ('Food', 'Drink', 'Medicine')]
     grp = []; wall = None
     for m in it.get('Meta') or []:
@@ -53,14 +68,19 @@ for it in read_json('Items.json'):
                        it.get('Stackable', 1), eff, grp, wall,
                        sorted({str(m.get('$type', '')).split('.')[-1] for m in it.get('Meta') or [] if isinstance(m, dict)}), stats(it),
                        next((int(m.get('maxAmmo', 0)) for m in it.get('Meta') or [] if isinstance(m, dict) and str(m.get('$type', '')).endswith('ItemAmmodata') and m.get('maxAmmo', 0) > 1 and not (isinstance(m.get('ammoItems'), dict) and m['ammoItems'].get('$content') or isinstance(m.get('ammoItems'), list) and m['ammoItems'] or m.get('ammoItemcategories'))), 0)]   # [10]: uses per item (ink = 50), 0 = single use
+# [11]: how fast it spoils: [integrity lost per hour, fridge factor, spoiled item ID], None if it never spoils
+for it in ITEMS_RAW:
+    pm = next((m for m in it.get('Meta') or [] if isinstance(m, dict) and str(m.get('$type', '')).endswith('ItemPerishabledata')), None)
+    sp = _res(pm.get('spoiledItem')) if pm else None
+    items[it['ID']].append([pm['integrityLossPerHour'], pm.get('refigerationFactor', 1), (sp or {}).get('ID', 0)] if pm and not pm.get('perishingDisabled') and pm.get('integrityLossPerHour') else None)
 # ---- recipes
-recipes = []; seen_rid = set()
+recipes = []; seen_rid = set(); rawtags = {}
 kv = lambda l: [[x['Key']['ID'], x['Value']] for x in l or []]
 for r in read_json('Recipes.json')['Recipes']:
     if r.get('Type') == 'Debug': continue
     rid_ = r['ID']
     if rid_ in seen_rid: rid_ = 1000000 + rid_; notes.append(f'Two recipes share ID {r["ID"]} (“{r.get("Name")}” was given ID {rid_})')   # the game data reuses an ID for Apple mash and Green Orb Mash
-    seen_rid.add(rid_)
+    seen_rid.add(rid_); rawtags[rid_] = r.get('RecipeTags') or []
     rec = [rid_, (r.get('Name') or '').strip(), r.get('Type'), r.get('RelevantSkill'), r.get('MinimumSkill', 0), r.get('FailChance', 0),
            r.get('ProcessTime', 0), kv(r.get('input')), kv(r.get('output')), kv(r.get('outputFail')), r.get('RequiredConditions') or [],
            [t for t in r.get('RecipeTags') or [] if t != 'NONE'], 1 if r.get('RecipeRequired') else 0,
@@ -71,6 +91,31 @@ for r in read_json('Recipes.json')['Recipes']:
     for x in rec[7] + rec[8] + rec[9]:
         if x[0] not in items: notes.append(f'Recipe #{rec[0]} “{rec[1]}” uses unknown item ID {x[0]}')
     recipes.append(rec)
+# [16]: books that teach the recipe: [[book item ID, how many recipes its pool holds (0 = it names this recipe), recipes one reading gives (-1 = all)]].
+# Same rules as ItemReadable.GiveRecipes / RecipeDatabase.FetchRecipes in the game (modifier list is empty on every book, so only recipes with no required modifier qualify).
+for rec in recipes: rec.append([])
+by_id = {rec[0]: rec for rec in recipes}
+for it in ITEMS_RAW:
+    for a in it.get('Actions') or []:
+        if not isinstance(a, dict) or a.get('Name') != 'Read': continue
+        tag = a.get('RecipeTag') or ''; types = a.get('RecipeTypes') or []; mode = a.get('RecipeTagMode') or 'Normal'
+        lo, hi, mx = a.get('RecipeSkillRangeMin', 0), a.get('RecipeSkillRangeMax', 10), a.get('MaxRecipes', -1)
+        expl = [x.get('ID') for x in _lst(a.get('Recipes')) if isinstance(x, dict)]
+        if not tag and not expl: continue
+        if _lst(a.get('RecipeModifiers')): notes.append(f'Book {it["Title"]} has recipe modifiers; the learned-by list may be incomplete')
+        pool = set()
+        for rec in recipes:
+            tg = rawtags[rec[0]]
+            if rec[2] in types and not rec[10] and lo <= rec[4] <= hi:
+                if mode == 'Required' and tag in tg: pool.add(rec[0])
+                elif mode == 'Any' and 'NONE' not in tg: pool.add(rec[0])
+                elif mode == 'Normal' and (not tg or (tag == '' and 'NONE' not in tg) or (tag in tg and 'NONE' not in tg)): pool.add(rec[0])
+        if (mode == 'Any' and tag) or (not types and tag):
+            pool |= {rec[0] for rec in recipes if tag in rawtags[rec[0]] and lo <= rec[4] <= hi}
+        for rid_ in sorted(pool): by_id[rid_][16].append([it['ID'], len(pool), mx if mx and mx > 0 else -1])
+        for rid_ in expl:
+            if rid_ in by_id: by_id[rid_][16].append([it['ID'], 0, -1])
+            else: notes.append(f'Book {it["Title"]} teaches unknown recipe ID {rid_}')
 # growing / breeding recipes make a live plant or animal item worth nothing: what they really give is what it yields when harvested (grow.grownItems of its prefab, extract_grow.py)
 GROW = {int(k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'grow_yield.json'))).items()}
 for rec in recipes:
