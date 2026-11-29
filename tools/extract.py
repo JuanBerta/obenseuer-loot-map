@@ -79,7 +79,7 @@ def process(data_dir, idx, scenes):
     for pid,(o,sz,c) in sf.objs.items():
         if c!=114: continue
         r,go,sc,nm=usf.mb_head(sf,pid); sn=usf.script_name(sf,sc)
-        if sn and sn[2] in ('Trade','VendingMachine'): vendor_gos.add(go[1])
+        if sn and sn[2] in ('Trade','TradeSpecial','VendingMachine'): vendor_gos.add(go[1])
     for pid,(o,sz,c) in sf.objs.items():
         if c!=114: continue
         r,go,sc,nm=usf.mb_head(sf,pid)
@@ -222,7 +222,7 @@ def features(sf):
                 if f and sp[2] in f.objs: spn=[fn,f.reader(sp[2]).str()]
             mapinfo=dict(sprite=spn,cx=P[0],cz=P[2],radius=d['mapRadius'],sx=M[0][0],sz=M[2][2])
             continue
-        if cls in ('Trade','VendingMachine'):
+        if cls in ('Trade','TradeSpecial','VendingMachine'):
             vend.append((cls,pid,go)); continue
         if cls=='FurnitureShop':
             fshops.append((pid,go)); continue
@@ -288,9 +288,13 @@ def features(sf):
         path,act=path_of(go[1]); M,P=W(tp)
         e=dict(kind='vendor',x=round(P[0],2),y=round(P[1],2),z=round(P[2],2),active=act)
         try:
-            if cls=='Trade':
-                try: _,d,_=ser.read_mb(sf,pid,'Assembly-CSharp','Trade',upto='buysStolen')
-                except Exception: _,d,_=ser.read_mb(sf,pid,'Assembly-CSharp','Trade',upto='sharedId')
+            if cls in ('Trade','TradeSpecial'):
+                if cls=='TradeSpecial':   # a shop that wants a Certificate of Authenticity for what you sell it (requireCertificates; a generic one accepts any certificate in the item's value range)
+                    _,d,_=ser.read_mb(sf,pid,'Assembly-CSharp','TradeSpecial')
+                    if d.get('requireCertificates',True): e['cert']='generic' if d.get('acceptGenericCertificates') else 'item'
+                else:
+                    try: _,d,_=ser.read_mb(sf,pid,'Assembly-CSharp','Trade',upto='buysStolen')
+                    except Exception: _,d,_=ser.read_mb(sf,pid,'Assembly-CSharp','Trade',upto='sharedId')
                 e['title']=(d.get('title') or '').strip() or None
                 e['trader']=True
                 if d.get('allowedCategories'): e['buyAllow']=d['allowedCategories']

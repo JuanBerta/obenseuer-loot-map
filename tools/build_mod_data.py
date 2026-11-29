@@ -158,6 +158,7 @@ for i,name in enumerate(scenes):
             if f.get('buyAllow'): e['ba']=f['buyAllow']
             if f.get('buyForbid'): e['bf']=f['buyForbid']
             if f.get('buysStolen'): e['bs']=1
+            if f.get('cert'): e['ct']=f['cert']   # sells only against a Certificate of Authenticity: 'item' (one made for that item) or 'generic' (any whose value range fits)
         if 't' in e or 'i' in e or 'b' in e or 'pk' in e: V.append(e)
     # self-service markets (take from the shelves, pay at the register): they sell what their shelves can hold, at value x the market's price factor
     for m in MARKETS.get(str(i),{}).get('markets',[]):

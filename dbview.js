@@ -107,6 +107,23 @@ const altBuyer = id => { const bl = buyersOf(id), b0 = bl[0]; return b0 ? bl.fin
 const pxt = (v, p, buying) => isRm(v, buying) ? `${rmf(p)} RM (${fmt(p)} OC)` : `${fmt(p)} OC (${rmf(p)} RM)`;
 const sellersOf = id => sellersMemo[id] || (sellersMemo[id] = DB.items[id] ? DB.vendors.filter(v => sells(v, +id)).map(v => ({ v, p: payAt(v, id) })).sort((a, b) => a.p - b.p || a.v.n.localeCompare(b.v.n)) : []);
 const buyersOf = id => buyersMemo[id] || (buyersMemo[id] = DB.items[id] ? DB.vendors.filter(v => buys(v, +id)).map(v => ({ v, p: getAt(v, id) })).sort((a, b) => b.p - a.p || a.v.n.localeCompare(b.v.n)) : []);
+// Two shops (the Gold Shop and the one in Mentti A) only buy against a Certificate of Authenticity, one for every item you sell. 'item' shops want one made for that item;
+// 'generic' ones take any certificate whose value range (0.1 to 5 times the value of the item it was forged for) holds the item's value. A certificate is a Certificate of Authenticity
+// (Blank recipe: fancy paper and ink) that you forge for the item: it eats a certificate and ink and fails often. Buying an item from such a shop also hands you one.
+let FORGE = null;
+const forgeMap = () => { if (FORGE) return FORGE; FORGE = {}; const byName = {}; for (const k of Object.keys(DB.items)) byName[DB.items[k][0].toLowerCase()] = +k;
+  for (const r of DB.recipes) { const m = /^Forge Certificate of Authenticity for (.+)$/i.exec(r[1]), id = m && byName[m[1].toLowerCase()]; if (id) FORGE[id] = r[0]; } return FORGE; };
+const forgeCost = rid => { const r = X.R[rid], f = Math.min(failNow(r), 0.9); let c = 0; r[7].forEach(x => { c += way(x[0]).cost * x[1] / X.div(r, x[0]); }); return c / Math.max(r[8][0][1], 1) / (1 - f); };   // per good certificate: failed forgeries eat the parts too
+// What one certificate costs to sell an item of this base value to this shop: { cost, rid } (0 for an ordinary shop), or null when none can be made.
+function certFor(v, id, value) {
+  if (!v.ct) return { cost: 0 };
+  const F = forgeMap(); let best = null;
+  const take = rid => { const c = forgeCost(rid); if (!best || c < best.cost) best = { cost: c, rid }; };
+  if (v.ct === 'item') { if (F[id]) take(F[id]); }
+  else for (const k of Object.keys(F)) { const val = DB.items[k] ? DB.items[k][1] : 0; if (val * 0.1 <= value && val * 5 >= value) take(F[k]); }
+  return best;
+}
+const certNote = x => x.cert ? ` <small class="muted">· needs a Certificate of Authenticity for each (≈ ${fmt(x.cert.cost)} OC to forge: ${link('recipes', x.cert.rid, X.R[x.cert.rid][1])})</small>` : '';
 // The cheapest way to pay for one of an ingredient: a group counts as its cheapest member; nothing sells it → its base value, marked as an estimate.
 // How reliably a shop has an item: 3 = a fixed list (always there), 2 = in its stock list 'usually', 1 = 'sometimes'. A rarer item is worth less to a trade run, so its price counts for more.
 // Opening hours: v.h = 7 days (Monday first) of [opens, closes]; the same hour means closed, a later closing hour than opening wraps past midnight. Shops without hours are always open.
@@ -227,14 +244,16 @@ const craftProfitOf = id => { if (id in CPmemo) return CPmemo[id]; let best = nu
 const recipeProfit = rid => { const p = realProfit(rid); return p.sellable ? p.profit : X.RC[rid].profit; };
 function realProfit(rid, qo, mode) {   // mode 'best' / 'worst': the best or worst shops for buying and selling (a profit range)
   if (qo == null && !mode && !eqTmp && RPmemo[rid]) return RPmemo[rid];
-  const W = mode === 'worst', bestBuyer = id => { const bl = buyersOf(id); return W ? bl[bl.length - 1] : bl[0]; };
+  const W = mode === 'worst', sale = (id, qv) => {   // the buyer that leaves you the most: its price for this quality, less the certificate it wants
+    const bl = buyersOf(id).map(b => { const p = Math.max(1, Math.round(b.p * qv * saleF(id))), c = certFor(b.v, id, (DB.items[id] ? DB.items[id][1] : 0) * qv); return c ? { v: b.v, p, cert: c.cost ? c : null, net: p - c.cost } : null; }).filter(Boolean);
+    bl.sort((a, b) => b.net - a.net); return bl.length ? (W ? bl[bl.length - 1] : bl[0]) : null; };
   const r = X.R[rid], ing = r[7].map(x => Object.assign({ id: x[0], n: x[1], div: X.div(r, x[0]) }, buyCost(x[0], W)));
-  const q = qo != null ? qo : qualityOf(r), outs = r[8].map(x => { const b = bestBuyer(x[0]), qv = hasQuality(x[0]) ? qualityValue(q) : 1; return { id: x[0], n: x[1], p: b ? Math.max(1, Math.round(b.p * qv * saleF(x[0]))) : 0, v: b ? b.v : null, q: qv !== 1 || hasQuality(x[0]) ? q : null }; });
-  const fail = failNow(r), failOuts = (r[9] || []).map(x => { const b = bestBuyer(x[0]), qv = hasQuality(x[0]) ? qualityValue(q * 0.5) : 1; return { id: x[0], n: x[1], p: b ? Math.max(1, Math.round(b.p * qv * saleF(x[0]))) : 0, v: b ? b.v : null }; });
-  const cost = ing.reduce((a, x) => a + x.p * x.n / x.div, 0), rev = outs.reduce((a, x) => a + x.p * x.n, 0) * (1 - fail) + failOuts.reduce((a, x) => a + x.p * x.n, 0) * fail, profit = rev - cost;
+  const q = qo != null ? qo : qualityOf(r), outs = r[8].map(x => { const qv = hasQuality(x[0]) ? qualityValue(q) : 1, b = sale(x[0], qv); return { id: x[0], n: x[1], p: b ? b.p : 0, v: b ? b.v : null, cert: b ? b.cert : null, q: qv !== 1 || hasQuality(x[0]) ? q : null }; });
+  const fail = failNow(r), failOuts = (r[9] || []).map(x => { const qv = hasQuality(x[0]) ? qualityValue(q * 0.5) : 1, b = sale(x[0], qv); return { id: x[0], n: x[1], p: b ? b.p : 0, v: b ? b.v : null }; });
+  const certs = outs.reduce((a, x) => a + (x.cert ? x.cert.cost * x.n : 0), 0) * (1 - failNow(r)), cost = ing.reduce((a, x) => a + x.p * x.n / x.div, 0) + certs, rev = outs.reduce((a, x) => a + x.p * x.n, 0) * (1 - fail) + failOuts.reduce((a, x) => a + x.p * x.n, 0) * fail, profit = rev - cost;
   const costRM = ing.reduce((a, x) => a + (x.shop && isRm(x.v, true) ? x.p * x.n / x.div : 0), 0);
   const revRM = outs.reduce((a, x) => a + (x.v && isRm(x.v) ? x.p * x.n : 0), 0) * (1 - fail) + failOuts.reduce((a, x) => a + (x.v && isRm(x.v) ? x.p * x.n : 0), 0) * fail;
-  const res = { costRM, revRM, q, fail, failOuts, ing, outs, cost, rev, profit, hour: r[6] > 0 ? profit * 3600 / r[6] : null, sellable: outs.some(o => o.v), estimated: ing.some(x => !x.shop) };
+  const res = { certs, costRM, revRM, q, fail, failOuts, ing, outs, cost, rev, profit, hour: r[6] > 0 ? profit * 3600 / r[6] : null, sellable: outs.some(o => o.v), estimated: ing.some(x => !x.shop) };
   if (qo == null && !mode && !eqTmp) RPmemo[rid] = res;
   return res;
 }
@@ -266,7 +285,7 @@ function chainText(rid) {
 function tradeBlock(rid) {
   const p = realProfit(rid), r = X.R[rid];
   const buy = p.ing.map(x => `<span>${il(x.id)} <small class="muted">× ${num(x.n)}${x.div > 1 ? ` use${x.n === 1 ? '' : 's'} of ${x.div}` : ''}</small></span><small>${x.shop ? `${pxt(x.v, x.p, true)} ${x.div > 1 ? `per item (≈ ${fmt(x.p / x.div)} OC per use)` : 'each'} at ${esc(x.v.n)} · ${esc(sceneName(x.v.sc))}` : `not sold · ≈ ${fmt(x.p)} OC`}</small>`);
-  const sell = p.outs.map(x => `<span>${il(x.id)} <small class="muted">× ${num(x.n)}</small></span><small>${x.v ? `${pxt(x.v, x.p)} each at ${esc(x.v.n)} · ${esc(sceneName(x.v.sc))}${(() => { const a = x.v && altBuyer(x.id); return a ? ` <small class="muted">or ${pxt(a.v, Math.max(1, Math.round(a.p * (x.p / Math.max(1, buyersOf(x.id)[0].p)))))} each at ${esc(a.v.n)} · ${esc(sceneName(a.v.sc))}</small>` : ''; })()}` : 'no shop buys it'}</small>`);
+  const sell = p.outs.map(x => `<span>${il(x.id)} <small class="muted">× ${num(x.n)}</small></span><small>${x.v ? `${pxt(x.v, x.p)} each at ${esc(x.v.n)} · ${esc(sceneName(x.v.sc))}${certNote(x)}${(() => { const a = x.v && altBuyer(x.id); return a ? ` <small class="muted">or ${pxt(a.v, Math.max(1, Math.round(a.p * (x.p / Math.max(1, buyersOf(x.id)[0].p)))))} each at ${esc(a.v.n)} · ${esc(sceneName(a.v.sc))}</small>` : ''; })()}` : 'no shop buys it'}</small>`);
   return `<h3>Trade at shops</h3><p>${realText(rid)}</p>${chainText(rid)}${qualityRows(rid)}${rangeRows(rid)}<h3>Buy the ingredients</h3>${ul(buy)}<h3>Sell what it makes</h3>${ul(sell)}
     <p class="muted">Shops that deal in Real Money show RM (1 RM = 10 OC); the profit counts them at their OC value. Real shop prices: base value × the shop's multiplier. ${p.estimated ? '* Ingredients no shop sells are counted at base value. ' : ''}${r[3] && r[3] !== 'None' && r[4] > lvlOf(r[3]) ? `<b class="bad">Your ${esc(r[3])} (${lvlOf(r[3])}) is below this recipe's minimum (${r[4]}): it almost always fails.</b> ` : ''}Counts the ${Math.round(p.fail * 100)}% fail chance at your level${p.failOuts.some(o => o.v) ? ' (and what a failed craft sells for)' : ''} and the quality of what you make (${p.outs.some(o => o.q != null) ? 'quality ≈ ' + (+p.q.toFixed(2)) : 'these items have no quality'}, at ${skillSelect(r[3])}, crafted at ${stationSelect(r) || 'any workstation'}). Ignores the quality of bought ingredients and what the shop stocks that day.</p>`;
 }
@@ -285,10 +304,10 @@ function tradeRun(raw, make, o, secs, rev) {
   const buy = new Map(), sell = new Map(), find = [], nosell = []; let bt = 0, st = 0, bRm = 0, sRm = 0; const alts = [];
   const add = (m, v, l) => { if (!m.has(v)) m.set(v, []); m.get(v).push(l); };
   for (const [id, n0] of Object.entries(raw)) { const n = Math.ceil(n0 - 1e-9), c = buyCost(id, false, o && o.shop); if (!c.shop || (o && o.pref[id] === 'find')) { find.push([+id, n]); continue; } add(buy, c.v, { id: c.id, n, p: c.p, tier: c.tier || stockTier(c.v, c.id) }); bt += c.p * n; if (isRm(c.v, true)) bRm += c.p * n; }
-  for (const [id, n] of Object.entries(make)) { const b = buyersOf(+id)[0]; if (!b) { nosell.push(+id); continue; } add(sell, b.v, { id: +id, n, p: b.p }); st += b.p * n; if (isRm(b.v)) sRm += b.p * n; const a = altBuyer(+id); if (a) alts.push([+id, a]); }
+  for (const [id, n] of Object.entries(make)) { const b0 = buyersOf(+id), b = (rev && rev.buyers && rev.buyers[id] && b0.find(x => x.v === rev.buyers[id])) || b0[0]; if (!b) { nosell.push(+id); continue; } add(sell, b.v, { id: +id, n, p: b.p, ct: !!b.v.ct }); st += b.p * n; if (isRm(b.v)) sRm += b.p * n; const a = altBuyer(+id); if (a) alts.push([+id, a]); }
   if (rev) { st = rev.oc; sRm = rev.rm; }   // what the recipes really sell for: your quality, the best buyer, failed crafts counted
   if (!buy.size && !sell.size) return '';
-  const stop = (v, ls, k, buying) => `<span>${vl(v)}${hoursNote(v, o)}<br>${ls.map(l => `<small class="muted">${il(l.id)} × ${num(l.n)} · ${pxt(v, l.p, buying)} each = ${pxt(v, l.p * l.n, buying)}${buying && l.tier ? ' - ' + stockTxt(l.tier) : ''}</small>`).join('<br>')}</span>${mapBtn(v.sc, iname(ls[0].id), k, v.n)}`;
+  const stop = (v, ls, k, buying) => `<span>${vl(v)}${hoursNote(v, o)}<br>${ls.map(l => `<small class="muted">${il(l.id)} × ${num(l.n)} · ${pxt(v, l.p, buying)} each = ${pxt(v, l.p * l.n, buying)}${buying && l.tier ? ' - ' + stockTxt(l.tier) : ''}${l.ct ? ' - needs a certificate for each' : ''}</small>`).join('<br>')}</span>${mapBtn(v.sc, iname(ls[0].id), k, v.n)}`;
   let h = `<h3>Trade run</h3><label class="shopopt">Choose shops by <select data-shopbuy aria-label="How to choose the shop for each ingredient">${[['balanced', 'Price and availability'], ['cheap', 'Lowest price only'], ['reliable', 'Most reliable stock']].map(([k, t]) => `<option value="${k}" ${((o && o.shop) || 'balanced') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="shopopt">Shopping on <select data-shopday aria-label="Day you will shop"><option value="-1">any day (ignore opening hours)</option>${DAYS.map((d, i) => `<option value="${i}" ${o && o.day === i ? 'selected' : ''}>${d}</option>`).join('')}</select> at <select data-shophour aria-label="Hour you will shop">${[...Array(24).keys()].map(n => `<option value="${n}" ${o && o.hour === n ? 'selected' : ''}>${n}:00</option>`).join('')}</select></label><p>Buy ≈ ${mixTxt(bt, bRm)} · sell ≈ ${mixTxt(st, sRm)} · <b class="${st - bt >= 0 ? 'good' : 'bad'}">${profitTxt(st - bt)}</b>${bRm || sRm ? ` <small class="muted">(in OC value: ${netMix((st - sRm) - (bt - bRm), sRm - bRm)})</small>` : ''}</p>${secs > 0 && (buy.size || sell.size) ? `<p>Crafting takes ≈ ${hrs(Math.round(secs))} · <b class="${st - bt >= 0 ? 'good' : 'bad'}">${profitTxt((st - bt) * 3600 / secs)} per hour</b> <small class="muted">(crafting time only: no walking, no waiting${rev ? '' : ', no failed crafts'})</small></p>` : ''}`;
   if (buy.size) h += `<p class="muted">1. Buy, in this order:</p>${ul(ordHrs(tripOrder([...buy.keys()]), o).map(v => stop(v, buy.get(v), 'Show the shop', true)))}`;
   if (sell.size) h += `<p class="muted">2. Sell, in this order:</p>${ul(ordHrs(tripOrder([...sell.keys()]), o).map(v => stop(v, sell.get(v), 'Show the shop')))}`;
@@ -720,7 +739,7 @@ function itemCard(id) {
   const bales = DB.vendors.filter(v => v.pk && baleIds.some(i => v.pk.some(tb => X.tableItems[tb] && X.tableItems[tb].has(i))));
   if (bales.length) h += `<h3>Inside packages bought from a shop - ${bales.length}</h3><p class="muted">These shops sell packages (like a Trash Bale) that are filled at random when you buy one. ${members.length ? 'Some of the items in this group' : 'This item'} can be inside.</p>${ul(bales.map(v => vl(v)))}${mapBtn(bales[0].sc, t, 'Show the shop', bales[0].n)}`;
   if (hasQuality(+id) && bv.length) { const sf = saleF(+id); h += `<h3>Price by quality</h3><div class="facts">${[0.25, 0.5, 0.75, 1, 1.5, 2].map(t => `<span>Quality ${t}</span><span>${fmt(Math.max(1, Math.round(bv[0].p * qualityValue(t) * sf)))} OC <small class="muted">at ${esc(bv[0].v.n)}</small></span>`).join('')}</div><p class="muted">What the best shop pays for one, by quality. Quality comes from your skill and workstation when you craft it.</p>`; }
-    h += `<h3>Where to sell · ${bv.length}</h3>${bv.length ? `<p class="muted">Best price first.</p>` : ''}${ul(bv.map((x, i) => vl(x.v) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p)}</small>` + (x.v.bs ? ' <small class="muted">· buys stolen</small>' : '')))}${bv.length ? mapBtn(bv[0].v.sc, t, 'Show the best buyer', bv[0].v.n) : ''}`;
+    h += `<h3>Where to sell · ${bv.length}</h3>${bv.length ? `<p class="muted">Best price first.</p>` : ''}${ul(bv.map((x, i) => vl(x.v) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p)}</small>` + (x.v.bs ? ' <small class="muted">· buys stolen</small>' : '') + (x.v.ct ? ' <small class="muted">· needs a Certificate of Authenticity for each</small>' : '')))}${bv.length ? mapBtn(bv[0].v.sc, t, 'Show the best buyer', bv[0].v.n) : ''}`;
   const via = new Set(); (X.groupsOf[id] || []).forEach(g => (X.uses[g] || []).forEach(r => via.add(r)));
   if (X.fails[id]) h += `<h3>Comes out of a failed</h3>${ul(recipesOf(X.fails[id]))}`;
   h += `<h3>Used in · ${(X.uses[id] || []).size || 0}</h3>${ul(recipesOf(X.uses[id]))}`;
@@ -799,6 +818,7 @@ function vendorCard(key) {
     h += v.ba && v.ba.length ? `<div class="tags">${v.ba.map(r => `<span class="tag">${rule(r)}</span>`).join('')}</div>` : '<p>Almost anything.</p>';
     if (v.bf && v.bf.length) h += `<p class="muted">Except:</p><div class="tags">${v.bf.map(r => `<span class="tag red">${rule(r)}</span>`).join('')}</div>`;
     h += v.bs ? '<p><b>Buys stolen goods.</b></p>' : '<p class="muted">Does not buy stolen goods.</p>';
+    if (v.ct) h += `<p><b>Needs a Certificate of Authenticity for every item you sell it.</b> ${v.ct === 'item' ? 'It must be one made for that item.' : 'Any certificate will do whose value range holds the item\'s value (0.1 to 5 times the value of the item it was forged for).'} Forge them with the “Forge Certificate of Authenticity for …” recipes; buying an item from this shop gives you one too.</p>`;
   }
   if (hoursTxt(v)) h += `<p>Opening hours: ${esc(hoursTxt(v))}</p>`;
   if (v.fs) h += `<h3>Furniture for sale · ${v.fs.length}</h3>${ul(v.fs.slice().sort((a, b) => DB.furniture[a][0].localeCompare(DB.furniture[b][0])).map(id => `<span>${fl(id)}</span><small>${price(DB.furniture[id])}</small>`))}`;
@@ -948,9 +968,15 @@ function listCard() {
   const need = {}, make = {}; let cost = 0, worth = 0;
   for (const rid of rids) { const n = L[rid], r = X.R[rid]; r[7].forEach(x => { need[x[0]] = (need[x[0]] || 0) + x[1] * n / X.div(r, x[0]); }); r[8].forEach(x => { make[x[0]] = (make[x[0]] || 0) + x[1] * n; }); cost += X.RC[rid].cost * n; worth += X.RC[rid].worth * n; }
   for (const id of Object.keys(need)) { if (make[id]) need[id] = Math.max(0, need[id] - make[id]); if (!need[id]) delete need[id]; }   // a recipe on the list may already make what another needs
+  // What the recipes really sell for, and the certificates the shops that want them will ask for (forged first; failed forgeries eat the parts too)
+  const anySell = rids.some(rid => realProfit(rid).sellable), forge = {};
+  const exp = rids.reduce((a, rid) => { const p = realProfit(rid), ok = 1 - p.fail; a.oc += p.rev * L[rid]; a.rm += p.revRM * L[rid];
+    p.outs.forEach(x => { if (x.v) a.buyers[x.id] = x.v; if (x.cert) forge[x.cert.rid] = (forge[x.cert.rid] || 0) + x.n * L[rid] * ok; }); return a; }, { oc: 0, rm: 0, buyers: {} });
+  for (const [frid, n] of Object.entries(forge)) { const r = X.R[frid], b = n / (1 - Math.min(failNow(r), 0.9)); r[7].forEach(x => { need[x[0]] = (need[x[0]] || 0) + x[1] * b / X.div(r, x[0]); }); }
   const E = expandNeeds(need, o), byName = a => a.sort((x, y) => iname(x[0]).localeCompare(iname(y[0])));
+  for (const frid of Object.keys(forge)) { const r = X.R[frid], f = Math.min(failNow(r), 0.9); E.order.push(+frid); E.steps[frid] = forge[frid] / (1 - f); E.outs[frid] = r[8][0][0]; E.fails[frid] = f; }   // the forgeries come after the plain certificates they eat
   const rawCost = Object.entries(E.raw).reduce((a, [id, n]) => a + (o.pref[id] === 'find' ? 0 : buyCost(id, false, o.shop).p * up(n)), 0);   // real shop prices (base value when nothing sells it)
-  const anySell = rids.some(rid => realProfit(rid).sellable), exp = rids.reduce((a, rid) => { const p = realProfit(rid); return { oc: a.oc + p.rev * L[rid], rm: a.rm + p.revRM * L[rid] }; }, { oc: 0, rm: 0 });
+
   const crafted = E.order.length, craftSecs = rids.reduce((a, rid) => a + L[rid] * X.R[rid][6], 0) + E.order.reduce((a, rid) => a + up(E.steps[rid]) * X.R[rid][6], 0);
   modCode = 'OBSLIST:' + JSON.stringify({ v: 1, recipes: rids.map(r => [X.R[r][1], L[r]]), steps: E.order.map(r => [X.R[r][1], up(E.steps[r]), E.outs[r]]), raw: Object.entries(E.raw).map(([id, n]) => [+id, up(n)]) });
   return `<div class="card"><h2>Shopping list</h2><div class="sub">${rids.length} recipe${rids.length > 1 ? 's' : ''} · ${o.mode !== 'off' || crafted ? 'buying everything' : 'ingredients'} ≈ ${fmt(rawCost)} OC · ${anySell ? `you get ≈ ${fmt(exp.oc)} OC · <b class="${exp.oc - rawCost >= 0 ? 'good' : 'bad'}">${exp.oc - rawCost >= 0 ? '+' : '−'}${fmt(Math.abs(exp.oc - rawCost))} OC</b>` : `worth ≈ ${fmt(worth)} OC`}</div>
@@ -958,7 +984,7 @@ function listCard() {
     <h3>Recipes</h3>${rids.map(rid => `<div class="shoprow"><span class="rn">${rl(rid)}</span>${qtyCtl(rid, L[rid])}</div>${shopStation(rid)}`).join('')}
     ${crafted ? `<h3>Craft these first · ${crafted}</h3>${ul(E.order.map(rid => { const out = E.outs[rid], per = X.R[rid][8].find(x => x[0] === out)[1], b = up(E.steps[rid]);
       const f = (E.fails && E.fails[rid]) || 0, wy = way(out), bp = wy.buy;
-      return `<span>${rl(rid)} <small class="muted">× ${b} → ${num(Math.floor(per * b * (1 - f) + 1e-9))} ${esc(iname(out))}${f > 0.004 ? ` (${Math.round(f * 100)}% of crafts fail, counted)` : ''}</small>${o.mode === 'cheapest' && wy.craft ? `<br><small class="muted">≈ ${fmt(wy.craft.cost)} OC each this way${bp != null ? `, buying it costs ≈ ${fmt(bp)} OC` : ''}</small>` : ''}</span>${recPick(out, rid)}<button type="button" class="shopbtn mini" data-pref="${out}:buy" title="Find or buy it instead of crafting it">Find or buy instead</button>`; }))}` : ''}
+      return `<span>${rl(rid)} <small class="muted">× ${b} → ${num(Math.floor(per * b * (1 - f) + 1e-9))} ${esc(iname(out))}${f > 0.004 ? ` (${Math.round(f * 100)}% of crafts fail, counted)` : ''}</small>${o.mode === 'cheapest' && wy.craft && !X.R[rid][7].some(x => x[0] === out) ? `<br><small class="muted">≈ ${fmt(wy.craft.cost)} OC each this way${bp != null ? `, buying it costs ≈ ${fmt(bp)} OC` : ''}</small>` : ''}</span>${recPick(out, rid)}<button type="button" class="shopbtn mini" data-pref="${out}:buy" title="Find or buy it instead of crafting it">Find or buy instead</button>`; }))}` : ''}
     <h3>${o.mode !== 'off' || crafted ? 'Get these' : 'You will need'}</h3>${ul(byName(Object.entries(E.raw)).map(([id, n]) => { const w = whereIs(id), back = bestRecipe(+id) != null && !(DB.items[id] && DB.items[id][6].length);
       return `<span class="${isDone(id) ? 'done' : ''}"><input type="checkbox" data-done="${id}" ${isDone(id) ? 'checked' : ''} aria-label="Got it"> ${il(id)} <small class="muted">× ${num(up(n))}${unit(id)}</small><br><small class="muted">${w.parts.join(' · ')}${back && o.mode === 'cheapest' && way(+id).craft && way(+id).how !== 'craft' ? ` · crafting it would cost ≈ ${fmt(way(+id).craft.cost)} OC each` : ''}</small></span>${w.btn}${back ? `<button type="button" class="shopbtn mini" data-pref="${id}:craft">Craft it instead</button>` : ''}${o.pref[id] === 'find' ? `<button type="button" class="shopbtn mini" data-pref="${id}:buy" title="Count it as bought again">Buy it instead</button>` : `<button type="button" class="shopbtn mini" data-pref="${id}:find" title="You will find it, not buy it: it stays out of the cost and the shopping route">Find it instead</button>`}`; }))}
     <h3>You will make</h3>${ul(byName(Object.entries(make)).map(([id, n]) => `<span>${il(id)}</span><small>× ${num(n)}${unit(id)}</small>`))}
