@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## 0.8.2
+- Website: the shopping list has a new Cheapest way mode (now the default). For every part it compares buying it at the cheapest shop with crafting it from parts that are themselves bought or crafted the cheapest way, all the way down (for example silver items bought and recycled into bars). It counts your fail chance, treats a part that no shop sells as a last resort, and shows both prices for each part. The profit now uses real shop prices for the parts and what the recipes really sell for (your quality, the best buyer, failed crafts), and recipe pages show the cheaper way to get a part when crafting it beats the shop.
 - Website: livelier database. Every section in the menu has its own colour and icon, headings and stat labels (nutrition, health, shelf life, buy, craft...) and item tags carry small icons, cards have an accent edge and rows react to the mouse.
 - Website: new Workstations section in the database. Search workstations by name or by what they craft, and filter by type, price (free, OC, RM, or a maximum in OC), equipment quality, whether shops sell it and whether it needs electricity. Sort by price, quality or number of recipes.
 - Mod: new Tree debris (axe) toggle in the panel: marks the trees and wood piles you can chop with an axe (56 trees and wood piles in the open map and the second sewer-side area; some only appear after an event). Website: the Tree debris layer now has its data (it was empty) and includes the trees too.

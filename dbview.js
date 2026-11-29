@@ -220,8 +220,8 @@ const contList = () => (DB.containers || []).slice().sort((a, b) => b[2] - a[2] 
 const saleCont = () => { const l = contList(); return !l.length || contPick === 'none' ? null : l.find(c => String(c[0]) === contPick) || l[0]; };
 const isLiquid = id => !!(DB.items[id] && DB.items[id][2].includes('Liquid'));
 const saleF = id => { const c = isLiquid(id) && saleCont(); return c ? c[2] : 1; };
-const RPmemo = {}, CPmemo = {};
-const clearRP = () => { for (const k in RPmemo) delete RPmemo[k]; for (const k in CPmemo) delete CPmemo[k]; };
+const RPmemo = {}, CPmemo = {}, WAY = {};
+const clearRP = () => { for (const k in RPmemo) delete RPmemo[k]; for (const k in CPmemo) delete CPmemo[k]; for (const k in WAY) delete WAY[k]; };
 // Profit per unit of an item when you craft it: at real shop prices, your skill and quality when a shop buys it, base values otherwise (so the sign matches the recipe's own numbers).
 const craftProfitOf = id => { if (id in CPmemo) return CPmemo[id]; let best = null; for (const rid of X.makes[id] || []) { const p = realProfit(rid), o = X.R[rid][8].find(x => x[0] === +id), n = Math.max(o ? o[1] : 1, 1), v = p.sellable ? p.profit / n : X.craftProfit0[id]; if (best == null || v > best) best = v; } return CPmemo[id] = best; };
 const recipeProfit = rid => { const p = realProfit(rid); return p.sellable ? p.profit : X.RC[rid].profit; };
@@ -256,11 +256,18 @@ function rangeRows(rid) {
   const rows = [[`At your quality (${qa}), by shop`, mk(p.q, 'worst'), mk(p.q, 'best')], ['Any quality, by shop', mk(0.05, 'worst'), mk(2, 'best')]];
   return `<h3>Lowest and highest profit</h3><div class="facts">${rows.map(([l, lo, hi]) => `<span>${l}</span><span><b class="${lo >= 0 ? 'good' : 'bad'}">${profitTxt(lo)}</b> to <b class="${hi >= 0 ? 'good' : 'bad'}">${profitTxt(hi)}</b></span>`).join('')}</div><p class="muted">Worst: the dearest shop for the ingredients, the lowest-paying shop for what it makes. Best: the cheapest shop and the best buyer. Quality goes from 0.05 to 2 in the game.</p>`;
 }
+// A recipe's ingredient that is cheaper to make than to buy: what that does to the profit (a part made from silver items you buy, say).
+function chainText(rid) {
+  const p = realProfit(rid); if (!p.sellable) return '';
+  const alt = p.ing.map(x => ({ x, w: way(x.id) })), mk = alt.filter(a => a.w.how === 'craft'); if (!mk.length) return '';
+  const cost = alt.reduce((a, q) => a + q.w.cost * q.x.n / q.x.div, 0), prof = p.rev - cost;
+  return `<p>Cheaper to make some parts yourself: ${mk.map(a => `${il(a.x.id)} ≈ ${fmt(a.w.cost)} OC each by crafting (${esc(X.R[a.w.rid][1])}) instead of ${a.w.buy != null ? fmt(a.w.buy) + ' OC at a shop' : 'finding it'}`).join('; ')}. Pay ≈ ${fmt(cost)} OC for the parts · <b class="${prof >= 0 ? 'good' : 'bad'}">${profitTxt(prof)}</b> <small class="muted">(the shopping list in “Cheapest way” mode lists every step)</small></p>`;
+}
 function tradeBlock(rid) {
   const p = realProfit(rid), r = X.R[rid];
   const buy = p.ing.map(x => `<span>${il(x.id)} <small class="muted">× ${num(x.n)}${x.div > 1 ? ` use${x.n === 1 ? '' : 's'} of ${x.div}` : ''}</small></span><small>${x.shop ? `${pxt(x.v, x.p, true)} ${x.div > 1 ? `per item (≈ ${fmt(x.p / x.div)} OC per use)` : 'each'} at ${esc(x.v.n)} · ${esc(sceneName(x.v.sc))}` : `not sold · ≈ ${fmt(x.p)} OC`}</small>`);
   const sell = p.outs.map(x => `<span>${il(x.id)} <small class="muted">× ${num(x.n)}</small></span><small>${x.v ? `${pxt(x.v, x.p)} each at ${esc(x.v.n)} · ${esc(sceneName(x.v.sc))}${(() => { const a = x.v && altBuyer(x.id); return a ? ` <small class="muted">or ${pxt(a.v, Math.max(1, Math.round(a.p * (x.p / Math.max(1, buyersOf(x.id)[0].p)))))} each at ${esc(a.v.n)} · ${esc(sceneName(a.v.sc))}</small>` : ''; })()}` : 'no shop buys it'}</small>`);
-  return `<h3>Trade at shops</h3><p>${realText(rid)}</p>${qualityRows(rid)}${rangeRows(rid)}<h3>Buy the ingredients</h3>${ul(buy)}<h3>Sell what it makes</h3>${ul(sell)}
+  return `<h3>Trade at shops</h3><p>${realText(rid)}</p>${chainText(rid)}${qualityRows(rid)}${rangeRows(rid)}<h3>Buy the ingredients</h3>${ul(buy)}<h3>Sell what it makes</h3>${ul(sell)}
     <p class="muted">Shops that deal in Real Money show RM (1 RM = 10 OC); the profit counts them at their OC value. Real shop prices: base value × the shop's multiplier. ${p.estimated ? '* Ingredients no shop sells are counted at base value. ' : ''}${r[3] && r[3] !== 'None' && r[4] > lvlOf(r[3]) ? `<b class="bad">Your ${esc(r[3])} (${lvlOf(r[3])}) is below this recipe's minimum (${r[4]}): it almost always fails.</b> ` : ''}Counts the ${Math.round(p.fail * 100)}% fail chance at your level${p.failOuts.some(o => o.v) ? ' (and what a failed craft sells for)' : ''} and the quality of what you make (${p.outs.some(o => o.q != null) ? 'quality ≈ ' + (+p.q.toFixed(2)) : 'these items have no quality'}, at ${skillSelect(r[3])}, crafted at ${stationSelect(r) || 'any workstation'}). Ignores the quality of bought ingredients and what the shop stocks that day.</p>`;
 }
 // A trade run: what to buy where, then what to sell where, with the stops of each part in a sensible walking order (same area together, nearest next).
@@ -274,20 +281,21 @@ function tripOrder(vs) {
   }
   return out;
 }
-function tradeRun(raw, make, o, secs) {
+function tradeRun(raw, make, o, secs, rev) {
   const buy = new Map(), sell = new Map(), find = [], nosell = []; let bt = 0, st = 0, bRm = 0, sRm = 0; const alts = [];
   const add = (m, v, l) => { if (!m.has(v)) m.set(v, []); m.get(v).push(l); };
   for (const [id, n0] of Object.entries(raw)) { const n = Math.ceil(n0 - 1e-9), c = buyCost(id, false, o && o.shop); if (!c.shop || (o && o.pref[id] === 'find')) { find.push([+id, n]); continue; } add(buy, c.v, { id: c.id, n, p: c.p, tier: c.tier || stockTier(c.v, c.id) }); bt += c.p * n; if (isRm(c.v, true)) bRm += c.p * n; }
   for (const [id, n] of Object.entries(make)) { const b = buyersOf(+id)[0]; if (!b) { nosell.push(+id); continue; } add(sell, b.v, { id: +id, n, p: b.p }); st += b.p * n; if (isRm(b.v)) sRm += b.p * n; const a = altBuyer(+id); if (a) alts.push([+id, a]); }
+  if (rev) { st = rev.oc; sRm = rev.rm; }   // what the recipes really sell for: your quality, the best buyer, failed crafts counted
   if (!buy.size && !sell.size) return '';
   const stop = (v, ls, k, buying) => `<span>${vl(v)}${hoursNote(v, o)}<br>${ls.map(l => `<small class="muted">${il(l.id)} × ${num(l.n)} · ${pxt(v, l.p, buying)} each = ${pxt(v, l.p * l.n, buying)}${buying && l.tier ? ' - ' + stockTxt(l.tier) : ''}</small>`).join('<br>')}</span>${mapBtn(v.sc, iname(ls[0].id), k, v.n)}`;
-  let h = `<h3>Trade run</h3><label class="shopopt">Choose shops by <select data-shopbuy aria-label="How to choose the shop for each ingredient">${[['balanced', 'Price and availability'], ['cheap', 'Lowest price only'], ['reliable', 'Most reliable stock']].map(([k, t]) => `<option value="${k}" ${((o && o.shop) || 'balanced') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="shopopt">Shopping on <select data-shopday aria-label="Day you will shop"><option value="-1">any day (ignore opening hours)</option>${DAYS.map((d, i) => `<option value="${i}" ${o && o.day === i ? 'selected' : ''}>${d}</option>`).join('')}</select> at <select data-shophour aria-label="Hour you will shop">${[...Array(24).keys()].map(n => `<option value="${n}" ${o && o.hour === n ? 'selected' : ''}>${n}:00</option>`).join('')}</select></label><p>Buy ≈ ${mixTxt(bt, bRm)} · sell ≈ ${mixTxt(st, sRm)} · <b class="${st - bt >= 0 ? 'good' : 'bad'}">${profitTxt(st - bt)}</b>${bRm || sRm ? ` <small class="muted">(in OC value: ${netMix((st - sRm) - (bt - bRm), sRm - bRm)})</small>` : ''}</p>${secs > 0 && (buy.size || sell.size) ? `<p>Crafting takes ≈ ${hrs(Math.round(secs))} · <b class="${st - bt >= 0 ? 'good' : 'bad'}">${profitTxt((st - bt) * 3600 / secs)} per hour</b> <small class="muted">(crafting time only: no walking, no waiting, no failed crafts)</small></p>` : ''}`;
+  let h = `<h3>Trade run</h3><label class="shopopt">Choose shops by <select data-shopbuy aria-label="How to choose the shop for each ingredient">${[['balanced', 'Price and availability'], ['cheap', 'Lowest price only'], ['reliable', 'Most reliable stock']].map(([k, t]) => `<option value="${k}" ${((o && o.shop) || 'balanced') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="shopopt">Shopping on <select data-shopday aria-label="Day you will shop"><option value="-1">any day (ignore opening hours)</option>${DAYS.map((d, i) => `<option value="${i}" ${o && o.day === i ? 'selected' : ''}>${d}</option>`).join('')}</select> at <select data-shophour aria-label="Hour you will shop">${[...Array(24).keys()].map(n => `<option value="${n}" ${o && o.hour === n ? 'selected' : ''}>${n}:00</option>`).join('')}</select></label><p>Buy ≈ ${mixTxt(bt, bRm)} · sell ≈ ${mixTxt(st, sRm)} · <b class="${st - bt >= 0 ? 'good' : 'bad'}">${profitTxt(st - bt)}</b>${bRm || sRm ? ` <small class="muted">(in OC value: ${netMix((st - sRm) - (bt - bRm), sRm - bRm)})</small>` : ''}</p>${secs > 0 && (buy.size || sell.size) ? `<p>Crafting takes ≈ ${hrs(Math.round(secs))} · <b class="${st - bt >= 0 ? 'good' : 'bad'}">${profitTxt((st - bt) * 3600 / secs)} per hour</b> <small class="muted">(crafting time only: no walking, no waiting${rev ? '' : ', no failed crafts'})</small></p>` : ''}`;
   if (buy.size) h += `<p class="muted">1. Buy, in this order:</p>${ul(ordHrs(tripOrder([...buy.keys()]), o).map(v => stop(v, buy.get(v), 'Show the shop', true)))}`;
   if (sell.size) h += `<p class="muted">2. Sell, in this order:</p>${ul(ordHrs(tripOrder([...sell.keys()]), o).map(v => stop(v, sell.get(v), 'Show the shop')))}`;
   if (find.length) h += `<p class="muted">To find, not buy (left out of the cost and the route): ${find.map(([id, n]) => `${il(id)} × ${num(n)}`).join(', ')}</p>`;
   if (alts.length) h += `<p class="muted">Same price in the other currency: ${alts.map(([id, a]) => `${il(id)} at ${esc(a.v.n)} (${esc(sceneName(a.v.sc))}) for ${pxt(a.v, a.p)}`).join(', ')}</p>`;
   if (nosell.length) h += `<p class="muted">No shop buys: ${nosell.map(il).join(', ')}</p>`;
-  return h + `<p class="muted">Shops are picked as set above: a shop with a fixed list always has the item, one with a stock list only usually or sometimes does. Best price for each product. Item quality, stolen goods and the exact daily stock are ignored.</p>`;
+  return h + `<p class="muted">Shops are picked as set above: a shop with a fixed list always has the item, one with a stock list only usually or sometimes does. Best price for each product. ${rev ? 'The sales count your skill and quality and the crafts that fail. ' : ''}Stolen goods and the exact daily stock are ignored.</p>`;
 }
 
 // ---------- icons (in-game sprites from tools/icons.py, place icons from the map's landmarks) ----------
@@ -416,7 +424,7 @@ function shopChange(rid, d) { const L = shopGet(), n = Math.max(0, (L[rid] || 0)
 let optMem = null;
 const shopOpt = () => {
   if (!optMem) { try { optMem = JSON.parse(localStorage.getItem('obs-shop-opt') || 'null'); } catch (e) {} if (!optMem || typeof optMem !== 'object') optMem = {}; }
-  if (!['all', 'missing', 'off'].includes(optMem.mode)) optMem.mode = 'all'; if (!['balanced', 'cheap', 'reliable'].includes(optMem.shop)) optMem.shop = 'balanced'; if (typeof optMem.day !== 'number') optMem.day = -1; if (typeof optMem.hour !== 'number') optMem.hour = 12; if (!optMem.pref || typeof optMem.pref !== 'object') optMem.pref = {}; if (!optMem.rec || typeof optMem.rec !== 'object') optMem.rec = {};   // pref: item id -> 'craft', 'buy' or 'find' (you will find it, not buy it), overriding the default
+  if (!['cheapest', 'all', 'missing', 'off'].includes(optMem.mode)) optMem.mode = 'cheapest'; if (!['balanced', 'cheap', 'reliable'].includes(optMem.shop)) optMem.shop = 'balanced'; if (typeof optMem.day !== 'number') optMem.day = -1; if (typeof optMem.hour !== 'number') optMem.hour = 12; if (!optMem.pref || typeof optMem.pref !== 'object') optMem.pref = {}; if (!optMem.rec || typeof optMem.rec !== 'object') optMem.rec = {};   // pref: item id -> 'craft', 'buy' or 'find' (you will find it, not buy it), overriding the default
   return optMem;
 };
 const optSave = () => { try { localStorage.setItem('obs-shop-opt', JSON.stringify(optMem)); } catch (e) {} };
@@ -435,23 +443,44 @@ function bestRecipe(id) {
 // Every recipe that makes an item (not counting ones that need the item itself), cheapest first, and the one the shopping list uses: your pick, else the cheapest.
 const recipeOpts = id => [...(X.makes[id] || [])].filter(rid => !X.R[rid][7].some(x => x[0] === +id))
   .sort((a, b) => X.RC[a].cost / Math.max(X.R[a][8].find(x => x[0] === +id)[1], 1) - X.RC[b].cost / Math.max(X.R[b][8].find(x => x[0] === +id)[1], 1));
-const pickRecipe = (id, opt) => { const c = opt.rec && opt.rec[id]; const ok = c != null && recipeOpts(id).some(r => String(r) === String(c)); return ok ? +c : bestRecipe(id); };
+// The cheapest way to get ONE of an item, at real shop prices: buy it, or craft it from parts that are themselves got the cheapest way (buy or craft, down the chain).
+// A craft counts its fail chance at your skill (a failed craft still eats the parts), and a group ingredient (any silver item) counts as its cheapest member.
+// Nothing sells it and nothing crafts it: its base value, as an estimate, and any way that needs such a part only wins when there is no other way. Result: { cost, how: 'buy' | 'craft' | 'found', rid (when crafting), craft: { cost, rid } (the best craft, even if buying is cheaper), buy: shop price or null }
+function way(id, stack) {
+  id = +id; if (id in WAY) return WAY[id];
+  const it = DB.items[id], b = buyCost(id, false, 'cheap'); stack = stack || [];
+  let res = b.shop ? { cost: b.p, how: 'buy', found: false } : { cost: X.unit(id), how: 'found', found: true }; res.buy = b.shop ? b.p : null;
+  const better = (x, y) => x.found !== y.found ? !x.found : x.cost < y.cost - 1e-9;   // a way that needs a part you can only find (no shop sells it) only wins when no way without one exists
+  if (it && !it[6].length && stack.length < 7 && !stack.includes(id)) {
+    for (const rid of recipeOpts(id)) {
+      const r = X.R[rid], out = r[8].find(x => x[0] === id); if (!out) continue;
+      const f = Math.min(failNow(r), 0.9); let c = 0, fd = false;
+      for (const x of r[7]) { const w = way(x[0], stack.concat(id)); c += w.cost * x[1] / X.div(r, x[0]); if (w.found) fd = true; }
+      const cand = { cost: c / Math.max(out[1], 1) / (1 - f), rid, found: fd };
+      if (!res.craft || better(cand, res.craft)) res.craft = cand;
+    }
+    if (res.craft && better(res.craft, res)) { res.cost = res.craft.cost; res.how = 'craft'; res.rid = res.craft.rid; res.found = res.craft.found; }
+  }
+  if (!stack.length) WAY[id] = res;
+  return res;
+}
+const pickRecipe = (id, opt) => { const c = opt.rec && opt.rec[id]; const ok = c != null && recipeOpts(id).some(r => String(r) === String(c)); return ok ? +c : (opt.mode === 'cheapest' && way(id).craft ? way(id).craft.rid : bestRecipe(id)); };
 const recPick = (out, cur) => { const ro = recipeOpts(out); if (ro.length < 2) return ''; return `<label class="shopopt">Recipe <select data-recpick="${out}" aria-label="Recipe that makes ${esc(iname(out))}">${ro.map(r => `<option value="${r}" ${String(r) === String(cur) ? 'selected' : ''}>${esc(X.R[r][1])} (${esc(X.R[r][2])}): ${esc(X.R[r][7].slice(0, 3).map(x => iname(x[0])).join(', '))}${X.R[r][7].length > 3 ? '...' : ''} - ${fmt(X.RC[r].cost / Math.max(X.R[r][8].find(x => x[0] === +out)[1], 1))} OC each</option>`).join('')}</select></label>`; };
 // Break the ingredients down: 'all' crafts everything craftable, 'missing' only what nothing in the world drops or sells, 'off' none. The buttons override this per item.
-const wantCraft = (id, opt) => { const p = opt.pref[id]; return p === 'craft' || (opt.mode !== 'off' && p !== 'buy' && p !== 'find' && (opt.mode === 'all' || (!X.placed.has(id) && !X.sold.has(id)))); };
+const wantCraft = (id, opt) => { const p = opt.pref[id]; if (p === 'craft') return true; if (p === 'buy' || p === 'find' || opt.mode === 'off') return false; if (opt.mode === 'cheapest') return way(id).how === 'craft'; return opt.mode === 'all' || (!X.placed.has(id) && !X.sold.has(id)); };
 function expandNeeds(base, opt) {
-  const raw = {}, steps = {}, outs = {}, order = [];
+  const raw = {}, steps = {}, outs = {}, order = [], fails = {};
   const visit = (id, n, stack) => {
     id = +id; const it = DB.items[id];
     const rid = wantCraft(id, opt) && !(it && it[6].length) && stack.length < 8 && !stack.includes(id) ? pickRecipe(id, opt) : null;
     if (rid == null) { raw[id] = (raw[id] || 0) + n; return; }
-    const r = X.R[rid], per = r[8].find(x => x[0] === id)[1], b = n / per;
+    const r = X.R[rid], per = r[8].find(x => x[0] === id)[1], f = opt.mode === 'cheapest' ? Math.min(failNow(r), 0.9) : 0, b = n / per / (1 - f); fails[rid] = f;
     r[7].forEach(x => visit(x[0], x[1] * b / X.div(r, x[0]), stack.concat(id)));
     if (!(rid in steps)) { order.push(rid); outs[rid] = id; }
     steps[rid] = (steps[rid] || 0) + b;
   };
   Object.entries(base).forEach(([id, n]) => visit(id, n, []));
-  return { raw, steps, outs, order };
+  return { raw, steps, outs, order, fails };
 }
 const shopCtl = rid => { const n = shopGet()[rid] || 0; return n
   ? `<span class="shopctl"><span>On the list</span>${qtyCtl(rid, n)}</span>`
@@ -920,18 +949,20 @@ function listCard() {
   for (const rid of rids) { const n = L[rid], r = X.R[rid]; r[7].forEach(x => { need[x[0]] = (need[x[0]] || 0) + x[1] * n / X.div(r, x[0]); }); r[8].forEach(x => { make[x[0]] = (make[x[0]] || 0) + x[1] * n; }); cost += X.RC[rid].cost * n; worth += X.RC[rid].worth * n; }
   for (const id of Object.keys(need)) { if (make[id]) need[id] = Math.max(0, need[id] - make[id]); if (!need[id]) delete need[id]; }   // a recipe on the list may already make what another needs
   const E = expandNeeds(need, o), byName = a => a.sort((x, y) => iname(x[0]).localeCompare(iname(y[0])));
-  const rawCost = Object.entries(E.raw).reduce((a, [id, n]) => a + (o.pref[id] === 'find' ? 0 : X.unit(id) * up(n)), 0);
+  const rawCost = Object.entries(E.raw).reduce((a, [id, n]) => a + (o.pref[id] === 'find' ? 0 : buyCost(id, false, o.shop).p * up(n)), 0);   // real shop prices (base value when nothing sells it)
+  const anySell = rids.some(rid => realProfit(rid).sellable), exp = rids.reduce((a, rid) => { const p = realProfit(rid); return { oc: a.oc + p.rev * L[rid], rm: a.rm + p.revRM * L[rid] }; }, { oc: 0, rm: 0 });
   const crafted = E.order.length, craftSecs = rids.reduce((a, rid) => a + L[rid] * X.R[rid][6], 0) + E.order.reduce((a, rid) => a + up(E.steps[rid]) * X.R[rid][6], 0);
   modCode = 'OBSLIST:' + JSON.stringify({ v: 1, recipes: rids.map(r => [X.R[r][1], L[r]]), steps: E.order.map(r => [X.R[r][1], up(E.steps[r]), E.outs[r]]), raw: Object.entries(E.raw).map(([id, n]) => [+id, up(n)]) });
-  return `<div class="card"><h2>Shopping list</h2><div class="sub">${rids.length} recipe${rids.length > 1 ? 's' : ''} · ${o.mode !== 'off' || crafted ? 'raw materials' : 'ingredients'} ≈ ${fmt(o.mode !== 'off' || crafted ? rawCost : cost)} OC · worth ≈ ${fmt(worth)} OC</div>
-    ${listBar()}<label class="shopopt">Ingredients <select data-shopmode aria-label="How far to break ingredients down"><option value="all" ${o.mode === 'all' ? 'selected' : ''}>Break down everything craftable</option><option value="missing" ${o.mode === 'missing' ? 'selected' : ''}>Only what can't be found or bought</option><option value="off" ${o.mode === 'off' ? 'selected' : ''}>Don't break down</option></select></label>
+  return `<div class="card"><h2>Shopping list</h2><div class="sub">${rids.length} recipe${rids.length > 1 ? 's' : ''} · ${o.mode !== 'off' || crafted ? 'buying everything' : 'ingredients'} ≈ ${fmt(rawCost)} OC · ${anySell ? `you get ≈ ${fmt(exp.oc)} OC · <b class="${exp.oc - rawCost >= 0 ? 'good' : 'bad'}">${exp.oc - rawCost >= 0 ? '+' : '−'}${fmt(Math.abs(exp.oc - rawCost))} OC</b>` : `worth ≈ ${fmt(worth)} OC`}</div>
+    ${listBar()}<label class="shopopt">Ingredients <select data-shopmode aria-label="How far to break ingredients down"><option value="cheapest" ${o.mode === 'cheapest' ? 'selected' : ''}>Cheapest way: buy or craft each part</option><option value="all" ${o.mode === 'all' ? 'selected' : ''}>Break down everything craftable</option><option value="missing" ${o.mode === 'missing' ? 'selected' : ''}>Only what can't be found or bought</option><option value="off" ${o.mode === 'off' ? 'selected' : ''}>Don't break down</option></select></label>
     <h3>Recipes</h3>${rids.map(rid => `<div class="shoprow"><span class="rn">${rl(rid)}</span>${qtyCtl(rid, L[rid])}</div>${shopStation(rid)}`).join('')}
     ${crafted ? `<h3>Craft these first · ${crafted}</h3>${ul(E.order.map(rid => { const out = E.outs[rid], per = X.R[rid][8].find(x => x[0] === out)[1], b = up(E.steps[rid]);
-      return `<span>${rl(rid)} <small class="muted">× ${b} → ${num(per * b)} ${esc(iname(out))}</small></span>${recPick(out, rid)}<button type="button" class="shopbtn mini" data-pref="${out}:buy" title="Find or buy it instead of crafting it">Find or buy instead</button>`; }))}` : ''}
+      const f = (E.fails && E.fails[rid]) || 0, wy = way(out), bp = wy.buy;
+      return `<span>${rl(rid)} <small class="muted">× ${b} → ${num(Math.floor(per * b * (1 - f) + 1e-9))} ${esc(iname(out))}${f > 0.004 ? ` (${Math.round(f * 100)}% of crafts fail, counted)` : ''}</small>${o.mode === 'cheapest' && wy.craft ? `<br><small class="muted">≈ ${fmt(wy.craft.cost)} OC each this way${bp != null ? `, buying it costs ≈ ${fmt(bp)} OC` : ''}</small>` : ''}</span>${recPick(out, rid)}<button type="button" class="shopbtn mini" data-pref="${out}:buy" title="Find or buy it instead of crafting it">Find or buy instead</button>`; }))}` : ''}
     <h3>${o.mode !== 'off' || crafted ? 'Get these' : 'You will need'}</h3>${ul(byName(Object.entries(E.raw)).map(([id, n]) => { const w = whereIs(id), back = bestRecipe(+id) != null && !(DB.items[id] && DB.items[id][6].length);
-      return `<span class="${isDone(id) ? 'done' : ''}"><input type="checkbox" data-done="${id}" ${isDone(id) ? 'checked' : ''} aria-label="Got it"> ${il(id)} <small class="muted">× ${num(up(n))}${unit(id)}</small><br><small class="muted">${w.parts.join(' · ')}</small></span>${w.btn}${back ? `<button type="button" class="shopbtn mini" data-pref="${id}:craft">Craft it instead</button>` : ''}${o.pref[id] === 'find' ? `<button type="button" class="shopbtn mini" data-pref="${id}:buy" title="Count it as bought again">Buy it instead</button>` : `<button type="button" class="shopbtn mini" data-pref="${id}:find" title="You will find it, not buy it: it stays out of the cost and the shopping route">Find it instead</button>`}`; }))}
+      return `<span class="${isDone(id) ? 'done' : ''}"><input type="checkbox" data-done="${id}" ${isDone(id) ? 'checked' : ''} aria-label="Got it"> ${il(id)} <small class="muted">× ${num(up(n))}${unit(id)}</small><br><small class="muted">${w.parts.join(' · ')}${back && o.mode === 'cheapest' && way(+id).craft && way(+id).how !== 'craft' ? ` · crafting it would cost ≈ ${fmt(way(+id).craft.cost)} OC each` : ''}</small></span>${w.btn}${back ? `<button type="button" class="shopbtn mini" data-pref="${id}:craft">Craft it instead</button>` : ''}${o.pref[id] === 'find' ? `<button type="button" class="shopbtn mini" data-pref="${id}:buy" title="Count it as bought again">Buy it instead</button>` : `<button type="button" class="shopbtn mini" data-pref="${id}:find" title="You will find it, not buy it: it stays out of the cost and the shopping route">Find it instead</button>`}`; }))}
     <h3>You will make</h3>${ul(byName(Object.entries(make)).map(([id, n]) => `<span>${il(id)}</span><small>× ${num(n)}${unit(id)}</small>`))}
-    ${tradeRun(E.raw, make, o, craftSecs)}
+    ${tradeRun(E.raw, make, o, craftSecs, anySell ? exp : null)}
     <button type="button" class="dbmore" data-copylink>Copy share link</button> <button type="button" class="dbmore" data-print>Print</button> <button type="button" class="dbmore" data-copymod>Copy list for the mod</button> <button type="button" class="dbmore" data-shop="clear">Clear the list</button>
     <p class="muted">In the game, open the Loot Map panel and press “Paste list from the website”: the mod shows what you still need and where to find it.</p></div>`;
 }
