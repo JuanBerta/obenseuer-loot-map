@@ -731,6 +731,7 @@ for (const [k, id] of [['text', 'pfText'], ['markers', 'pfMarkers'], ['contrast'
 $('#fitBtn').onclick = fit;
 $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
 $('#infoBtn').onclick = () => $('#detail').classList.toggle('open');
+$('#detailX').onclick = () => $('#detail').classList.remove('open');
 try { if (!localStorage.getItem('obs-hint')) $('#hint').classList.remove('hidden'); } catch (e) { $('#hint').classList.remove('hidden'); }
 $('#hintClose').onclick = () => { $('#hint').classList.add('hidden'); try { localStorage.setItem('obs-hint', '1'); } catch (e) {} };
 
