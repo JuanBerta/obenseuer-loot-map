@@ -558,3 +558,10 @@ footer .aboutbox{position:absolute;left:12px;bottom:100%;max-width:min(560px,92v
 /* sidebar scrolls as one piece so the list never gets squeezed to nothing */
 #dbSide{overflow-y:auto;overflow-x:hidden}
 #dbList{flex:1 0 auto;overflow:visible;min-height:320px}
+/* compact section menu: the many sections no longer fill the whole sidebar */
+@media (min-width:1101px){
+  .dbnav{gap:3px;padding:8px 10px 6px;max-height:92px;overflow-y:auto;scrollbar-width:thin;flex:none}
+  .dbnav a{font-size:0.75rem;letter-spacing:.04em;padding:3px 7px}
+  .dbnav .ic{--s:14px;margin:-2px 4px -2px 0}
+  .dbintro{margin:6px 12px 0;font-size:0.75rem;line-height:1.3;max-height:2.6em;overflow:hidden}
+}
