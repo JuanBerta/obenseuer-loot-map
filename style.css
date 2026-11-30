@@ -548,3 +548,10 @@ table.tbl.up td,table.tbl.up th{text-align:left}table.tbl.up tr.grp th{backgroun
 @media (prefers-reduced-motion:reduce){.dbnav a,.row,.tg{transition:none}.dbnav a:hover,.tg:hover{transform:none}}
 :root[data-theme=light] .dbnav a{background:color-mix(in srgb,var(--c) 22%,#f4efe2)}
 :root[data-theme=light] .dbnav a.on{background:var(--c)}
+footer{display:flex;align-items:center;gap:14px;flex-wrap:nowrap;white-space:nowrap;padding:3px 16px!important;font-size:0.75rem;position:relative}
+footer .about{position:static}
+footer .about summary{cursor:pointer;list-style:none;display:inline}
+footer .about summary::-webkit-details-marker{display:none}
+footer .about summary::after{content:" \25B4";opacity:.7}
+footer .aboutbox{position:absolute;left:12px;bottom:100%;max-width:min(560px,92vw);white-space:normal;background:#1c1a17;color:var(--dim);border:1px solid #000;border-radius:6px;padding:10px 12px;box-shadow:0 4px 14px #0008;font-size:0.8125rem;line-height:1.4}
+:root[data-theme=light] footer .aboutbox{background:#f3ecd9;color:#3a3326;border-color:#b9ae92}
