@@ -573,3 +573,7 @@ footer .aboutbox{position:absolute;left:12px;bottom:100%;max-width:min(560px,92v
   .dbnav a{font-size:0.7188rem;letter-spacing:.02em;padding:3px 6px}
   .dbnav .ic{display:none}
 }
+/* shop lists: name | place | price in aligned columns */
+.items li:has(> .lk + small + small){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:center;column-gap:14px}
+.items li:has(> .lk + small + small) > small:nth-child(2){text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.items li:has(> .lk + small + small) > small:nth-child(3){text-align:right;white-space:nowrap}
