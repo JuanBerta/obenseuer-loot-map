@@ -555,3 +555,6 @@ footer .about summary::-webkit-details-marker{display:none}
 footer .about summary::after{content:" \25B4";opacity:.7}
 footer .aboutbox{position:absolute;left:12px;bottom:100%;max-width:min(560px,92vw);white-space:normal;background:#1c1a17;color:var(--dim);border:1px solid #000;border-radius:6px;padding:10px 12px;box-shadow:0 4px 14px #0008;font-size:0.8125rem;line-height:1.4}
 :root[data-theme=light] footer .aboutbox{background:#f3ecd9;color:#3a3326;border-color:#b9ae92}
+/* sidebar scrolls as one piece so the list never gets squeezed to nothing */
+#dbSide{overflow-y:auto;overflow-x:hidden}
+#dbList{flex:1 0 auto;overflow:visible;min-height:320px}
