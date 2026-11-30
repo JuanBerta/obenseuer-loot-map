@@ -297,10 +297,17 @@ const onFloor = f => S.floor < 0 || (f.y >= S.floors[S.floor].lo && f.y <= S.flo
 // ---------- canvas ----------
 const cv = $('#map'), ctx = cv.getContext('2d');
 let W = 0, H = 0, dpr = 1;
-function resize() {
+function resizeNow() {
   const r = cv.getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
-  W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (r.width < 2 || r.height < 2) return;   // map is hidden (database open): keep the canvas as it is instead of shrinking it to 0 and rebuilding it
+  const nw = Math.round(r.width * dpr), nh = Math.round(r.height * dpr);
+  W = r.width; H = r.height; if (cv.width !== nw) cv.width = nw; if (cv.height !== nh) cv.height = nh;
   if (S.autoFit) fit(); else draw();
+}
+let resizeQueued = false;
+function resize() {   // used by the size observer: merges bursts (taps while loading, hiding/showing the map) into one repaint per frame
+  if (resizeQueued) return; resizeQueued = true;
+  requestAnimationFrame(() => { resizeQueued = false; resizeNow(); });
 }
 const toScreen = (x, z) => [(x - S.view.cx) * S.view.s + W / 2, (S.view.cz - z) * S.view.s + H / 2];
 const toWorld = (sx, sy) => [(sx - W / 2) / S.view.s + S.view.cx, S.view.cz - (sy - H / 2) / S.view.s];
@@ -718,7 +725,7 @@ function applyPref() {
   document.documentElement.classList.toggle('hc', !!PREF.contrast);
   $('#pfText').checked = !!PREF.text; $('#pfMarkers').checked = !!PREF.markers; $('#pfContrast').checked = !!PREF.contrast;
   try { localStorage.setItem('obs-pref', JSON.stringify(PREF)); } catch (e) {}
-  resize(); draw();
+  resizeNow(); draw();
 }
 for (const [k, id] of [['text', 'pfText'], ['markers', 'pfMarkers'], ['contrast', 'pfContrast']]) $('#' + id).addEventListener('change', e => { PREF[k] = e.target.checked; applyPref(); });
 $('#fitBtn').onclick = fit;
@@ -761,7 +768,7 @@ window.addEventListener('hashchange', () => { const s = readHash(); if (s && s !
 window.OBS_MAP = { show(slug, q, focus) {
   S.pendingShop = focus || null;
   S.cat = null; $('#catChip').classList.add('hidden'); S.q = q || ''; $('#q').value = S.q; S.sel = null; S.selF = null;
-  if (SC[slug]) S.region = SC[slug].group; renderTabs(); resize();
+  if (SC[slug]) S.region = SC[slug].group; renderTabs(); resizeNow();
   if (S.scene === slug && S.data) {
     fit(); refresh(); if (!S.pendingShop && searching()) focusFirstMatch();
     if (S.pendingShop) { const f = S.data.services.find(x => x.kind === 'vendor' && x.title === S.pendingShop) || (S.data.people || []).find(x => x.name === S.pendingShop); S.pendingShop = null; if (f) { S.selF = f; S.view = { cx: f.x, cz: f.z, s: 9 }; S.autoFit = false; renderDetail(); draw(); $('#detail').classList.add('open'); } }

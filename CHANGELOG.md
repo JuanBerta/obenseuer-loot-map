@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## 0.8.2
+- Website (phone): fixed black flickering patches when tapping buttons while the map is still loading (no blur layers over the map, the map is no longer rebuilt every time it is hidden or shown).
 - Website: fixed the shopping list freezing the page when several parts were set to Craft and they were made from other craftable parts (the list now stops expanding after a safe limit).
 - Website/data: certificate shops. The Gold Shop (level 88) and Mentti A's shop (level 113) only buy an item if you hand over a matching Certificate of Authenticity for each one, so these shops are now in the data with that rule. Profit and the shopping list count the forge steps (Certificate of Authenticity + Bottle of Ink) when selling there is the best option, and shop/item pages say a certificate is needed. Other shops in the game data have no certificate rule.
 - Website: the shopping list has a new Cheapest way mode (now the default). For every part it compares buying it at the cheapest shop with crafting it from parts that are themselves bought or crafted the cheapest way, all the way down (for example silver items bought and recycled into bars). It counts your fail chance, treats a part that no shop sells as a last resort, and shows both prices for each part. The profit now uses real shop prices for the parts and what the recipes really sell for (your quality, the best buyer, failed crafts), and recipe pages show the cheaper way to get a part when crafting it beats the shop.
