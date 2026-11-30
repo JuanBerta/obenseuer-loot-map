@@ -488,10 +488,10 @@ const recPick = (out, cur) => { const ro = recipeOpts(out); if (ro.length < 2) r
 // Break the ingredients down: 'all' crafts everything craftable, 'missing' only what nothing in the world drops or sells, 'off' none. The buttons override this per item.
 const wantCraft = (id, opt) => { const p = opt.pref[id]; if (p === 'craft') return true; if (p === 'buy' || p === 'find' || opt.mode === 'off') return false; if (opt.mode === 'cheapest') return way(id).how === 'craft'; return opt.mode === 'all' || (!X.placed.has(id) && !X.sold.has(id)); };
 function expandNeeds(base, opt) {
-  const raw = {}, steps = {}, outs = {}, order = [], fails = {};
+  const raw = {}, steps = {}, outs = {}, order = [], fails = {}; let visits = 0;
   const visit = (id, n, stack) => {
-    id = +id; const it = DB.items[id];
-    const rid = wantCraft(id, opt) && !(it && it[6].length) && stack.length < 8 && !stack.includes(id) ? pickRecipe(id, opt) : null;
+    id = +id; const it = DB.items[id]; visits++;   // visit limit: a chain of forced "craft" choices could otherwise branch into millions of steps and freeze the page
+    const rid = visits < 2500 && wantCraft(id, opt) && !(it && it[6].length) && stack.length < 8 && !stack.includes(id) ? pickRecipe(id, opt) : null;
     if (rid == null) { raw[id] = (raw[id] || 0) + n; return; }
     const r = X.R[rid], per = r[8].find(x => x[0] === id)[1], f = opt.mode === 'cheapest' ? Math.min(failNow(r), 0.9) : 0, b = n / per / (1 - f); fails[rid] = f;
     r[7].forEach(x => visit(x[0], x[1] * b / X.div(r, x[0]), stack.concat(id)));
