@@ -1,5 +1,8 @@
 # Changelog - Loot Map (in-game mod)
 
+## Unreleased
+- Website/data: mercury and sulphuric acid now show where to get them. They are liquids that fill empty bottles and jerrycans, which the old data did not list because liquids are not in a table's common/rare items. Item pages show 35 tables that can hold liquids, including Fredrik (the doctor in Tenement A), the Welhö secret stock, the Bazaar general store, and the Lab, Medical, Chemicals, Fume Cabinet and SafeLab containers. Shop and container pages list "Liquids a bottle can hold", and search finds them as "liquid in a bottle or jerrycan". How often a bottle comes out filled, and whether Welhö only sells it after a quest, is not in the data.
+
 ## 0.8.2
 - Website (phone): fixed black flickering patches when tapping buttons while the map is still loading (no blur layers over the map, the map is no longer rebuilt every time it is hidden or shown).
 - Website: fixed the shopping list freezing the page when several parts were set to Craft and they were made from other craftable parts (the list now stops expanding after a safe limit).

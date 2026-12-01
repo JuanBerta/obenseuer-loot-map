@@ -17,7 +17,7 @@ const hasTable = c => !!(c && LOOT[c]);
 const tableText = {};
 const GROUPS = IDX.groups || {};   // item groups: Metal Recycle is found through the nails and tin cans that count as one
 const nameWithGroups = id => itemName(id) + (GROUPS[id] ? '\n' + GROUPS[id].join('\n') : '');
-for (const [n, t] of Object.entries(LOOT)) tableText[n] = (n + '\n' + [...t.common, ...t.rare].map(nameWithGroups).join('\n')).toLowerCase();
+for (const [n, t] of Object.entries(LOOT)) tableText[n] = (n + '\n' + [...t.common, ...t.rare, ...(t.liquid || [])].map(nameWithGroups).join('\n')).toLowerCase();
 const TOTALS = {};
 for (const s of IDX.scenes) for (const [c, k] of Object.entries(s.cats)) TOTALS[c] = (TOTALS[c] || 0) + k;
 const IMG = {};
@@ -125,8 +125,8 @@ function renderSide() {
       const hits = Object.keys(LOOT).filter(c => tableText[c].has(q) && TOTALS[c]).sort((a, b) => TOTALS[b] - TOTALS[a]).slice(0, 10);
       tables = hits.length ? '<div class="sec">Containers that can drop it</div>' + hits.map(c => {
         const t = LOOT[c], m = id => nameWithGroups(id).toLowerCase().has(q);
-        const r = t.rare.some(m), cm = t.common.some(m);
-        const how = c.toLowerCase().has(q) ? 'container type' : cm && r ? 'common & rare drop' : cm ? 'common drop' : 'rare drop';
+        const r = t.rare.some(m), cm = t.common.some(m), lq = (t.liquid || []).some(m);
+        const how = c.toLowerCase().has(q) ? 'container type' : cm && r ? 'common & rare drop' : cm ? 'common drop' : r ? 'rare drop' : lq ? 'liquid in a bottle or jerrycan' : 'rare drop';
         return `<div class="row" data-cat="${esc(c)}"><span class="ico blank"></span><span class="nm">${esc(c)}<small>${how}</small></span><span class="ct">${TOTALS[c]}</span></div>`;
       }).join('') : '';
     }
@@ -638,7 +638,7 @@ function renderDetail() {
     if (t && p.rare != null) h += `<span>Rare roll</span><span>${p.rare}%</span>`;
     if (S.floors.length) { const fi = S.floors.findIndex(f => p.y >= f.lo && p.y <= f.hi); if (fi >= 0) h += `<span>Floor</span><span>${fi + 1} of ${S.floors.length}</span>`; }
     h += '</div>';
-    if (t) h += lootList(t.common, 'Common drops', q) + lootList(t.rare, 'Rare drops', q) + `<p><a href="${VIEWER}${t.id}" target="_blank" rel="noopener">“${esc(p.category)}” in the Obenseuer viewer ↗</a></p>`;
+    if (t) h += lootList(t.common, 'Common drops', q) + lootList(t.rare, 'Rare drops', q) + (t.liquid && t.liquid.length ? lootList(t.liquid, 'Liquids a bottle can hold', q) : '') + `<p><a href="${VIEWER}${t.id}" target="_blank" rel="noopener">“${esc(p.category)}” in the Obenseuer viewer ↗</a></p>`;
     const fixed = [...(p.customItems || []), ...(p.startItems || [])];
     if (fixed.length) h += lootList(fixed, 'Always contains', q);
     el.innerHTML = h + '</div>';

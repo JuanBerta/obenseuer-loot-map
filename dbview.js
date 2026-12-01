@@ -30,7 +30,7 @@ const stat = (id, k) => { const s = DB.items[id] && DB.items[id][9]; return s &&
 function load() {
   if (DB) return Promise.resolve();
   return new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'data/db.js?v=18';
+    const s = document.createElement('script'); s.src = 'data/db.js?v=19';
     s.onload = () => { DB = window.OBS_DB; index(); res(); }; s.onerror = rej; document.head.appendChild(s);
   });
 }
@@ -41,6 +41,7 @@ function index() {
   for (const [id, it] of Object.entries(I)) it[6].forEach(m => (groupsOf[m] || (groupsOf[m] = [])).push(+id));
   for (const [n, t] of Object.entries(DB.loot)) {
     t[1].forEach(id => add(inTables, id, n + '\u0000c')); t[2].forEach(id => add(inTables, id, n + '\u0000r'));
+    (t[3] || []).forEach(id => add(inTables, id, n + '\u0000l'));   // liquids a bottle or jerrycan from this table can hold (Mercury, Sulphuric Acid...)
   }
   for (const [slug, cats] of Object.entries(DB.sceneCats)) for (const [c, k] of Object.entries(cats)) {
     tableCount[c] = (tableCount[c] || 0) + k; (tableScenes[c] || (tableScenes[c] = [])).push([slug, k]);
@@ -48,7 +49,7 @@ function index() {
   for (const a of Object.values(tableScenes)) a.sort((x, y) => y[1] - x[1]);
   DB.vendors.forEach((v, i) => { v.key = v.sc + '~' + i; });
   const VK = Object.fromEntries(DB.vendors.map(v => [v.key, v]));
-  const tableItems = {}; for (const [n, t] of Object.entries(DB.loot)) tableItems[n] = new Set([...t[1], ...t[2]]);
+  const tableItems = {}; for (const [n, t] of Object.entries(DB.loot)) tableItems[n] = new Set([...t[1], ...t[2], ...(t[3] || [])]);
   const furnTypes = {}; for (const [id, f] of Object.entries(DB.furniture)) for (const t of f[4] || []) (furnTypes[t] || (furnTypes[t] = [])).push(+id);
   const TEN = new Set(['Tenement Resource', 'Tenement Customization']);
   const tenIds = Object.keys(I).filter(id => I[id][2].some(c => TEN.has(c)) || I[id][7]).map(Number);
@@ -727,8 +728,10 @@ function itemCard(id) {
     const per = {}; for (const [n] of placed) for (const [slug, k] of X.tableScenes[n]) per[slug] = (per[slug] || 0) + k;
     const top = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 8);
     h += `<p class="muted">Best places to look:</p><div class="tags">${top.map(([slug, k]) => mapBtn(slug, t, sceneName(slug) + ' · ' + k)).join('')}</div>`;
-    h += ul(Object.entries(kinds).map(([n, k]) => `<span>${esc(n.trim())} <em class="${k.has('c') ? '' : 'rare'}">${k.size > 1 ? 'common &amp; rare' : k.has('r') ? 'rare' : 'common'}</em></span><small>${X.tableCount[n]} placed</small>`))
+    const kindTxt = k => [k.has('c') && 'common', k.has('r') && 'rare', k.has('l') && 'as a liquid'].filter(Boolean).join(' &amp; ');
+    h += ul(Object.entries(kinds).map(([n, k]) => `<span>${esc(n.trim())} <em class="${k.has('c') ? '' : 'rare'}">${kindTxt(k)}</em></span><small>${X.tableCount[n]} placed</small>`))
        + mapBtn(best, t, 'Show where on the map');
+    if (placed.some(([, k]) => k === 'l')) h += `<p class="muted">“As a liquid”: when a bottle or jerrycan comes out of that container, it can be filled with this.</p>`;
   } else h += '<p class="muted">Not in any placed container.</p>';
   if (unplaced.length) h += `<p class="muted">Also listed in ${[...new Set(unplaced.map(([n]) => n.trim()))].map(esc).join(', ')}, which ${unplaced.length > 1 ? 'are' : 'is'} not placed in any scene on the map (spawned at runtime, or unused).</p>`;
   const sv = sellersOf(+id), bv = buyersOf(+id);
@@ -808,7 +811,7 @@ function vendorCard(key) {
   let h = `<div class="card"><div class="dbhead">${vIco(v, 1)}<div><h2>${esc(v.n)}</h2><div class="sub">${esc(sceneName(v.sc))}${v.o && v.o !== v.n ? ' · run by ' + esc(v.o) : ''}</div></div></div>${mapBtn(v.sc, '', 'Open ' + sceneName(v.sc) + ' on the map')}`;
   if (v.t && DB.loot[v.t]) {
     const t = DB.loot[v.t], li = ids => ul([...new Set(ids)].sort((a, b) => iname(a).localeCompare(iname(b))).map(id => `<span>${il(id)}</span><small>${DB.items[id] ? DB.items[id][1] + ' OC' : ''}</small>`));
-    h += `<h3>Stock · usually</h3>${li(t[1])}<h3>Stock · sometimes</h3>${li(t[2])}<p class="muted">Stock list “${esc(v.t)}”.</p>`;
+    h += `<h3>Stock · usually</h3>${li(t[1])}<h3>Stock · sometimes</h3>${li(t[2])}${t[3] && t[3].length ? `<h3>Liquids it can fill bottles with</h3>${li(t[3])}<p class="muted">When it stocks a bottle or jerrycan, it can come filled with one of these.</p>` : ''}<p class="muted">Stock list “${esc(v.t)}”.</p>`;
   }
   if (v.i) h += `<h3>Always sells</h3>${ul([...new Set(v.i)].map(id => `<span>${il(id)}</span><small>${DB.items[id] ? DB.items[id][1] + ' OC' : ''}</small>`))}`;
   if (v.b) {

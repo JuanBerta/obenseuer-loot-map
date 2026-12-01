@@ -134,6 +134,9 @@ for c in read_json('StorageSpawnCategory.json')['$content']:
         if c.get('ItemCommon') or c.get('ItemRare'): nm = f'Unnamed #{c["ID"]}'
         else: notes.append(f'Spawn category {c["ID"]} has no name and no items'); continue
     loot[nm] = [c['ID'], c.get('ItemCommon') or [], c.get('ItemRare') or []]
+    # [3] liquids a bottle or jerrycan from this table can be filled with (Mercury, Sulphuric Acid...); they are not in the item lists
+    liq = list(dict.fromkeys(l['ID'] for l in (((c.get('MetaValues') or {}).get('liquid') or {}).get('liquidItems') or []) if isinstance(l, dict) and l.get('ID') is not None))
+    if liq: loot[nm].append(liq)
 # ---- scenes, stations
 raw_idx = open(os.path.join(site, 'data', 'index.js'), encoding='utf-8').read()
 IDX = json.loads(raw_idx[raw_idx.index('{'):raw_idx.rindex('}') + 1])

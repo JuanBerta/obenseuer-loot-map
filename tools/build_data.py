@@ -15,6 +15,9 @@ for it in json.load(open(os.path.join(SA,'Items.json'),encoding='utf-8-sig')):
 loot={}
 for c in json.load(open(os.path.join(SA,'StorageSpawnCategory.json'),encoding='utf-8-sig'))['$content']:
     loot[c['Name']]=dict(id=c['ID'],common=c.get('ItemCommon') or [],rare=c.get('ItemRare') or [])
+    # liquids a bottle or jerrycan from this category can be filled with (Mercury, Sulphuric Acid...): not in the item lists
+    liq=[l['ID'] for l in (((c.get('MetaValues') or {}).get('liquid') or {}).get('liquidItems') or []) if isinstance(l,dict) and l.get('ID') is not None]
+    if liq: loot[c['Name']]['liquid']=list(dict.fromkeys(liq))
 navs={os.path.splitext(os.path.basename(f))[0]:f for f in glob.glob(os.path.join(SA,'NavigationData','*.nav'))}
 scenes_all=json.load(open(os.path.join(ext_dir,'scenes_index.json')))
 lv=lambda f:int(re.findall(r'\d+',os.path.basename(f))[0])
@@ -136,7 +139,7 @@ for f in levels:
         cats=cats,parent=slugify(parent[0][0]) if parent and not name.startswith('Open Sewer') else None,
         entrances=[[round(e[1],1),round(e[2],1)] for e in ent if parent and e[0]==parent[0][0]][:6]))
 for c in used:
-    if c in loot: need.update(loot[c]['common']); need.update(loot[c]['rare'])
+    if c in loot: need.update(loot[c]['common']); need.update(loot[c]['rare']); need.update(loot[c].get('liquid', []))
 meta=json.load(open(os.path.join(ext_dir,'meta.json'))) if os.path.exists(os.path.join(ext_dir,'meta.json')) else {}
 recipes=collections.defaultdict(list)
 try:
