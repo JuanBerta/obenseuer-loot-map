@@ -764,6 +764,8 @@ function waysBox(id) {
   const members = it[6] || [], baleIds = members.length ? members : [+id];
   const bales = DB.vendors.filter(v => v.pk && baleIds.some(i => v.pk.some(tb => X.tableItems[tb] && X.tableItems[tb].has(i))));
   if (bales.length) rows.push(['In a package', `bought from ${esc(bales[0].n)}${bales.length > 1 ? ' and ' + (bales.length - 1) + ' more' : ''}, filled at random`]);
+  const rots = Object.entries(DB.items).filter(([, o]) => o[11] && o[11][2] === +id).map(([k]) => +k);
+  if (rots.length) rows.push(['When it spoils', `${rots.slice(0, 4).map(k => esc(DB.items[k][0])).join(', ')}${rots.length > 4 ? ` and ${rots.length - 4} more` : ''} turn${rots.length > 1 ? '' : 's'} into it when ${rots.length > 1 ? 'they go' : 'it goes'} off`]);
   if (X.fails[id]) rows.push(['Failed craft', `${X.fails[id].size} recipe${X.fails[id].size > 1 ? 's' : ''} can leave it behind when they fail`]);
   if (X.groupsOf[id]) rows.push(['As a group item', `counts as ${X.groupsOf[id].map(g => esc(DB.items[g] ? DB.items[g][0] : g)).join(', ')}, so recipes that ask for the group accept it`]);
   if (!rows.length) return '<div class="ways"><h3>Every way to get this</h3><p class="muted">Nothing in the game data produces it: no shop, recipe or placed container.</p></div>';
