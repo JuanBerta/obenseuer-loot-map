@@ -36,6 +36,7 @@ def find_grow(fn, pid, seen=None):
         except Exception: continue
         if sn and sn[2] == 'grow':
             _, d, _ = ser.read_mb(csf, cp, 'Assembly-CSharp', 'grow')
+            d['_file'] = cfn
             return d
     for f, cp in comps:
         cfn = fname(sf, fn, f); csf = usf.load(cfn)
@@ -65,6 +66,16 @@ for it in read_json('Items.json'):
                     go = sf.reader(ent[1]).pptr(); d = find_grow(fname(sf, ent[0], go[0]), go[1])
     except Exception as e:
         miss.append((it['ID'], it['Title'], 'ERR ' + repr(e)[:80], bool(ent))); continue
+    # fruit trees, bushes and vines have no grownItems: every fruit on them is a child GrowItem (visibleGrownItems) holding what it gives
+    if d and not d.get('grownItems') and d.get('visibleGrownItems'):
+        sf2 = usf.load(d['_file']); tot = {}
+        for _t, _f, p in d['visibleGrownItems']:
+            try: _, g, _ = ser.read_mb(sf2, p, 'Assembly-CSharp', 'GrowItem', 'seedItem')
+            except Exception: continue
+            gi = g.get('item') or {}; iid = (gi.get('item') or {}).get('ID'); a = gi.get('amount') or (1, 1)
+            if iid:
+                lo, hi = tot.get(iid, (0, 0)); tot[iid] = (lo + a[0], hi + a[1])
+        d['grownItems'] = [{'item': {'ID': k}, 'amount': v} for k, v in tot.items()]
     if not d or not d.get('grownItems'):
         miss.append((it['ID'], it['Title'], pp, bool(ent))); continue
     ys = []

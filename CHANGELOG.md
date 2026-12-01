@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Website/data: fruit trees, bushes and vines now show what they give. Apple tree, blackcurrant, raspberry, strawberry and blueberry bushes, white and red grape vines, tomato and bell pepper plants, hops and pea stalks were counted as worth nothing; their growing recipes now list the harvest (for example a grape vine gives 7 bunches, an apple tree 11 apples), so Red Grapes finally have a way to get them: grow a Red Grape Vine. Amounts are what is on the plant when fully grown. How long a plant keeps producing after a harvest is not in the data.
 - Website (map): shops that sell from a stock list (Marjan Marja's fruit stall, Brom's, the Bazaar general store, Fredrik, ...) now show what they sell. Their page lists "Usually sells" and "Sometimes sells", and a search for an item (for example White Grapes) highlights those shops.
 - Website/data: mercury and sulphuric acid now show where to get them. They are liquids that fill empty bottles and jerrycans, which the old data did not list because liquids are not in a table's common/rare items. Item pages show 35 tables that can hold liquids, including Fredrik (the doctor in Tenement A), the Welhö secret stock, the Bazaar general store, and the Lab, Medical, Chemicals, Fume Cabinet and SafeLab containers. Shop and container pages list "Liquids a bottle can hold", and search finds them as "liquid in a bottle or jerrycan". How often a bottle comes out filled, and whether Welhö only sells it after a quest, is not in the data.
 
