@@ -140,6 +140,7 @@ for f in levels:
         entrances=[[round(e[1],1),round(e[2],1)] for e in ent if parent and e[0]==parent[0][0]][:6]))
 for c in used:
     if c in loot: need.update(loot[c]['common']); need.update(loot[c]['rare']); need.update(loot[c].get('liquid', []))
+for c in loot: need.update(loot[c]['common']); need.update(loot[c]['rare']); need.update(loot[c].get('liquid', []))   # shops sell from stock tables that no scene container uses
 meta=json.load(open(os.path.join(ext_dir,'meta.json'))) if os.path.exists(os.path.join(ext_dir,'meta.json')) else {}
 recipes=collections.defaultdict(list)
 try:

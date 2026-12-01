@@ -43,7 +43,9 @@ const S = { scene: null, data: null, q: '', cat: null, sel: null, floor: -1, flo
 const RECIPES = IDX.recipes || {}, STYPES = IDX.stationTypes || {};
 function stationText(title) { const t = STYPES[title] || []; return (title + '\n' + t.join('\n') + '\n' + t.flatMap(x => RECIPES[x] || []).join('\n')).toLowerCase(); }
 const STEXT = {}; for (const t of Object.keys(STYPES)) STEXT[t] = stationText(t);
-const stationMatches = f => !S.cat && qTerm() && (f.kind === 'vendor' ? ((f.title || '').toLowerCase().has(qTerm()) || (f.items || []).some(id => itemName(id).toLowerCase().has(qTerm())))
+// What a shop sells: its own list, or the items of its stock table (Marjan Marja -> Berrystall). `rare` ones are only sometimes in stock.
+const stockOf = f => { const t = f.stock && LOOT[f.stock]; return t ? { usual: t.common || [], rare: t.rare || [] } : { usual: [], rare: [] }; };
+const stationMatches = f => !S.cat && qTerm() && (f.kind === 'vendor' ? ((f.title || '').toLowerCase().has(qTerm()) || (f.items || []).concat(stockOf(f).usual, stockOf(f).rare).some(id => itemName(id).toLowerCase().has(qTerm())))
   : f.kind === 'station' && f.title && ((STEXT[f.title] || f.title.toLowerCase()).has(qTerm()) || furnAlias().has(f.title)));
 const cache = {};
 // The furniture shops sell (“Metalworking Lathe”) is placed on the map under a shorter workstation name (“Lathe”): a search for the furniture lights up those stations too.
@@ -609,6 +611,7 @@ function renderDetail() {
                  : (f.kind === 'station' || f.kind === 'water' || f.kind === 'bed' ? `<div class="own safe">Free to use<small>Not owned by anyone.</small></div>` : '');
     if (f.kind === 'bed') h += `<p>${f.safe ? 'A safe place to sleep.' : 'You can sleep here.'}${f.arrest ? ' You can be arrested if caught sleeping here.' : ''}</p>`;
     if (f.kind === 'vendor' && f.items && f.items.length) h += lootList(f.items, 'Sells', q);
+    if (f.kind === 'vendor' && f.stock) { const st = stockOf(f); if (st.usual.length) h += lootList(st.usual, 'Usually sells', q); if (st.rare.length) h += lootList(st.rare, 'Sometimes sells', q); }
     if (f.kind === 'station') {
       for (const t of types) {
         const r = RECIPES[t] || [];

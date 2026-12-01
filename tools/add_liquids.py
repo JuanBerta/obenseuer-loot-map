@@ -39,8 +39,8 @@ def patch(name, ascii_, fn):   # index.js is written with ensure_ascii, db.js wi
 def idx(j):
     for n, ids in liq.items():
         if n in j['loot']: j['loot'][n]['liquid'] = ids
-    for ids in liq.values():
-        for i in ids:
+    for t in j['loot'].values():   # shops sell from stock tables (Berrystall...): the map needs those item names too
+        for i in t['common'] + t['rare'] + t.get('liquid', []):
             if str(i) not in j['items'] and i in items: j['items'][str(i)] = items[i]
 
 
