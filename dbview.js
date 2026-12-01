@@ -30,7 +30,7 @@ const stat = (id, k) => { const s = DB.items[id] && DB.items[id][9]; return s &&
 function load() {
   if (DB) return Promise.resolve();
   return new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'data/db.js?v=22';
+    const s = document.createElement('script'); s.src = 'data/db.js?v=24';
     s.onload = () => { DB = window.OBS_DB; index(); res(); }; s.onerror = rej; document.head.appendChild(s);
   });
 }
@@ -738,6 +738,8 @@ function itemCard(id) {
     if (placed.some(([, k]) => k === 'l')) h += `<p class="muted">“As a liquid”: when a bottle or jerrycan comes out of that container, it can be filled with this.</p>`;
   } else h += '<p class="muted">Not in any placed container.</p>';
   if (unplaced.length) h += `<p class="muted">Also listed in ${[...new Set(unplaced.map(([n]) => n.trim()))].map(esc).join(', ')}, which ${unplaced.length > 1 ? 'are' : 'is'} not placed in any scene on the map (spawned at runtime, or unused).</p>`;
+  h += worldBlock(id, t);
+  ((DB.ks && DB.ks[id]) || []).forEach(k => { h += `<h3>Free from ${esc(k.where)}</h3><p>${esc(k.text)} ${mapBtn(k.scene, '', 'Open on the map')}</p><p class="muted">Reported from play: dialogue is not in the game files, so this can't be checked in the data.</p>`; });
   const sv = sellersOf(+id), bv = buyersOf(+id);
   h += `<h3>Where to buy · ${sv.length}</h3>${sv.length ? `<p class="muted">Cheapest first. The shop's price is the base value × its multiplier.</p>` : ''}${ul(sv.map((x, i) => vl(x.v) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p, true)}</small>`))}${sv.length ? mapBtn(sv[0].v.sc, t, 'Show the cheapest shop', sv[0].v.n) : ''}`;
   // An item group (Metal Recycle counts nails and tin cans): where each member is sold. Shops that sell packages (a Trash Bale) fill them at random from a loot table when you buy one.
@@ -752,6 +754,12 @@ function itemCard(id) {
   h += `<h3>Used in · ${(X.uses[id] || []).size || 0}</h3>${ul(recipesOf(X.uses[id]))}`;
   if (via.size) h += `<h3>Used in, as part of a group · ${via.size}</h3>${ul(recipesOf(via))}`;
   return h + '</div>';
+}
+// Items that lie in the world as fixed pickups (a Backpack on a shelf, a bowl of soup by a door): placed by hand, not rolled from a container table.
+function worldBlock(id, q) {
+  const w = (DB.wp && DB.wp[id]) || []; if (!w.length) return '';
+  const total = w.reduce((a, r) => a + r[1], 0), owned = w.reduce((a, r) => a + r[3], 0), back = w.reduce((a, r) => a + r[2], 0), hrs = Math.max(...w.map(r => r[4] || 0));
+  return `<h3>Lying in the world · ${total}</h3><p class="muted">Placed by hand, not rolled from a container.${back ? ` ${back === total ? 'They' : back + ' of them'} come back about ${hrs >= 20 && hrs <= 30 ? 'every day' : 'every ' + hrs + ' hours'} after you take ${back === 1 ? 'it' : 'them'}.` : ''}${owned ? ` ${owned === total ? 'They are' : owned + ' are'} owned, so taking ${owned === 1 ? 'it is' : 'them is'} stealing.` : ''}</p><div class="tags">${w.slice(0, 10).map(([slug, n]) => mapBtn(slug, q, sceneName(slug) + ' · ' + n)).join('')}</div>${w.length > 10 ? `<p class="muted">and ${w.length - 10} more places.</p>` : ''}`;
 }
 // "Every way to get this": one line per source, so you do not have to read the whole page to compare buying, crafting and looting.
 function waysBox(id) {
@@ -770,6 +778,9 @@ function waysBox(id) {
   if (bales.length) rows.push(['In a package', `bought from ${esc(bales[0].n)}${bales.length > 1 ? ' and ' + (bales.length - 1) + ' more' : ''}, filled at random`]);
   const pours = DB.vendors.filter(v => v.lq && v.lq.includes(+id));
   if (pours.length) rows.push(['Poured for you', `${esc(pours[0].n)} - ${esc(sceneName(pours[0].sc))}${pours.length > 1 ? ` <small class="muted">and ${pours.length - 1} more</small>` : ''} <small class="muted">(served in a cup, glass or bottle)</small>`]);
+  ((DB.ks && DB.ks[id]) || []).forEach(k => rows.push(['Free from ' + esc(k.where), `${esc(k.text)} <small class="muted">(reported from play, not in the game files)</small>`]));
+  const wp = (DB.wp && DB.wp[id]) || [];
+  if (wp.length) rows.push(['Lying around', `${wp.reduce((a, r) => a + r[1], 0)} placed by hand, most in ${esc(sceneName(wp[0][0]))} <small class="muted">(${wp[0][1]})</small>`]);
   const rots = Object.entries(DB.items).filter(([, o]) => o[11] && o[11][2] === +id).map(([k]) => +k);
   if (rots.length) rows.push(['When it spoils', `${rots.slice(0, 4).map(k => esc(DB.items[k][0])).join(', ')}${rots.length > 4 ? ` and ${rots.length - 4} more` : ''} turn${rots.length > 1 ? '' : 's'} into it when ${rots.length > 1 ? 'they go' : 'it goes'} off`]);
   if (X.fails[id]) rows.push(['Failed craft', `${X.fails[id].size} recipe${X.fails[id].size > 1 ? 's' : ''} can leave it behind when they fail`]);
