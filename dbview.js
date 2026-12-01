@@ -30,7 +30,7 @@ const stat = (id, k) => { const s = DB.items[id] && DB.items[id][9]; return s &&
 function load() {
   if (DB) return Promise.resolve();
   return new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'data/db.js?v=21';
+    const s = document.createElement('script'); s.src = 'data/db.js?v=22';
     s.onload = () => { DB = window.OBS_DB; index(); res(); }; s.onerror = rej; document.head.appendChild(s);
   });
 }
@@ -694,7 +694,11 @@ function learnedBy(r) {
   if (!r[12]) return '';
   const bk = r[16] || [];
   const rows = bk.map(([b, n, mx]) => `<span>Read</span><span>${il(b)} <small class="muted">${n ? (mx > 0 ? `teaches ${mx} of its ${n} recipes at random` : `teaches all ${n} of its recipes`) : 'teaches this recipe'}</small></span>`);
-  return `<h3>Learned by</h3>${rows.length ? `<div class="facts">${rows.join('')}</div>` : ''}<p class="muted">${rows.length ? 'Other ways to get it (a dialogue, something lying in the world, mail) are not in this data yet.' : 'No book teaches it. The game hands it out some other way (a dialogue, something lying in the world, mail), which is not in this data yet.'}</p>`;
+  // a recipe card lying in the world: picking it up teaches the recipe (owned ones count as stealing)
+  const cards = (DB.rc && DB.rc[r[0]]) || [], per = {};
+  cards.forEach(([sl, , , ow]) => { const e = per[sl] || (per[sl] = { n: 0, own: false }); e.n++; if (ow) e.own = true; });
+  Object.entries(per).forEach(([sl, e]) => rows.push(`<span>Pick up</span><span>${esc(sceneName(sl))}${e.n > 1 ? ' <small class="muted">(' + e.n + ' cards)</small>' : ''}${e.own ? ' <small class="muted">owned, so taking it is stealing</small>' : ''} ${mapBtn(sl, '', 'Open on the map')}</span>`));
+  return `<h3>Learned by</h3>${rows.length ? `<div class="facts">${rows.join('')}</div>` : ''}<p class="muted">${rows.length ? 'Other ways to get it (a dialogue, mail) are not in this data yet.' : 'No book teaches it and no recipe card lies in the world. The game hands it out some other way (a dialogue, mail), which is not in this data yet.'}</p>`;
 }
 function itemCard(id) {
   const it = DB.items[id]; if (!it) return missing();

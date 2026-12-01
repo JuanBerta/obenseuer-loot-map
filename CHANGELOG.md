@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Website/data: recipe cards lying in the world. 154 cards in the scenes teach recipes when you pick them up (Apple Pie, Meat Pie, the mechanical watches, Counterfeit Money, Vape Liquid, ANFO and more). A recipe's page now lists the places where its card lies (with a button to open the place on the map) and says when the card is owned, so taking it is stealing. Recipes with no book and no card are still waiting on dialogue and mail, which are not in the data.
 - Website/data: drinks that come out of a machine or a tap now show where. Soda fountains pour Moca-Cola, Moca-Cola Light, Splurt, Fail Soda, Ice Tea and Septi Max into a plastic cup; cafes and coffee machines pour coffee, milk coffee and tea; bars pour beer, wine, whiskey and the rest into pints and glasses. The liquid's item page says "Poured for you" and where, the shop page lists "Pours", and the map shows the same on the shop.
 - Website (map): searching for an item you can only buy now lists the shops, stalls and machines that sell it ("Shops that sell it") instead of saying nothing matches. Click one to open it on the map.
 - Website: an item that other items turn into when they spoil (for example Stale Coffee) now says so under Every way to get this.
