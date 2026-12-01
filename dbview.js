@@ -30,7 +30,7 @@ const stat = (id, k) => { const s = DB.items[id] && DB.items[id][9]; return s &&
 function load() {
   if (DB) return Promise.resolve();
   return new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'data/db.js?v=20';
+    const s = document.createElement('script'); s.src = 'data/db.js?v=21';
     s.onload = () => { DB = window.OBS_DB; index(); res(); }; s.onerror = rej; document.head.appendChild(s);
   });
 }
@@ -764,6 +764,8 @@ function waysBox(id) {
   const members = it[6] || [], baleIds = members.length ? members : [+id];
   const bales = DB.vendors.filter(v => v.pk && baleIds.some(i => v.pk.some(tb => X.tableItems[tb] && X.tableItems[tb].has(i))));
   if (bales.length) rows.push(['In a package', `bought from ${esc(bales[0].n)}${bales.length > 1 ? ' and ' + (bales.length - 1) + ' more' : ''}, filled at random`]);
+  const pours = DB.vendors.filter(v => v.lq && v.lq.includes(+id));
+  if (pours.length) rows.push(['Poured for you', `${esc(pours[0].n)} - ${esc(sceneName(pours[0].sc))}${pours.length > 1 ? ` <small class="muted">and ${pours.length - 1} more</small>` : ''} <small class="muted">(served in a cup, glass or bottle)</small>`]);
   const rots = Object.entries(DB.items).filter(([, o]) => o[11] && o[11][2] === +id).map(([k]) => +k);
   if (rots.length) rows.push(['When it spoils', `${rots.slice(0, 4).map(k => esc(DB.items[k][0])).join(', ')}${rots.length > 4 ? ` and ${rots.length - 4} more` : ''} turn${rots.length > 1 ? '' : 's'} into it when ${rots.length > 1 ? 'they go' : 'it goes'} off`]);
   if (X.fails[id]) rows.push(['Failed craft', `${X.fails[id].size} recipe${X.fails[id].size > 1 ? 's' : ''} can leave it behind when they fail`]);
@@ -815,6 +817,7 @@ function vendorCard(key) {
     const t = DB.loot[v.t], li = ids => ul([...new Set(ids)].sort((a, b) => iname(a).localeCompare(iname(b))).map(id => `<span>${il(id)}</span><small>${DB.items[id] ? DB.items[id][1] + ' OC' : ''}</small>`));
     h += `<h3>Stock · usually</h3>${li(t[1])}<h3>Stock · sometimes</h3>${li(t[2])}${t[3] && t[3].length ? `<h3>Liquids it can fill bottles with</h3>${li(t[3])}<p class="muted">When it stocks a bottle or jerrycan, it can come filled with one of these.</p>` : ''}<p class="muted">Stock list “${esc(v.t)}”.</p>`;
   }
+  if (v.lq && v.lq.length) h += `<h3>Pours · ${v.lq.length}</h3>${ul(v.lq.map(id => `<span>${il(id)}</span><small>${DB.items[id] ? DB.items[id][1] + ' OC' : ''}</small>`))}<p class="muted">Served in the cup, glass or bottle it sells.</p>`;
   if (v.i) h += `<h3>Always sells</h3>${ul([...new Set(v.i)].map(id => `<span>${il(id)}</span><small>${DB.items[id] ? DB.items[id][1] + ' OC' : ''}</small>`))}`;
   if (v.b) {
     const rule = r => r.startsWith('_item_') ? il(Object.keys(DB.items).find(id => DB.items[id][0].toLowerCase() === r.slice(6).toLowerCase()) || r.slice(6))

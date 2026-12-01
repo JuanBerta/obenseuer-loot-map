@@ -45,7 +45,7 @@ function stationText(title) { const t = STYPES[title] || []; return (title + '\n
 const STEXT = {}; for (const t of Object.keys(STYPES)) STEXT[t] = stationText(t);
 // What a shop sells: its own list, or the items of its stock table (Marjan Marja -> Berrystall). `rare` ones are only sometimes in stock.
 const stockOf = f => { const t = f.stock && LOOT[f.stock]; return t ? { usual: t.common || [], rare: t.rare || [] } : { usual: [], rare: [] }; };
-const stationMatches = f => !S.cat && qTerm() && (f.kind === 'vendor' ? ((f.title || '').toLowerCase().has(qTerm()) || (f.items || []).concat(stockOf(f).usual, stockOf(f).rare).some(id => itemName(id).toLowerCase().has(qTerm())))
+const stationMatches = f => !S.cat && qTerm() && (f.kind === 'vendor' ? ((f.title || '').toLowerCase().has(qTerm()) || (f.items || []).concat(f.liquids || [], stockOf(f).usual, stockOf(f).rare).some(id => itemName(id).toLowerCase().has(qTerm())))
   : f.kind === 'station' && f.title && ((STEXT[f.title] || f.title.toLowerCase()).has(qTerm()) || furnAlias().has(f.title)));
 const cache = {};
 // The furniture shops sell (“Metalworking Lathe”) is placed on the map under a shorter workstation name (“Lathe”): a search for the furniture lights up those stations too.
@@ -98,7 +98,7 @@ function row(sc, count, extraCls) {
 let FDB = null, fdbBusy = false;
 function furnDb() {
   if (FDB || fdbBusy) return FDB;
-  fdbBusy = true; const sc = document.createElement('script'); sc.src = 'data/db.js?v=19';
+  fdbBusy = true; const sc = document.createElement('script'); sc.src = 'data/db.js?v=21';
   sc.onload = () => { FDB = window.OBS_DB; aliasQ = null; if (searching()) { renderSide(); draw(); if (S.data && S.sel == null && !S.selF) focusFirstMatch(); } }; sc.onerror = () => { fdbBusy = false; }; document.head.appendChild(sc);
   return null;
 }
@@ -114,6 +114,22 @@ function furnSection(q) {
       : `<div class="row" data-fdb="${id}"><span class="ico blank"></span><span class="nm">${esc(f[0])}<small>Not sold in any shop on the map · ${price(f)}</small></span><span class="ct">info</span></div>`;
   }).join('');
   return '<div class="sec">Furniture for sale</div>' + rows;
+}
+// Shops, stalls and machines that sell (or pour) an item: the list used to show containers only, so an item you can only buy found nothing.
+function shopSection(q) {
+  const D = furnDb(); if (!D || q.length < 3) return '';
+  const nm = id => (D.items[id] ? D.items[id][0] : '').toLowerCase();
+  const rows = [];
+  for (const v of D.vendors) {
+    if (!SC[v.sc]) continue;
+    const t = v.t && D.loot[v.t];
+    const hit = (v.i || []).find(id => nm(id).has(q)), liq = (v.lq || []).find(id => nm(id).has(q)),
+      usual = t && t[1].find(id => nm(id).has(q)), some = t && (t[2].find(id => nm(id).has(q)) || (t[3] || []).find(id => nm(id).has(q)));
+    const id = hit || liq || usual || some; if (!id) continue;
+    const how = hit ? 'sells' : liq ? 'pours' : usual ? 'usually sells' : 'sometimes sells';
+    rows.push(`<div class="row" data-vsc="${esc(v.sc)}" data-vn="${esc(v.n)}" data-vq="${esc(D.items[id][0])}"><span class="ico blank"></span><span class="nm">${esc(v.n)}<small>${how} ${esc(D.items[id][0])} · ${esc(SC[v.sc].name)}</small></span><span class="ct">shop</span></div>`);
+  }
+  return rows.length ? '<div class="sec">Shops that sell it</div>' + rows.slice(0, 12).join('') : '';
 }
 function renderSide() {
   const q = qTerm();
@@ -144,9 +160,9 @@ function renderSide() {
     $('#sideBody').innerHTML =
       (placeHits.length ? '<div class="sec">Places</div>' + placeHits.map(s => row(s, s.lootContainers)).join('') : '') +
       (lmHits.length ? '<div class="sec">On the in-game map</div>' + lmHits.map(l => `<div class="row" data-lm="${LM_GROUPS.indexOf(l)}">${l.icon ? `<img class="ico" src="${l.icon}" alt="">` : '<span class="ico blank"></span>'}<span class="nm">${esc(l.titles.join(', '))}<small>${l.map === 'mines' ? 'Mines map' : 'Tenement & Bazaar map'}</small></span></div>`).join('') : '') +
-      tables + wsec + (!S.cat && q ? furnSection(q) : '') +
+      tables + wsec + (!S.cat && q ? shopSection(q) + furnSection(q) : '') +
       (ranked.length ? '<div class="sec">Best places to look</div>' + ranked.slice(0, 60).map(([s, k]) => row(s, k, 'hit')).join('') :
-        (!placeHits.length && !lmHits.length && !wsec && !furnSection(q) ? `<p class="empty">Nothing matches ${esc(label)}. Try a shorter word, like “tape” or “battery”.</p>` : ''));
+        (!placeHits.length && !lmHits.length && !wsec && !furnSection(q) && !shopSection(q) ? `<p class="empty">Nothing matches ${esc(label)}. Try a shorter word, like “tape” or “battery”.</p>` : ''));
     return;
   }
   const reg = REGIONS.find(r => r.id === S.region);
@@ -180,7 +196,7 @@ function loadScene(slug) {
   if (loading[slug]) return loading[slug].p;
   const w = loading[slug] = {};
   w.p = new Promise((res, rej) => { w.res = res; w.rej = rej; });
-  const s = document.createElement('script'); s.src = `data/scenes/${slug}.js?v=5`;
+  const s = document.createElement('script'); s.src = `data/scenes/${slug}.js?v=6`;
   s.onerror = () => { delete loading[slug]; s.remove(); w.rej(new Error('scene ' + slug)); };
   document.head.appendChild(s);
   return w.p;
@@ -611,6 +627,7 @@ function renderDetail() {
                  : (f.kind === 'station' || f.kind === 'water' || f.kind === 'bed' ? `<div class="own safe">Free to use<small>Not owned by anyone.</small></div>` : '');
     if (f.kind === 'bed') h += `<p>${f.safe ? 'A safe place to sleep.' : 'You can sleep here.'}${f.arrest ? ' You can be arrested if caught sleeping here.' : ''}</p>`;
     if (f.kind === 'vendor' && f.items && f.items.length) h += lootList(f.items, 'Sells', q);
+    if (f.kind === 'vendor' && f.liquids && f.liquids.length) h += lootList(f.liquids, 'Pours', q);
     if (f.kind === 'vendor' && f.stock) { const st = stockOf(f); if (st.usual.length) h += lootList(st.usual, 'Usually sells', q); if (st.rare.length) h += lootList(st.rare, 'Sometimes sells', q); }
     if (f.kind === 'station') {
       for (const t of types) {

@@ -144,6 +144,7 @@ for i,name in enumerate(scenes):
         if f.get('owner'): e['o']=f['owner']
         if f.get('stock') in loot: e['t']=f['stock']; used_stock.add(f['stock'])
         if f.get('items'): e['i']=f['items']; need.update(f['items'])
+        if f.get('liquids'): e['lq']=f['liquids']; need.update(f['liquids'])
         if f.get('packages'):
             e['pk']=[t for t in f['packages'] if t in loot]
             for t in e['pk']: used_stock.add(t); need.update(loot[t][0]); need.update(loot[t][1])
