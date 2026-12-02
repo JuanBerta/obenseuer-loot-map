@@ -1,6 +1,6 @@
 # Changelog - Loot Map (in-game mod)
 
-## Unreleased
+## 0.8.3
 - Mod panel: long buttons (shop rows, "Ingredients for my marked recipes") and long checkbox labels now wrap inside the panel instead of running past its border, also after typing in the search box.
 - Website: in the shopping list, the "Find on the map", "Find the shop" and "Find it instead" buttons no longer sit on top of each other. They wrap under the item, on a phone too.
 - Website map: searching for a container by its own name ("Chest", "Wardrobe") now lists the places that have one, with how many, at the top of the results. Before, only furniture for sale showed up. The list of places comes from a new `names` field in the scene index (tools/patch_names.py, also written by build_data.py).

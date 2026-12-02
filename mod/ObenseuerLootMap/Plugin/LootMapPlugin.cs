@@ -19,7 +19,7 @@ using UnityEngine.UI;
 
 namespace ObenseuerLootMap;
 
-[BepInPlugin("com.juanberta.obenseuer.lootmap", "Loot Map", "0.8.2")]
+[BepInPlugin("com.juanberta.obenseuer.lootmap", "Loot Map", "0.8.3")]
 public partial class LootMapPlugin : BaseUnityPlugin
 {
 	private class GuideTarget
