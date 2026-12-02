@@ -444,7 +444,7 @@ function shopChange(rid, d) { const L = shopGet(), n = Math.max(0, (L[rid] || 0)
 let optMem = null;
 const shopOpt = () => {
   if (!optMem) { try { optMem = JSON.parse(localStorage.getItem('obs-shop-opt') || 'null'); } catch (e) {} if (!optMem || typeof optMem !== 'object') optMem = {}; }
-  if (!['cheapest', 'all', 'missing', 'off'].includes(optMem.mode)) optMem.mode = 'cheapest'; if (!['balanced', 'cheap', 'reliable'].includes(optMem.shop)) optMem.shop = 'balanced'; if (typeof optMem.day !== 'number') optMem.day = -1; if (typeof optMem.hour !== 'number') optMem.hour = 12; if (!optMem.pref || typeof optMem.pref !== 'object') optMem.pref = {}; if (!optMem.rec || typeof optMem.rec !== 'object') optMem.rec = {};   // pref: item id -> 'craft', 'buy' or 'find' (you will find it, not buy it), overriding the default
+  if (!['cheapest', 'all', 'missing', 'off'].includes(optMem.mode)) optMem.mode = 'cheapest'; if (!['balanced', 'cheap', 'reliable'].includes(optMem.shop)) optMem.shop = 'balanced'; if (!['trade', 'craft'].includes(optMem.view)) optMem.view = 'trade'; if (typeof optMem.day !== 'number') optMem.day = -1; if (typeof optMem.hour !== 'number') optMem.hour = 12; if (!optMem.pref || typeof optMem.pref !== 'object') optMem.pref = {}; if (!optMem.rec || typeof optMem.rec !== 'object') optMem.rec = {};   // pref: item id -> 'craft', 'buy' or 'find' (you will find it, not buy it), overriding the default
   return optMem;
 };
 const optSave = () => { try { localStorage.setItem('obs-shop-opt', JSON.stringify(optMem)); } catch (e) {} };
@@ -984,6 +984,25 @@ function whereIs(id) {
   return { parts, btn };
 }
 let modCode = '';
+// Crafting view: what it takes to make the list. The skills (and the level each recipe asks for), the workstations, and the time, for the recipes on the list and the parts crafted for them.
+function craftNeeds(rids, L, E, up) {
+  const all = rids.map(rid => [rid, up(L[rid])]).concat(E.order.map(rid => [rid, up(E.steps[rid])])), sk = {}, st = {};
+  for (const [rid, n] of all) {
+    const r = X.R[rid]; if (!r || !n || !isFinite(n)) continue;   // a free source (a water tap) has no craft count
+    const s = sk[r[3]] || (sk[r[3]] = { min: 0, n: 0, secs: 0 }); s.min = Math.max(s.min, r[4] || 0); s.n += n; s.secs += n * r[6];
+    const sel = stationFor(r), key = sel ? sel.id : 'type:' + r[2], e = st[key] || (st[key] = { sel, type: r[2], n: 0, secs: 0, recipes: new Set() });
+    e.n += n; e.secs += n * r[6]; e.recipes.add(r[1]);
+  }
+  const skRows = Object.entries(sk).sort((a, b) => b[1].min - a[1].min || a[0].localeCompare(b[0])).map(([name, s]) => {
+    const mine = skillLv[name], low = typeof mine === 'number' && mine < s.min;
+    return `<span>${esc(name)} <small class="muted">× ${num(s.n)} · ${hrs(s.secs)}</small></span><small>${s.min ? 'level ' + s.min + ' needed' : 'any level'}${typeof mine === 'number' ? ` · <b class="${low ? 'bad' : 'good'}">yours ${mine}${low ? ', too low' : ''}</b>` : ''}</small>`;
+  });
+  const stRows = Object.values(st).sort((a, b) => b.secs - a.secs).map(e => {
+    const names = [...e.recipes].slice(0, 3).map(esc).join(', ') + (e.recipes.size > 3 ? ` and ${e.recipes.size - 3} more` : '');
+    return `<span>${e.sel ? fl(+e.sel.id) : esc(e.type)} <small class="muted">${esc(names)}</small></span><small>${num(e.n)} craft${e.n > 1 ? 's' : ''} · ${hrs(e.secs)}</small>`;
+  });
+  return `<h3>To craft this you need</h3><p class="muted">Skills the recipes ask for. The level is what the recipe needs; set yours on the Your skills page to see which are too low.</p>${ul(skRows)}<p class="muted">Workstations (the one picked for each recipe):</p>${ul(stRows)}`;
+}
 function listCard() {
   const L = shopGet(), o = shopOpt(), up = n => Math.ceil(n - 1e-9);
   const rids = Object.keys(L).filter(id => X.R[id]).sort((a, b) => X.R[a][1].localeCompare(X.R[b][1]));
@@ -1000,10 +1019,10 @@ function listCard() {
   for (const frid of Object.keys(forge)) { const r = X.R[frid], f = Math.min(failNow(r), 0.9); E.order.push(+frid); E.steps[frid] = forge[frid] / (1 - f); E.outs[frid] = r[8][0][0]; E.fails[frid] = f; }   // the forgeries come after the plain certificates they eat
   const rawCost = Object.entries(E.raw).reduce((a, [id, n]) => a + (o.pref[id] === 'find' ? 0 : buyCost(id, false, o.shop).p * up(n)), 0);   // real shop prices (base value when nothing sells it)
 
-  const crafted = E.order.length, craftSecs = rids.reduce((a, rid) => a + L[rid] * X.R[rid][6], 0) + E.order.reduce((a, rid) => a + up(E.steps[rid]) * X.R[rid][6], 0);
+  const crafted = E.order.length, craftSecs = rids.reduce((a, rid) => a + L[rid] * X.R[rid][6], 0) + E.order.reduce((a, rid) => a + (isFinite(E.steps[rid]) ? up(E.steps[rid]) * X.R[rid][6] : 0), 0);
   modCode = 'OBSLIST:' + JSON.stringify({ v: 1, recipes: rids.map(r => [X.R[r][1], L[r]]), steps: E.order.map(r => [X.R[r][1], up(E.steps[r]), E.outs[r]]), raw: Object.entries(E.raw).map(([id, n]) => [+id, up(n)]) });
-  return `<div class="card"><h2>Shopping list</h2><div class="sub">${rids.length} recipe${rids.length > 1 ? 's' : ''} · ${o.mode !== 'off' || crafted ? 'buying everything' : 'ingredients'} ≈ ${fmt(rawCost)} OC · ${anySell ? `you get ≈ ${fmt(exp.oc)} OC · <b class="${exp.oc - rawCost >= 0 ? 'good' : 'bad'}">${exp.oc - rawCost >= 0 ? '+' : '−'}${fmt(Math.abs(exp.oc - rawCost))} OC</b>` : `worth ≈ ${fmt(worth)} OC`}</div>
-    ${listBar()}<label class="shopopt">Ingredients <select data-shopmode aria-label="How far to break ingredients down"><option value="cheapest" ${o.mode === 'cheapest' ? 'selected' : ''}>Cheapest way: buy or craft each part</option><option value="all" ${o.mode === 'all' ? 'selected' : ''}>Break down everything craftable</option><option value="missing" ${o.mode === 'missing' ? 'selected' : ''}>Only what can't be found or bought</option><option value="off" ${o.mode === 'off' ? 'selected' : ''}>Don't break down</option></select></label>
+  return `<div class="card"><h2>Shopping list</h2><div class="sub">${o.view === 'craft' ? `${rids.length} recipe${rids.length > 1 ? 's' : ''} · ${crafted + rids.length} craft step${crafted + rids.length > 1 ? 's' : ''} · about ${hrs(craftSecs)} of crafting · ingredients ≈ ${fmt(rawCost)} OC at shop prices` : `${rids.length} recipe${rids.length > 1 ? 's' : ''} · ${o.mode !== 'off' || crafted ? 'buying everything' : 'ingredients'} ≈ ${fmt(rawCost)} OC · ${anySell ? `you get ≈ ${fmt(exp.oc)} OC · <b class="${exp.oc - rawCost >= 0 ? 'good' : 'bad'}">${exp.oc - rawCost >= 0 ? '+' : '−'}${fmt(Math.abs(exp.oc - rawCost))} OC</b>` : `worth ≈ ${fmt(worth)} OC`}`}</div>
+    ${listBar()}<label class="shopopt">Plan for <select data-shopview aria-label="What the list is for"><option value="trade" ${o.view === 'trade' ? 'selected' : ''}>Trading: profit, shops to sell to</option><option value="craft" ${o.view === 'craft' ? 'selected' : ''}>Crafting only: what to get, skills, stations, time</option></select></label> <label class="shopopt">Ingredients <select data-shopmode aria-label="How far to break ingredients down"><option value="cheapest" ${o.mode === 'cheapest' ? 'selected' : ''}>Cheapest way: buy or craft each part</option><option value="all" ${o.mode === 'all' ? 'selected' : ''}>Break down everything craftable</option><option value="missing" ${o.mode === 'missing' ? 'selected' : ''}>Only what can't be found or bought</option><option value="off" ${o.mode === 'off' ? 'selected' : ''}>Don't break down</option></select></label>
     <h3>Recipes</h3>${rids.map(rid => `<div class="shoprow"><span class="rn">${rl(rid)}</span>${qtyCtl(rid, L[rid])}</div>${shopStation(rid)}`).join('')}
     ${crafted ? `<h3>Craft these first · ${crafted}</h3>${ul(E.order.map(rid => { const out = E.outs[rid], per = X.R[rid][8].find(x => x[0] === out)[1], b = up(E.steps[rid]);
       const f = (E.fails && E.fails[rid]) || 0, wy = way(out), bp = wy.buy;
@@ -1011,7 +1030,7 @@ function listCard() {
     <h3>${o.mode !== 'off' || crafted ? 'Get these' : 'You will need'}</h3>${ul(byName(Object.entries(E.raw)).map(([id, n]) => { const w = whereIs(id), back = bestRecipe(+id) != null && !(DB.items[id] && DB.items[id][6].length);
       return `<span class="${isDone(id) ? 'done' : ''}"><input type="checkbox" data-done="${id}" ${isDone(id) ? 'checked' : ''} aria-label="Got it"> ${il(id)} <small class="muted">× ${num(up(n))}${unit(id)}</small><br><small class="muted">${w.parts.join(' · ')}${back && o.mode === 'cheapest' && way(+id).craft && way(+id).how !== 'craft' ? ` · crafting it would cost ≈ ${fmt(way(+id).craft.cost)} OC each` : ''}</small></span>${w.btn}${back ? `<button type="button" class="shopbtn mini" data-pref="${id}:craft">Craft it instead</button>` : ''}${o.pref[id] === 'find' ? `<button type="button" class="shopbtn mini" data-pref="${id}:buy" title="Count it as bought again">Buy it instead</button>` : `<button type="button" class="shopbtn mini" data-pref="${id}:find" title="You will find it, not buy it: it stays out of the cost and the shopping route">Find it instead</button>`}`; }))}
     <h3>You will make</h3>${ul(byName(Object.entries(make)).map(([id, n]) => `<span>${il(id)}</span><small>× ${num(n)}${unit(id)}</small>`))}
-    ${tradeRun(E.raw, make, o, craftSecs, anySell ? exp : null)}
+    ${o.view === 'craft' ? craftNeeds(rids, L, E, up) : tradeRun(E.raw, make, o, craftSecs, anySell ? exp : null)}
     <button type="button" class="dbmore" data-copylink>Copy share link</button> <button type="button" class="dbmore" data-print>Print</button> <button type="button" class="dbmore" data-copymod>Copy list for the mod</button> <button type="button" class="dbmore" data-shop="clear">Clear the list</button>
     <p class="muted">In the game, open the Loot Map panel and press “Paste list from the website”: the mod shows what you still need and where to find it.</p></div>`;
 }
@@ -1034,7 +1053,7 @@ function stationRows(rid) {
 function shopStation(rid) {
   const r = X.R[rid], l = stationsOf(r); if (!l.length) return '';
   const a = atStation(rid, stationFor(r).id);
-  return `<div class="shopst muted">${stationSelect(r)} \u00b7 ${succTxt(a.f)}${a.p.sellable ? ` \u00b7 ${profitTxt(a.p.profit)}${a.p.hour != null ? ` \u00b7 ${profitTxt(a.p.hour)}/h` : ''}` : ''}</div>`;
+  return `<div class="shopst muted">${stationSelect(r)} \u00b7 ${succTxt(a.f)}${a.p.sellable && shopOpt().view !== 'craft' ? ` \u00b7 ${profitTxt(a.p.profit)}${a.p.hour != null ? ` \u00b7 ${profitTxt(a.p.hour)}/h` : ''}` : ''}</div>`;
 }
 // ---------- What to craft: the best recipes for the skills you have ----------
 let bestSk = '', bestEst = false;
@@ -1420,7 +1439,7 @@ document.addEventListener('change', e => { const q = e.target.closest('[data-sho
   const stn = e.target.closest('[data-station]'); if (stn) { setStation(stn.dataset.station, stn.value); return; }
   const si = e.target.closest('[data-skillin]'); if (si) { setSkill(si.dataset.skillin, Math.max(0, Math.min(10, Math.round(+si.value || 0)))); return; }
   const sf = e.target.closest('[data-saveinput]'); if (sf) { if (sf.files.length) loadSaves([...sf.files]); return; }
-  const lp = e.target.closest('[data-listpick]'); if (lp) { listSwitch(lp.value); renderDetail(); return; } const dn = e.target.closest('[data-done]'); if (dn) { setDone(dn.dataset.done, dn.checked); renderDetail(); return; } const sd = e.target.closest('[data-shopday]'); if (sd) { shopOpt().day = +sd.value; optSave(); renderDetail(); return; } const sh = e.target.closest('[data-shophour]'); if (sh) { shopOpt().hour = +sh.value; optSave(); renderDetail(); return; } const sb = e.target.closest('[data-shopbuy]'); if (sb) { shopOpt().shop = sb.value; optSave(); renderDetail(); return; } const rp = e.target.closest('[data-recpick]'); if (rp) { shopOpt().rec[rp.dataset.recpick] = rp.value; optSave(); renderDetail(); return; } const m = e.target.closest('[data-shopmode]'); if (m) { shopOpt().mode = m.value; optSave(); renderDetail(); } });
+  const lp = e.target.closest('[data-listpick]'); if (lp) { listSwitch(lp.value); renderDetail(); return; } const dn = e.target.closest('[data-done]'); if (dn) { setDone(dn.dataset.done, dn.checked); renderDetail(); return; } const sd = e.target.closest('[data-shopday]'); if (sd) { shopOpt().day = +sd.value; optSave(); renderDetail(); return; } const sh = e.target.closest('[data-shophour]'); if (sh) { shopOpt().hour = +sh.value; optSave(); renderDetail(); return; } const sb = e.target.closest('[data-shopbuy]'); if (sb) { shopOpt().shop = sb.value; optSave(); renderDetail(); return; } const rp = e.target.closest('[data-recpick]'); if (rp) { shopOpt().rec[rp.dataset.recpick] = rp.value; optSave(); renderDetail(); return; } const sv = e.target.closest('[data-shopview]'); if (sv) { const so = shopOpt(); so.view = sv.value; optSave(); renderDetail(); return; } const m = e.target.closest('[data-shopmode]'); if (m) { shopOpt().mode = m.value; optSave(); renderDetail(); } });
 window.addEventListener('hashchange', () => { route(); setReport(); });
 // footer: game version, theme switch
 fetch('data/meta.json?v=1').then(r => r.json()).then(m => {
