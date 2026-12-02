@@ -379,6 +379,8 @@ const rl = id => `<span class="lk">${rIco(id)}${link('recipes', id, X.R[id][1])}
 const vl = v => `<span class="lk">${vIco(v)}${link('vendors', v.key, v.n)}</span>` + ` <small class="muted">${esc(sceneName(v.sc))}</small>`;
 const fl = id => DB.furniture[id] ? `<span class="lk">${fIco(id)}${link('furniture', id, DB.furniture[id][0])}</span>` : 'Furniture #' + id;
 const price = f => [f[2] > 0 ? f[2] + ' OC' : '', f[3] > 0 ? f[3] + ' RM' : ''].filter(Boolean).join(' / ') || '—';
+// The price spelled out with the other currency beside it (1 RM = 10 OC)
+const priceBoth = f => f[2] > 0 || f[3] > 0 ? [f[2] > 0 ? `${num(f[2])} OC (${rmf(f[2])} RM)` : '', f[3] > 0 ? `${num(f[3])} RM (${num(f[3] * 10)} OC)` : ''].filter(Boolean).join(' + ') : 'not sold (no price)';
 const hrs = s => s >= 3600 ? +(s / 3600).toFixed(1) + ' h' : s >= 60 ? Math.round(s / 60) + ' min' : s + ' s';
 const num = x => (+x).toLocaleString(undefined, { maximumFractionDigits: 2 });
 const mapBtn = (slug, q, text, focus) => `<button class="go" data-map="${esc(slug)}" data-q="${esc(q || '')}"${focus ? ` data-focus="${esc(focus)}"` : ''}>${esc(text || 'Show on the map')}</button>`;
@@ -887,6 +889,7 @@ function furnCard(id) {
   const types = f[4] || [], sk = skillsFor(types);
   const sv = DB.vendors.filter(v => furnSells(v, +id)), bv = DB.vendors.filter(v => furnBuys(v, +id));
   let h = `<div class="card"><div class="dbhead">${fIco(id, 1)}<div><h2>${esc(f[0])}</h2><div class="sub">${esc(f[1])} · ${price(f)}</div></div></div>`;
+  h += `<p><b>Price:</b> ${priceBoth(f)} <small class="muted">(1 RM = 10 OC)</small></p>`;
   if (types.length) {
     const rs = DB.recipes.filter(r => types.includes(r[2])).sort((a, b) => a[1].localeCompare(b[1]));
     h += `<p>Workstation: ${types.map(esc).join(', ')}${sk.length ? ' · trains ' + sk.map(esc).join(', ') : ''}</p><h3>Recipes · ${rs.length}</h3>${ul(rs.map(r => rl(r[0])))}`;
@@ -896,7 +899,7 @@ function furnCard(id) {
   if (f[9] && f[9].length) h += `<p>Shown in game as: ${f[9].map(x => '"' + esc(x) + '"').join(', ')}</p>`;
   if (f[8] && f[8].length) h += `<p>Modifiers: ${f[8].map(esc).join(', ')} <small class="muted">(what its crafting station offers; recipes that say the station must be one of these need it)</small></p>`;
   if (f[5] && f[5].length) h += powerBlock(f[5]);
-  h += `<h3>Sold by · ${sv.length}</h3>${sv.length ? ul(sv.map(vl)) : '<p class="muted">No shop sells this piece in the game data. You get it some other way (a reward, found in the world or crafted); the data does not say how.</p>'}<h3>Bought by · ${bv.length}</h3>${ul(bv.map(vl))}`;
+  h += `<h3>Sold by · ${sv.length}</h3>${sv.length ? ul(sv.map(v => vl(v) + ` <small class="muted">· ${priceBoth(f)}</small>`)) : '<p class="muted">No shop sells this piece in the game data. You get it some other way (a reward, found in the world or crafted); the data does not say how.</p>'}<h3>Bought by · ${bv.length}</h3>${ul(bv.map(vl))}`;
   return h + '</div>';
 }
 
