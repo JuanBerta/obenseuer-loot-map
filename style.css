@@ -589,3 +589,12 @@ html{-webkit-tap-highlight-color:transparent}
   footer{display:none}
   #detail.open + #detailX{display:grid;place-items:center;position:absolute;right:10px;top:10px;z-index:8;width:44px;height:44px;border-radius:50%;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font-size:1.1rem;cursor:pointer;box-shadow:0 2px 10px #0009}
 }
+
+
+/* "Craft these first" rows: the name and what it makes on two lines, the recipe picker under them across the full width, the button on the right */
+.items li:has(> button[data-pref]){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+.items li:has(> button[data-pref]) > span{grid-column:1;grid-row:1}
+.items li:has(> button[data-pref]) > span > small{display:block;margin-top:2px}
+.items li:has(> button[data-pref]) > button{grid-column:2;grid-row:1}
+.items li:has(> button[data-pref]) > .shopopt{grid-column:1 / -1;grid-row:2;margin:6px 0 2px;min-width:0}
+.items li:has(> button[data-pref]) > .shopopt select{flex:1 1 auto;min-width:0;width:100%}
