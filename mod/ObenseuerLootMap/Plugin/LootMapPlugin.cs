@@ -1521,6 +1521,8 @@ public partial class LootMapPlugin : BaseUnityPlugin
 		{
 			fontSize = 12,
 			richText = true,
+			wordWrap = true,
+			clipping = (TextClipping)1,
 			font = gameFont
 		};
 		btnStyle.normal.background = Solid(new Color(0.42f, 0.29f, 0.08f));
@@ -2015,6 +2017,8 @@ public partial class LootMapPlugin : BaseUnityPlugin
 		//IL_0086: Unknown result type (might be due to invalid IL or missing references)
 		//IL_008d: Unknown result type (might be due to invalid IL or missing references)
 		GUIStyle toggle = GUI.skin.toggle;
+		bool toggleWrap = toggle.wordWrap;
+		toggle.wordWrap = true;
 		Color textColor = toggle.normal.textColor;
 		Color textColor2 = toggle.onNormal.textColor;
 		Color textColor3 = toggle.hover.textColor;
@@ -2035,6 +2039,7 @@ public partial class LootMapPlugin : BaseUnityPlugin
 		}
 		finally
 		{
+			toggle.wordWrap = toggleWrap;
 			toggle.normal.textColor = textColor;
 			toggle.onNormal.textColor = textColor2;
 			toggle.hover.textColor = textColor3;

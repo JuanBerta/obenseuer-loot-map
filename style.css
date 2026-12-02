@@ -592,9 +592,13 @@ html{-webkit-tap-highlight-color:transparent}
 
 
 /* "Craft these first" rows: the name and what it makes on two lines, the recipe picker under them across the full width, the button on the right */
-.items li:has(> button[data-pref]){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
-.items li:has(> button[data-pref]) > span{grid-column:1;grid-row:1}
-.items li:has(> button[data-pref]) > span > small{display:block;margin-top:2px}
-.items li:has(> button[data-pref]) > button{grid-column:2;grid-row:1}
-.items li:has(> button[data-pref]) > .shopopt{grid-column:1 / -1;grid-row:2;margin:6px 0 2px;min-width:0}
-.items li:has(> button[data-pref]) > .shopopt select{flex:1 1 auto;min-width:0;width:100%}
+.items li:has(> button[data-pref]:only-of-type){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+.items li:has(> button[data-pref]:only-of-type) > span{grid-column:1;grid-row:1}
+.items li:has(> button[data-pref]:only-of-type) > span > small{display:block;margin-top:2px}
+.items li:has(> button[data-pref]:only-of-type) > button{grid-column:2;grid-row:1}
+.items li:has(> button[data-pref]:only-of-type) > .shopopt{grid-column:1 / -1;grid-row:2;margin:6px 0 2px;min-width:0}
+.items li:has(> button[data-pref]:only-of-type) > .shopopt select{flex:1 1 auto;min-width:0;width:100%}
+/* "Get these" rows have several buttons (find on the map, find the shop, find it instead): let them wrap under the text */
+.items li:has(> button.go){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 8px}
+.items li:has(> button.go) > span{flex:1 1 100%;min-width:0}
+.items li:has(> button.go) > button{margin:0}
