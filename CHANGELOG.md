@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Website map: searching for a container by its own name ("Chest", "Wardrobe") now lists the places that have one, with how many, at the top of the results. Before, only furniture for sale showed up. The list of places comes from a new `names` field in the scene index (tools/patch_names.py, also written by build_data.py).
 - Website: a furniture or workstation page now has a Price line in OC and RM (1 RM = 10 OC), and each shop that sells it shows the price beside its name.
 - Shopping list, crafting view: the "Craft these first" rows now show the name and what it makes on two lines with the recipe picker under them, liquid amounts show in liters (for example "8 liters Sugar Beet Juice"), and a free source such as a water tap no longer shows Infinity or NaN.
 - Website: the shopping list has a Plan for choice. Trading keeps what it had (profit, the trade run). Crafting only drops the money side and shows what you need to make the list: the skills with the level each recipe asks for (checked against your own levels from the Your skills page), the workstation picked for each recipe with how many crafts and how long, the total crafting time, then the ingredients to get. The choice is saved in this browser. Also fixed an "Infinity h" crafting time when the list used a free source such as a water tap.

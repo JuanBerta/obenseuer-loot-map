@@ -71,7 +71,13 @@ function pointMatches(p) {
   if ([p.category, p.type, p.title, p.name, p.owner].filter(Boolean).join('\n').toLowerCase().has(q)) return true;
   return [...(p.customItems || []), ...(p.startItems || [])].some(id => itemName(id).toLowerCase().has(q));
 }
-function sceneHits(sc) { let n = 0; for (const [c, k] of Object.entries(sc.cats)) if (hasTable(c) && tableMatches(c)) n += k; return n; }
+function sceneHits(sc) {
+  let n = 0; for (const [c, k] of Object.entries(sc.cats)) if (hasTable(c) && tableMatches(c)) n += k;
+  // Containers found by their own name ("Chest", "Wardrobe"): the places that have one, even when it is not in a loot table
+  // (the larger of the two, so a container counted by its loot table and by its name is not counted twice)
+  const q = qTerm(); if (q && !S.cat) { let m = 0; for (const [nm, k] of Object.entries(sc.names || {})) if (nm.toLowerCase().has(q)) m += k; n = Math.max(n, m); }
+  return n;
+}
 
 // ---------- tabs & side ----------
 function renderTabs() {
@@ -157,11 +163,14 @@ function renderSide() {
     }
     const n = ranked.reduce((a, x) => a + x[1], 0);
     $('#sideHead').innerHTML = `<h2>Search results</h2><p>${n ? `${n} containers for ${esc(label)} in ${ranked.length} places` : esc(label)}</p>`;
-    $('#sideBody').innerHTML =
+    // A search for a container by its own name ("Chest"): where it is comes before what shops sell
+    const byName = !S.cat && q && IDX.scenes.some(s => Object.keys(s.names || {}).some(nm => nm.toLowerCase().has(q)));
+    const bestSec = ranked.length ? '<div class="sec">Best places to look</div>' + ranked.slice(0, 60).map(([s, k]) => row(s, k, 'hit')).join('') : '';
+    $('#sideBody').innerHTML = (byName ? bestSec : '') +
       (placeHits.length ? '<div class="sec">Places</div>' + placeHits.map(s => row(s, s.lootContainers)).join('') : '') +
       (lmHits.length ? '<div class="sec">On the in-game map</div>' + lmHits.map(l => `<div class="row" data-lm="${LM_GROUPS.indexOf(l)}">${l.icon ? `<img class="ico" src="${l.icon}" alt="">` : '<span class="ico blank"></span>'}<span class="nm">${esc(l.titles.join(', '))}<small>${l.map === 'mines' ? 'Mines map' : 'Tenement & Bazaar map'}</small></span></div>`).join('') : '') +
       tables + wsec + (!S.cat && q ? shopSection(q) + furnSection(q) : '') +
-      (ranked.length ? '<div class="sec">Best places to look</div>' + ranked.slice(0, 60).map(([s, k]) => row(s, k, 'hit')).join('') :
+      (ranked.length ? (byName ? '' : bestSec) :
         (!placeHits.length && !lmHits.length && !wsec && !furnSection(q) && !shopSection(q) ? `<p class="empty">Nothing matches ${esc(label)}. Try a shorter word, like “tape” or “battery”.</p>` : ''));
     return;
   }

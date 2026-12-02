@@ -132,7 +132,12 @@ for f in levels:
     for x in feats:
         if x['kind']=='station' and x.get('title') and x.get('active'):
             stations[x['title']]=stations.get(x['title'],0)+1; stypes.setdefault(x['title'],sorted(set(x.get('types') or [])))
-    index.append(dict(stations=stations,safe=sum(1 for p in pts if p.get('active') and not p.get('steal') and (p['kind']=='pickup' or p.get('category') in loot)),
+    names={}
+    for p in pts:
+        if p['kind']=='container' and p.get('active'):
+            n=(p.get('type') or p.get('title') or '').strip()
+            if n: names[n]=names.get(n,0)+1
+    index.append(dict(names=names,stations=stations,safe=sum(1 for p in pts if p.get('active') and not p.get('steal') and (p['kind']=='pickup' or p.get('category') in loot)),
         steal=sum(1 for p in pts if p.get('active') and p.get('steal') and (p['kind']=='pickup' or p.get('category') in loot)),scene=name,slug=slug,name=friendly(name),group=group(name,mk),map=mk,outdoor=name.startswith('Open Sewer') or name=='Under Map',
         lootContainers=sum(1 for p in pts if p['kind']=='container' and p.get('category') in loot and p.get('active')),
         lootPickups=sum(1 for p in pts if p['kind']=='pickup' and p.get('active')),
