@@ -117,3 +117,63 @@ footer,:root[data-theme=light] footer{background:transparent;border-top:0;paddin
   .tools{right:10px;top:10px}
 }
 @media (prefers-reduced-motion:reduce){.row{transition:none}}
+
+/* =====================================================================
+   Database page: section menu | list | item page
+   ===================================================================== */
+#dbDetail .card{border:0;background:transparent;padding:28px 36px;margin:0 auto;max-width:860px}
+.dbhead{gap:20px}
+.dbhead .ic.big{--s:76px;margin-right:0;border-radius:18px;background-color:var(--s3);filter:none}
+.dbhead h2{font:700 2rem var(--sans);letter-spacing:-.03em;line-height:1.1}
+.dbhead .sub{margin-top:4px;font-size:.8125rem}
+.copypage,.shopbtn{min-height:40px;padding:0 16px;border-radius:var(--r2);font:500 .8125rem var(--sans)}
+.shopbtn{background:var(--acc);color:var(--acc-ink)!important;border-color:var(--acc);font-weight:650}
+.card h3{margin:28px 0 8px;padding-top:0;border-top:0;font:650 .9375rem var(--sans);color:var(--ctext);letter-spacing:-.01em}
+.card h3:first-child{margin-top:0}
+.ways{margin:20px 0;padding:6px 18px 12px;border:1px solid var(--cline);border-radius:var(--r3);background:var(--s2)}
+.ways h3{margin:12px 0 8px}
+.craft{background:var(--s2);border:1px solid var(--cline);border-radius:var(--r3);padding:14px 16px}
+.chip2{border-radius:999px;background:var(--s1);padding:5px 12px}
+.chip2.ok{background:var(--acc-soft);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.card .items li{padding:10px 0}
+.card .dbl{color:var(--acc2)}
+table.dbt,table.tbl{border-radius:var(--r2)}
+
+@media (min-width:1101px){
+  .dbmode #db{padding-left:232px}
+  .dbmode #dbSide{position:relative;overflow:visible;width:344px}
+  .dbnav{position:absolute;left:-220px;top:-1px;bottom:-1px;width:208px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:10px;overflow:auto;border:1px solid var(--bd);border-radius:var(--r3);background:var(--s1);max-height:none;scrollbar-width:thin}
+  .dbnav a,:root[data-theme=light] .dbnav a{position:relative;display:flex;align-items:center;gap:8px;min-height:36px;padding:7px 12px;border:0;border-radius:var(--r1);background:transparent;color:var(--tx2);font:500 .875rem var(--sans);letter-spacing:0;text-transform:none;transform:none;transition:background .12s,color .12s}
+  .dbnav a:hover,:root[data-theme=light] .dbnav a:hover{background:var(--s2);color:var(--tx);transform:none}
+  .dbnav a.on,:root[data-theme=light] .dbnav a.on{background:var(--acc-soft);color:var(--acc2);box-shadow:inset 3px 0 0 var(--acc)}
+  .dbnav .ic,.dbnav .em{display:none}
+  .dbnav b{margin-left:auto;font:500 .75rem var(--mono);opacity:1;color:var(--tx2)}
+  .dbnav a[data-sec=items]{order:1;margin-top:22px}.dbnav a[data-sec=recipes]{order:2}.dbnav a[data-sec=vendors]{order:3}
+  .dbnav a[data-sec=furniture]{order:4}.dbnav a[data-sec=stations]{order:5}.dbnav a[data-sec=tenants]{order:6}
+  .dbnav a[data-sec=now]{order:11;margin-top:30px}.dbnav a[data-sec=best]{order:12}.dbnav a[data-sec=tcalc]{order:13}
+  .dbnav a[data-sec=tenement]{order:14}.dbnav a[data-sec=upgrades]{order:15}.dbnav a[data-sec=power]{order:16}
+  .dbnav a[data-sec=level]{order:17}.dbnav a[data-sec=list]{order:18}
+  .dbnav a[data-sec=loot]{order:21;margin-top:30px}.dbnav a[data-sec=skills]{order:22}.dbnav a[data-sec=diff]{order:23}.dbnav a[data-sec=notes]{order:24}
+  .dbnav a[data-sec=items]::before,.dbnav a[data-sec=now]::before,.dbnav a[data-sec=loot]::before{position:absolute;left:12px;top:-20px;font:600 .75rem var(--sans);color:var(--tx2);opacity:.75}
+  .dbnav a[data-sec=items]::before{content:"Browse"}
+  .dbnav a[data-sec=now]::before{content:"Plan"}
+  .dbnav a[data-sec=loot]::before{content:"Reference"}
+  .dbintro{margin:14px 18px 0;font-size:.8125rem;max-height:none;overflow:visible;line-height:1.4}
+  .dbbar{padding:12px 16px 4px}
+  .dbbar input#dbQ,.dbbar input{height:42px;padding:0 12px 0 40px;border-radius:var(--r2);background:var(--s2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3b2' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") 13px center/16px no-repeat}
+  .dbbar select{height:38px;border-radius:var(--r1)}
+  #dbList{border-radius:0 0 var(--r3) var(--r3);padding:0 8px 12px}
+}
+#dbList .row{margin:1px 0;padding:8px 10px;gap:12px}
+#dbList .row .ic{--s:34px;border-radius:9px;background-color:var(--s3)}
+#dbList .row .ct{font:500 .75rem var(--mono);color:var(--tx2);background:transparent;padding:0}
+.dbcount{padding:6px 18px}
+.copypage{white-space:nowrap}
+/* pages with no list (calculators, guides) get the whole width */
+@media (min-width:1101px){.dbmode #dbSide:not(:has(#dbList)) > :not(.dbnav){display:none}.dbmode #dbSide:not(:has(#dbList)){width:0;border:0;background:transparent}}
+@media (max-width:1100px){
+  .dbnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .dbnav a{flex:none;white-space:nowrap}
+}
+#dbDetail select,#dbDetail input[type=text],#dbDetail input[type=number],#dbDetail input:not([type]){background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r1);padding:8px 10px;min-height:38px}
+#dbDetail input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}

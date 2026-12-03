@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Website: new look. Floating rounded panels on a near-black ground, a slim header with a region switcher, the Geist typeface and one amber accent. The map, places list and details are separate cards; floors sit as a switcher on the map; the phone header fits all four regions. Light theme follows the same layout. (The in-game panel is unchanged.)
+- Website database: new layout. A grouped section menu (Browse, Plan, Reference) on the left, the list and filters next to it, and a roomier item page. Calculator and guide pages use the full width.
 
 ## 0.8.3
 - Mod panel: long buttons (shop rows, "Ingredients for my marked recipes") and long checkbox labels now wrap inside the panel instead of running past its border, also after typing in the search box.
