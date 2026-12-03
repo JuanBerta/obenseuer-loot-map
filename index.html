@@ -7,8 +7,9 @@
 <meta name="description" content="Find every loot container and pickup spot in Obenseuer on the in-game map, searchable by item.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="v3.css?v=2">
 <meta name="theme-color" content="#101216">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -20,7 +21,7 @@
 <header class="top">
   <h1 class="sr">Obenseuer Loot Map</h1>
   <button id="menuBtn" class="icon-btn" aria-label="Show places list" title="Places">☰</button>
-  <div class="brand"><b>OBENSEUER</b><span>loot map</span></div>
+  <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg></div><div class="bt"><b>Loot Map</b><span>Obenseuer</span></div></div>
   <nav class="tabs" id="regionTabs" aria-label="Regions"></nav>
   <a class="tab dbtab" id="dbBtn" href="#/db/items">Database</a>
   <div class="search">
