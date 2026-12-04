@@ -245,3 +245,9 @@ with open(out, 'w', encoding='utf-8') as f:
 print('icons:', ', '.join(f'{k} {len(icons.get(k, {}))}' for k in icons['sheets']) if icons else 'none')
 print(len(items), 'items', len(recipes), 'recipes', len(loot), 'tables', len(vendors), 'vendors', len(furniture), 'furniture',
       len(tenants), 'tenants', len(db['notes']), 'notes', os.path.getsize(out) // 1024, 'KB')
+# furniture blueprints (tools/scan_blueprints.py writes the raw files into the build folder)
+_bd = os.path.join(site, 'build')
+if os.path.exists(os.path.join(_bd, 'blueprints_raw.json')) and os.path.exists(os.path.join(_bd, 'furn_world_raw.json')):
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(site, 'tools', 'add_blueprints.py'), _bd], check=False)
+else: print('no blueprints: run tools/scan_blueprints.py <Obenseuer_Data> build, then tools/add_blueprints.py build')

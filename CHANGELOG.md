@@ -1,6 +1,8 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Furniture and workstations: 126 pieces can be crafted from a furniture blueprint, and the page now says so (ingredients, skill and level, time, which blueprint group, how many places spawn them). This fills the "no place to buy it" gap for 22 unsold pieces such as the Large Flowerpot With Support. A "Has a blueprint" filter was added to Workstations. Eight workstations have no source at all in the game files (Hydroponic Farm, Hydroponic Farm With Support, Vertical Farm, Vertical Farm Box, Mushroom Growing Cabinet, Fume Cabinet, Commercial Stove, Typewriter).
+- Tools: scan_blueprints.py and add_blueprints.py read the blueprints from the game.
 - O-Market, the Mine Market and J-Kiosk now list Spring Water and Cooking Oil as always stocked (seen in game), so shopping lists can buy them there.
 - Shopping list: the trade run now picks a few shops that cover the whole list instead of the cheapest shop for every item (for example, Minced Meat Pizza goes from 6 buy stops to 3). It says how many stops it saved and any extra cost. A new "Stops" setting switches back to the cheapest shop for each item.
 - Website: new look. Floating rounded panels on a near-black ground, a slim header with a region switcher, the Geist typeface and one amber accent. The map, places list and details are separate cards; floors sit as a switcher on the map; the phone header fits all four regions. Light theme follows the same layout. (The in-game panel is unchanged.)
