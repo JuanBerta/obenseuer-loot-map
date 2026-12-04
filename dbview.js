@@ -138,7 +138,11 @@ const ordHrs = (t, o) => o && o.day >= 0 ? [...t.filter(v => openAt(v, o.day, o.
 const STOCK_W = { 3: 1, 2: 0.8, 1: 0.5 };
 const stockTier = (v, id) => { if (v.i && v.i.includes(+id)) return 3; const t = v.t && DB.loot[v.t]; if (!t) return 2; return t[1].includes(+id) ? 2 : 1; };
 const stockTxt = t => t === 3 ? 'always stocked' : t === 2 ? 'usually stocked' : 'sometimes stocked';
-function buyCost(id, worst, mode) {   // worst: the dearest shop instead of the cheapest (for the profit range)
+function buyCost(id, worst, mode) {   // what a shop charges you; the Haggling mod's discount comes off
+  const r = buyCostBase(id, worst, mode), d = hagDisc();
+  return d > 0 && r.shop ? Object.assign({}, r, { p: Math.max(1, Math.round(r.p * (1 - d))) }) : r;
+}
+function buyCostBase(id, worst, mode) {   // worst: the dearest shop instead of the cheapest (for the profit range)
   const it = DB.items[id]; if (!it) return { p: 0, shop: false };
   let best = null;
   if (mode && mode !== 'cheap' && !worst) {   // 'balanced': price divided by how reliably it is stocked; 'reliable': the most reliable shop first, then the price
@@ -193,8 +197,51 @@ function setSkill(sk, v) { skillLv[sk] = v; try { localStorage.setItem('obs-skil
 // ---------- skills from a save (Globals.tnmt: the game's skills; mod skills keep their XP in their own save entries; Woodcutting in woodcutting.json) ----------
 const MODSK = [['Scavenging', 'ScavengeTimer_Stash_001'], ['Haggling', 'JuanBerta_Haggling_Save_001'], ['Stealth', 'JuanBerta_Stealth_Save_001'], ['Fraud', 'JuanBerta_ScamArtist_Save_001']];
 const modLevel = xp => xp > 0 ? Math.floor(Math.min(10, 1 + xp / 1000)) : 0;   // the Skills Pack: learned at the first XP, 1000 XP per level, up to 10
+
+// ---- Mods: what the player has installed changes the prices and crafting results shown ----
+// Artisan Pay writes its settings into the save (a small marker); Haggling is read from its skill XP. Both can also be switched on by hand.
+const ART_GUID = 'JuanBerta_ArtisanPay_Save_001';
+const ART_DEF = { on: true, skills: 'Cooking,Mashing,Brewing,Distilling,Malting', food: 1.5, alc: 1.8, skillBonus: 0.06, skipQ: true, buy: false, loop: true, mwMin: 7, mwChance: 0.1, mwBonus: 0.4, mwMax: 2.5, yield: 0.025, save: 0.03 };
+const HAG_RATE = 0.012;   // Haggling: 1.2% per level, both ways (its default setting)
+let modState = { artisan: { on: false, cfg: Object.assign({}, ART_DEF), fromSave: false }, haggling: { on: false, lvl: 0, fromSave: false } };
+try { const m = JSON.parse(localStorage.getItem('obs-mods') || 'null'); if (m && m.artisan && m.haggling) modState = { artisan: Object.assign(modState.artisan, m.artisan, { cfg: Object.assign({}, ART_DEF, m.artisan.cfg) }), haggling: Object.assign(modState.haggling, m.haggling) }; } catch (e) {}
+const saveMods = () => { try { localStorage.setItem('obs-mods', JSON.stringify(modState)); } catch (e) {} };
+const artOn = () => modState.artisan.on && modState.artisan.cfg.on !== false;
+const hagDisc = () => modState.haggling.on ? Math.min(0.5, HAG_RATE * (modState.haggling.lvl || 0)) : 0;
+const modsApplied = () => [artOn() ? 'Artisan Pay' : '', modState.haggling.on && modState.haggling.lvl > 0 ? 'Haggling' : ''].filter(Boolean);
+const artSkills = () => new Set(String(modState.artisan.cfg.skills || '').split(',').map(x => x.trim()).filter(Boolean));
+let mkKey = '', mkMap = {};
+function makerLvl(id) {   // your level in the skill that makes this item (the highest, when several do); -1 when none of the mod's skills makes it
+  const sk = artSkills(), key = [...sk].join(',');
+  if (key !== mkKey) { mkKey = key; mkMap = {}; for (const r of DB.recipes) if (sk.has(r[3])) for (const o of r[8]) (mkMap[o[0]] || (mkMap[o[0]] = new Set())).add(r[3]); }
+  const set = mkMap[id]; if (!set) return -1; let b = 0; for (const k of set) b = Math.max(b, lvlOf(k)); return b;
+}
+const isFoodId = id => { const it = DB.items[id]; if (!it) return false; const st = it[9] || {}; return st.nut > 0 || st.thi > 0 || (it[5] || []).some(a => a[0] === 'Food' || a[0] === 'Drink'); };
+const isAlcId = id => !!(DB.items[id] && DB.items[id][9] && DB.items[id][9].alc > 0);
+function modSell(id, p0) {   // what a shop pays you for this item once the mods are counted (p0: its price without them)
+  let p = p0;
+  if (artOn() && isFoodId(id)) {
+    const c = modState.artisan.cfg, base = isAlcId(id) ? c.alc : c.food; let m = base;
+    const lv = makerLvl(id); if (lv > 0 && c.skillBonus > 0 && !(c.skipQ && hasQuality(id))) m *= 1 + c.skillBonus * lv;
+    p = p0 * m;
+    if (c.loop) { const bc = buyCostBase(id); if (bc.shop) p = Math.min(p, Math.max(p0, bc.p * (c.buy ? base : 1) * 0.95)); }
+  }
+  if (modState.haggling.on) p *= 1 + Math.min(0.5, HAG_RATE * (modState.haggling.lvl || 0));
+  return p;
+}
+function setMod(k, on) { modState[k].on = on; modState[k].fromSave = false; saveMods(); clearRP(); if (V.sec === 'recipes' || V.sec === 'items') renderList(); renderDetail(); }
+function setHagLvl(v) { modState.haggling.lvl = v; modState.haggling.fromSave = false; saveMods(); clearRP(); renderDetail(); }
+const modsNote = () => modsApplied().length ? `<p class="muted">Mods counted: ${modsApplied().join(', ')} (change them on the Your skills page).</p>` : '';
 let saveInfo = null; try { saveInfo = JSON.parse(localStorage.getItem('obs-saveinfo') || 'null'); } catch (e) {}
 let saveMsg = '';
+function detectMods(by, info, notes) {   // which of the mods that change the database this save has
+  const a = by[ART_GUID];
+  if (a) { let c = {}; try { c = JSON.parse(a.cfg || '{}') || {}; } catch (e) {} modState.artisan = { on: true, cfg: Object.assign({}, ART_DEF, c), fromSave: true, v: a.version || '' }; }
+  else { modState.artisan.on = false; modState.artisan.fromSave = true; notes.push('Artisan Pay was not found in this save (if you have it, save the game once with the mod installed and pick the file again).'); }
+  const h = info.mods.find(m => m.n === 'Haggling');
+  modState.haggling = { on: !!h, lvl: h ? h.lvl : 0, fromSave: true };
+  saveMods();
+}
 async function loadSaves(files) {
   const info = { name: '', game: {}, mods: [], at: new Date().toLocaleString() }; const notes = [];
   for (const f of files) {
@@ -205,6 +252,7 @@ async function loadSaves(files) {
       const sk = by.PlayerStats && by.PlayerStats.Skills;
       if (Array.isArray(sk)) sk.forEach(x => { if (x && x.Type && x.Type !== 'None') info.game[x.Type] = Math.floor(x.Skill || 0); }); else notes.push(f.name + ' has no player skills.');
       for (const [n, g] of MODSK) if (by[g] && typeof by[g].skillXp === 'number') info.mods.push({ n, xp: by[g].skillXp, lvl: modLevel(by[g].skillXp) });
+      detectMods(by, info, notes);
     } else if (j && typeof j.xp === 'number' && 'level' in j) info.mods.push({ n: 'Woodcutting', xp: j.xp, lvl: Math.max(0, j.level | 0) });
     else notes.push(f.name + ' is not a save file (pick Globals.tnmt, and woodcutting.json if you use Woodcutting).');
   }
@@ -218,6 +266,12 @@ async function loadSaves(files) {
   saveMsg = (n ? n + ' crafting skill levels loaded from your save. ' : '') + notes.join(' ');
   renderDetail();
 }
+function modsCard() {
+  const a = modState.artisan, h = modState.haggling, c = a.cfg, src = x => x.fromSave ? 'found in your save' : 'set by hand';
+  const art = `<span><label><input type="checkbox" data-modon="artisan" ${a.on ? 'checked' : ''}> <b>Artisan Pay</b></label> <small class="muted">${a.on ? src(a) : 'off'}${a.v ? ' · v' + esc(a.v) : ''}</small></span><span><small class="muted">${a.on ? `food ×${c.food}, alcohol ×${c.alc}, +${Math.round(c.skillBonus * 100)}% per level for ${esc(c.skills)}; Masterwork from level ${c.mwMin}; +${+(c.yield * 100).toFixed(1)}% output and ${Math.round(c.save * 100)}% ingredient saving per level${a.fromSave ? '' : ' (default settings)'}` : 'Cooking, mashing, brewing, distilling and malting pay more, and more with skill.'}</small></span>`;
+  const hag = `<span><label><input type="checkbox" data-modon="haggling" ${h.on ? 'checked' : ''}> <b>Haggling</b></label> <small class="muted">${h.on ? src(h) : 'off'}</small></span><span>${h.on ? `Level <input type="number" min="0" max="10" step="1" inputmode="numeric" data-hagl value="${h.lvl || 0}" aria-label="Haggling level" style="width:3.5em"> <small class="muted">−${(HAG_RATE * 100 * (h.lvl || 0)).toFixed(1)}% when you buy, +${(HAG_RATE * 100 * (h.lvl || 0)).toFixed(1)}% when you sell</small>` : '<small class="muted">Better buy and sell prices with the Haggling skill.</small>'}</span>`;
+  return `<h3>Mods</h3><p class="muted">Mods that change prices or crafting are counted in the profit on recipe pages and in What to craft. Loading your save below ticks the ones it finds; you can also tick them by hand. The shopping list and shop pages still show the game's own prices.</p><div class="facts">${art}${hag}</div>`;
+}
 function skillsCard() {
   const names = [...new Set(DB.recipes.map(r => r[3]).filter(x => x && x !== 'None'))].sort();
   const cnt = sk => DB.recipes.filter(r => r[3] === sk).length;
@@ -225,6 +279,7 @@ function skillsCard() {
     <p>Enter your level in each skill. The quality of what you craft depends on it, and shops pay more for higher quality, so the profit shown on recipes uses these levels (a skill left alone counts as level 5). Quality ≈ level × 0.2 × the recipe's skill factor × (1 − fail chance), between 0.05 and 2.</p>
     <div class="facts">${names.map(sk => `<span>${esc(sk)} <small class="muted">${cnt(sk)} recipes</small></span><span><input type="number" min="0" max="10" step="1" inputmode="numeric" data-skillin="${esc(sk)}" value="${lvlOf(sk)}" aria-label="${esc(sk)} level" style="width:5em"></span>`).join('')}</div>
     <button type="button" class="dbmore" data-skillreset>Reset all to 5</button>
+    ${modsCard()}
     <h3>Load from a save</h3>
     <p>Pick <b>Globals.tnmt</b> from a save slot (and <b>woodcutting.json</b> from the character's folder if you use Woodcutting). Everything is read here in your browser and never uploaded. Your saves are in <code>C:\Users\&lt;you&gt;\AppData\LocalLow\Loiste Interactive\Obenseuer\Saves\&lt;character&gt;\&lt;slot&gt;</code>.</p>
     <label class="dbmore" style="display:inline-block;cursor:pointer">Choose save files…<input type="file" data-saveinput multiple accept=".tnmt,.json,application/json" hidden></label>
@@ -248,14 +303,15 @@ const recipeProfit = rid => { const p = realProfit(rid); return p.sellable ? p.p
 function realProfit(rid, qo, mode) {   // mode 'best' / 'worst': the best or worst shops for buying and selling (a profit range)
   if (qo == null && !mode && !eqTmp && RPmemo[rid]) return RPmemo[rid];
   const W = mode === 'worst', sale = (id, qv) => {   // the buyer that leaves you the most: its price for this quality, less the certificate it wants
-    const bl = buyersOf(id).map(b => { const p = Math.max(1, Math.round(b.p * qv * saleF(id))), c = certFor(b.v, id, (DB.items[id] ? DB.items[id][1] : 0) * qv); return c ? { v: b.v, p, cert: c.cost ? c : null, net: p - c.cost } : null; }).filter(Boolean);
+    const bl = buyersOf(id).map(b => { const p = Math.max(1, Math.round(modSell(id, b.p * qv * saleF(id)))), c = certFor(b.v, id, (DB.items[id] ? DB.items[id][1] : 0) * qv); return c ? { v: b.v, p, cert: c.cost ? c : null, net: p - c.cost } : null; }).filter(Boolean);
     bl.sort((a, b) => b.net - a.net); return bl.length ? (W ? bl[bl.length - 1] : bl[0]) : null; };
-  const r = X.R[rid], ing = r[7].map(x => Object.assign({ id: x[0], n: x[1], div: X.div(r, x[0]) }, buyCost(x[0], W)));
-  const q = qo != null ? qo : qualityOf(r), outs = r[8].map(x => { const qv = hasQuality(x[0]) ? qualityValue(q) : 1, b = sale(x[0], qv); return { id: x[0], n: x[1], p: b ? b.p : 0, v: b ? b.v : null, cert: b ? b.cert : null, q: qv !== 1 || hasQuality(x[0]) ? q : null }; });
+  const r = X.R[rid], ART = artOn() && artSkills().has(r[3]), ac = modState.artisan.cfg, lvA = ART ? lvlOf(r[3]) : 0, yld = ART ? 1 + ac.yield * lvA : 1;
+  const ing = r[7].map(x => Object.assign({ id: x[0], n: x[1], div: X.div(r, x[0]), sv: ART && x[1] >= 2 && Number.isInteger(x[1]) && !isLiquid(x[0]) && !(DB.items[x[0]] && DB.items[x[0]][6].length) ? Math.min(1, ac.save * lvA) : 0 }, buyCost(x[0], W)));
+  const q = qo != null ? qo : qualityOf(r), outs = r[8].map(x => { const mw = ART && qo == null && hasQuality(x[0]) && lvA >= ac.mwMin ? Math.min(1, ac.mwChance * (lvA - ac.mwMin + 1)) : 0, qx = mw ? Math.min(ac.mwMax, q + mw * ac.mwBonus) : q, qv = hasQuality(x[0]) ? qualityValue(qx) : 1, b = sale(x[0], qv); return { id: x[0], n: x[1], y: yld, p: b ? b.p : 0, v: b ? b.v : null, cert: b ? b.cert : null, q: qv !== 1 || hasQuality(x[0]) ? q : null }; });
   const fail = failNow(r), failOuts = (r[9] || []).map(x => { const qv = hasQuality(x[0]) ? qualityValue(q * 0.5) : 1, b = sale(x[0], qv); return { id: x[0], n: x[1], p: b ? b.p : 0, v: b ? b.v : null }; });
-  const certs = outs.reduce((a, x) => a + (x.cert ? x.cert.cost * x.n : 0), 0) * (1 - failNow(r)), cost = ing.reduce((a, x) => a + x.p * x.n / x.div, 0) + certs, rev = outs.reduce((a, x) => a + x.p * x.n, 0) * (1 - fail) + failOuts.reduce((a, x) => a + x.p * x.n, 0) * fail, profit = rev - cost;
-  const costRM = ing.reduce((a, x) => a + (x.shop && isRm(x.v, true) ? x.p * x.n / x.div : 0), 0);
-  const revRM = outs.reduce((a, x) => a + (x.v && isRm(x.v) ? x.p * x.n : 0), 0) * (1 - fail) + failOuts.reduce((a, x) => a + (x.v && isRm(x.v) ? x.p * x.n : 0), 0) * fail;
+  const certs = outs.reduce((a, x) => a + (x.cert ? x.cert.cost * x.n * x.y : 0), 0) * (1 - failNow(r)), cost = ing.reduce((a, x) => a + x.p * (x.n - x.sv) / x.div, 0) + certs, rev = outs.reduce((a, x) => a + x.p * x.n * x.y, 0) * (1 - fail) + failOuts.reduce((a, x) => a + x.p * x.n, 0) * fail, profit = rev - cost;
+  const costRM = ing.reduce((a, x) => a + (x.shop && isRm(x.v, true) ? x.p * (x.n - x.sv) / x.div : 0), 0);
+  const revRM = outs.reduce((a, x) => a + (x.v && isRm(x.v) ? x.p * x.n * x.y : 0), 0) * (1 - fail) + failOuts.reduce((a, x) => a + (x.v && isRm(x.v) ? x.p * x.n : 0), 0) * fail;
   const res = { certs, costRM, revRM, q, fail, failOuts, ing, outs, cost, rev, profit, hour: r[6] > 0 ? profit * 3600 / r[6] : null, sellable: outs.some(o => o.v), estimated: ing.some(x => !x.shop) };
   if (qo == null && !mode && !eqTmp) RPmemo[rid] = res;
   return res;
@@ -1194,7 +1250,7 @@ function bestCard() {
   const row = (x, hr) => { const r = x.r, p = x.p, fl = Math.round(failNow(r) * 100); return `<span>${rIco(r[0])}${link('recipes', r[0], r[1])}${p.estimated ? ' <small class="muted" title="An ingredient is not sold in any shop; its base value is used">~</small>' : ''}<br><small class="muted">${esc((stationFor(r) || { n: r[2] }).n)}${r[3] && r[3] !== 'None' ? ' · ' + esc(r[3]) + (r[4] ? ' lv ' + r[4] : '') : ''} · ${tmTxt(r[6])} · ${100 - fl}% success</small></span><span><b class="good">${hr ? profitTxt(p.hour) + '/h' : profitTxt(p.profit)}</b><br><small class="muted">${hr ? profitTxt(p.profit) + ' per craft' : (p.hour != null ? profitTxt(p.hour) + '/h' : '')}</small></span>`; };
   const list = (arr, hr) => arr.length ? `<div class="facts">${arr.map(x => row(x, hr)).join('')}</div>` : '<p class="muted">Nothing profitable at your levels' + (bestSk ? ' for this skill' : '') + '. Raise a skill on the Your skills page, or load a save there.</p>';
   const lockRows = unlock.length ? `<div class="facts">${unlock.map(x => `<span>${rIco(x.r[0])}${link('recipes', x.r[0], x.r[1])}<br><small class="muted">needs ${esc(x.r[3])} ${x.r[4]} (you have ${x.have}) · ${tmTxt(x.r[6])} · ${esc(x.r[2])}</small></span><span><b class="good">${profitTxt(x.p.hour)}/h</b><br><small class="muted">${bestNow[x.r[3]] != null ? '+' + fmt(x.gain) + ' OC/h over your best ' + esc(x.r[3]) + ' recipe' : 'you have no profitable ' + esc(x.r[3]) + ' recipe yet'}</small></span>`).join('')}</div>` : '<p class="muted">Nothing within three levels beats what you can already make.</p>';
-  return `<div class="card"><h2>What to craft</h2><div class="sub">Using your skill levels (a skill left alone counts as level 5) and real shop prices</div>
+  return `<div class="card"><h2>What to craft</h2><div class="sub">Using your skill levels (a skill left alone counts as level 5) and real shop prices</div>${modsNote()}
     <p><select id="bestSk" aria-label="Only this skill"><option value="">All skills</option>${names.map(n => `<option ${bestSk === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select> <label><input type="checkbox" id="bestEst" ${bestEst ? 'checked' : ''}> Include recipes with an ingredient no shop sells</label> <a href="#/db/skills">Set your levels</a></p>
     <h3>Best profit per hour</h3>${list(byHour, true)}
     <h3>Best profit per craft</h3>${list(byProfit, false)}
@@ -1556,6 +1612,8 @@ document.addEventListener('change', e => { const q = e.target.closest('[data-sho
   const bse = e.target.closest('#bestEst'); if (bse) { bestEst = bse.checked; renderDetail(); return; }
   const sk = e.target.closest('[data-skill]'); if (sk) { setSkill(sk.dataset.skill, +sk.value); return; }
   const stn = e.target.closest('[data-station]'); if (stn) { setStation(stn.dataset.station, stn.value); return; }
+  const mo = e.target.closest('[data-modon]'); if (mo) { setMod(mo.dataset.modon, mo.checked); return; }
+  const hl = e.target.closest('[data-hagl]'); if (hl) { setHagLvl(Math.max(0, Math.min(10, Math.round(+hl.value || 0)))); return; }
   const si = e.target.closest('[data-skillin]'); if (si) { setSkill(si.dataset.skillin, Math.max(0, Math.min(10, Math.round(+si.value || 0)))); return; }
   const sf = e.target.closest('[data-saveinput]'); if (sf) { if (sf.files.length) loadSaves([...sf.files]); return; }
   const lp = e.target.closest('[data-listpick]'); if (lp) { listSwitch(lp.value); renderDetail(); return; } const dn = e.target.closest('[data-done]'); if (dn) { setDone(dn.dataset.done, dn.checked); renderDetail(); return; } const sd = e.target.closest('[data-shopday]'); if (sd) { shopOpt().day = +sd.value; optSave(); renderDetail(); return; } const sh = e.target.closest('[data-shophour]'); if (sh) { shopOpt().hour = +sh.value; optSave(); renderDetail(); return; } const sb = e.target.closest('[data-shopbuy]'); if (sb) { shopOpt().shop = sb.value; optSave(); renderDetail(); return; } const ss = e.target.closest('[data-shopstops]'); if (ss) { shopOpt().stops = ss.value; optSave(); renderDetail(); return; } const rp = e.target.closest('[data-recpick]'); if (rp) { shopOpt().rec[rp.dataset.recpick] = rp.value; optSave(); renderDetail(); return; } const sv = e.target.closest('[data-shopview]'); if (sv) { const so = shopOpt(); so.view = sv.value; optSave(); renderDetail(); return; } const m = e.target.closest('[data-shopmode]'); if (m) { shopOpt().mode = m.value; optSave(); renderDetail(); } });
