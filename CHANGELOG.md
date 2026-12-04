@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Website: the shopping list and Furniture crafting now show more than one place for each item. Under the buy and sell stops, "Other places" lists the next best shops with their price, stock and opening hours, in case the first one is closed or out of stock. A new "Places per item" setting (best only, or best and 1, 2 or 4 more; 3 by default) controls how many.
 - Website: the Gatehouse shop is inside the tenement prison, where walking in gets you arrested, so shopping lists and trade runs no longer pick it to sell or buy. A new "Include the prison shop" box puts it back, and its shop page says how it works.
 - Website: "Show the shop" now opens the map on the floor the shop is on. Before, a search term (like Salmon) could leave the map on another floor of the building, so the shop was hidden.
 - Website: a Mods section on the Your skills page. Loading your save (Globals.tnmt) ticks the mods it finds: Artisan Pay (read from a marker the mod writes into the save, with its settings) and Haggling (from its skill XP). Ticked mods change the profit shown on recipe pages and in What to craft: sale prices, output, saved ingredients and Masterwork for Artisan Pay, buy and sell prices for Haggling. The shopping list and shop pages keep the game's own prices.
