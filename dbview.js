@@ -8,7 +8,7 @@ const IDX = window.OBS_INDEX;
 const SCN = Object.fromEntries(IDX.scenes.map(s => [s.slug, s]));
 const SECTIONS = [
   ['items', 'Items'], ['recipes', 'Recipes'], ['vendors', 'Vendors'], ['tenement', 'Tenement'], ['upgrades', 'Upgrades'],
-  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
+  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
 ];
 let DB = null, X = null;                       // raw data, derived indexes
 const V = { sec: 'items', key: null, q: '', f: '', e: '', e2: '', min: '', w: '', sk: '', lv: '', view: 'list', col: '', dir: 1, sort: 'name', lim: 300, init: false };
@@ -398,7 +398,7 @@ function secIcon(k) {
     case 'vendors': return imgIco(placeIcon('One Stop Shop'));
     case 'tenement': case 'upgrades': return imgIco(placeIcon('Tenement'));
     case 'tenants': { const t = DB.tenants.find(t => DB.icons && DB.icons.people && DB.icons.people[t[0]] != null); return t ? pIco(t[0]) : imgIco(placeIcon('Open Homes Company')); }
-    case 'stations': case 'furniture': return imgIco(placeIcon('Möbelmann Furnitures', 'Commercial Furniture Shop'));
+    case 'stations': case 'furniture': case 'fcraft': return imgIco(placeIcon('Möbelmann Furnitures', 'Commercial Furniture Shop'));
     case 'notes': { const r = Object.keys(DB.items).find(id => DB.items[id][2].includes('Readable')); return r ? iIco(r) : ''; }
   }
   return '';
@@ -614,9 +614,13 @@ function rows() {
       return list.sort((a, b) => (cmp ? cmp(a, b) : 0) || a[1][0].localeCompare(b[1][0]))
         .map(([id, f]) => [id, f[0], f[4].join(', ') + ' \u00b7 quality ' + fmt(stnQ(f)) + ' \u00b7 ' + price(f) + (DB.bp && DB.bp.f[id] && !stnSold(id) ? ' \u00b7 blueprint' : ''), fIco(id)]);
     }
-    case 'furniture': return Object.entries(DB.furniture).filter(([id, f]) => (m(f[0]) || (f[9] || []).some(m)) && (!V.f || f[1] === V.f))
+    case 'fcraft': { const sk = V.sk, lst = V.f;
+      return Object.keys(DB.bp.f).filter(id => DB.furniture[id] && (m(DB.furniture[id][0]) || (DB.furniture[id][9] || []).some(m)) && (!lst || DB.bp.f[id][0][7] === lst) && (!sk || DB.bp.f[id][0][1] === sk))
+        .sort((a, b) => V.sort === 'cheap' ? fcPer(a).oc - fcPer(b).oc : V.sort === 'dear' ? fcPer(b).oc - fcPer(a).oc : V.sort === 'fast' ? DB.bp.f[a][0][3] - DB.bp.f[b][0][3] : DB.furniture[a][0].localeCompare(DB.furniture[b][0]))
+        .map(id => { const b = DB.bp.f[id][0]; return [id, DB.furniture[id][0], `≈ ${fmt(fcPer(id).oc)} OC · ${bpTime(b[3])}${b[1] ? ' · ' + b[1] : ''}`, fIco(id)]; }); }
+    case 'furniture': return Object.entries(DB.furniture).filter(([id, f]) => (m(f[0]) || (f[9] || []).some(m)) && (!V.f || f[1] === V.f) && (!V.w.includes('b') || (DB.bp && DB.bp.f[id])))
       .sort(V.sort === 'value' ? (a, b) => (b[1][2] + b[1][3] * 10) - (a[1][2] + a[1][3] * 10) : (a, b) => a[1][0].localeCompare(b[1][0]))
-      .map(([id, f]) => [id, f[0], (f[4] && f[4].length ? '⚒ ' : '') + price(f), fIco(id)]);
+      .map(([id, f]) => [id, f[0], (f[4] && f[4].length ? '⚒ ' : '') + price(f) + (DB.bp && DB.bp.f[id] && !DB.vendors.some(v => v.fs && v.fs.includes(+id)) ? ' · blueprint' : ''), fIco(id)]);
   }
   return [];
 }
@@ -651,7 +655,13 @@ const sort = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</
       + `<input id="dbMin" type="number" min="0" step="any" inputmode="decimal" placeholder="Max price (OC)" aria-label="Maximum price in OC (1 RM = 10 OC)" value="${esc(V.min)}">`
       + `<div class="chips">${chipsS}</div>`;
   }
-  if (V.sec === 'furniture') return opt(X.fCats, 'All categories') + sort;
+  if (V.sec === 'furniture') return opt(X.fCats, 'All categories') + sort + `<div class="chips"><button type="button" class="tg${V.w.includes('b') ? ' on' : ''}" data-w="b" aria-pressed="${V.w.includes('b')}">Has a blueprint</button></div>`;
+  if (V.sec === 'fcraft') {
+    const lsts = [...new Set(Object.values(DB.bp.f).map(r => r[0][7]).filter(Boolean))].sort(), sks = [...new Set(Object.values(DB.bp.f).map(r => r[0][1]).filter(Boolean))].sort();
+    return `<select id="dbF" aria-label="Blueprint group"><option value="">All groups</option>${lsts.map(c => `<option ${V.f === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`
+      + `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</option>${so('cheap', 'Cheapest materials')}${so('dear', 'Dearest materials')}${so('fast', 'Fastest to craft')}</select>`
+      + `<select id="dbSk" aria-label="Skill"><option value="">Any skill</option>${sks.map(c => `<option ${V.sk === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`;
+  }
   if (V.sec === 'vendors') return `<select id="dbF" aria-label="Filter vendors"><option value="">All vendors</option>${[['items', 'Sell items'], ['buys', 'Buy from you'], ['furniture', 'Furniture'], ['vending', 'Vending machines']].map(([k, t]) => `<option value="${k}" ${V.f === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return '';
 }
@@ -672,6 +682,7 @@ const INTRO = {
   upgrades: 'Everything you can build in the tenement: one ladder of tiers per category, with money, materials, build time, requirements and the contractors who can build it.',
   tenants: 'The tenants the game can offer for your apartments: who moves in with them, which apartment sizes they accept, their base rent per rent period and what they demand before moving in.',
   furniture: 'Every piece of furniture, its price, the shops that sell and buy it, and what it lets you craft.',
+  fcraft: 'Every piece of furniture you can craft from a blueprint: what it costs, where to buy the materials and how long it takes. Pick the number of crafts to see the whole shopping trip.',
   stations: 'Every workstation you can craft at. Search by name or recipe type, and filter by type, price, equipment quality, whether shops sell it and whether it needs electricity. 1 RM = 10 OC.',
   list: 'Recipes you plan to make, with everything you need and where to find it.',
   notes: 'Things in the game data that look wrong or inconsistent. Some may be intentional.',
@@ -919,14 +930,65 @@ function powerBlock(list) {
   });
   return `<h3>Stats</h3><div class="facts">${rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</div><p class="muted">Read from the game's files. Equipment quality multiplies the quality of what you craft and lowers the fail chance.</p>`;
 }
+// ---------- Furniture crafting: what a blueprint costs, where to buy the materials, how long it takes ----------
+let fcQ = {}; try { fcQ = JSON.parse(localStorage.getItem('obs-fcq') || '{}') || {}; } catch (e) { fcQ = {}; }
+const fcQty = id => Math.max(1, Math.min(99, +fcQ[id] || 1));
+const fcSet = (id, n) => { fcQ[id] = Math.max(1, Math.min(99, n)); try { localStorage.setItem('obs-fcq', JSON.stringify(fcQ)); } catch (e) {} };
+const furnOC = f => f ? f[2] + f[3] * 10 : 0;
+const FCP = {};
+// One craft at the cheapest way for each material (items bought, or crafted when that is cheaper); furniture parts at their shop price; a furniture group has no price.
+function fcPer(id) {
+  if (FCP[id]) return FCP[id];
+  const b = DB.bp.f[id][0]; let oc = 0, unk = 0;
+  for (const [k, x, a] of b[5]) { if (k === 'i') oc += way(x).cost * a; else if (k === 'f' && DB.furniture[x]) oc += furnOC(DB.furniture[x]) * a; else unk++; }
+  return FCP[id] = { oc, unk };
+}
+function fcBuy(raw, o) {   // the shops to visit for these items, in a walking order (the same choice as the shopping list's trade run)
+  const buy = new Map(), find = []; let bt = 0, bRm = 0;
+  const cons = o && o.stops === 'any' ? null : consolidateShops(raw, o);
+  for (const [id, n0] of Object.entries(raw)) {
+    const n = Math.ceil(n0 - 1e-9), c = (cons && cons.pick[id]) || buyCost(id, false, o && o.shop);
+    if (!c.shop || (o && o.pref[id] === 'find')) { find.push([+id, n]); continue; }
+    if (!buy.has(c.v)) buy.set(c.v, []); buy.get(c.v).push({ id: c.id, n, p: c.p, tier: c.tier || stockTier(c.v, c.id) }); bt += c.p * n; if (isRm(c.v, true)) bRm += c.p * n;
+  }
+  const stop = (v, ls) => `<span>${vl(v)}${hoursNote(v, o)}<br>${ls.map(l => `<small class="muted">${il(l.id)} × ${num(l.n)} · ${pxt(v, l.p, true)} each = ${pxt(v, l.p * l.n, true)}${l.tier ? ' - ' + stockTxt(l.tier) : ''}</small>`).join('<br>')}</span>${mapBtn(v.sc, iname(ls[0].id), 'Show the shop', v.n)}`;
+  const html = buy.size ? `<p class="muted">Buy, in this order:</p>${ul(ordHrs(tripOrder([...buy.keys()]), o).map(v => stop(v, buy.get(v))))}` : '';
+  return { html, bt, bRm, find, cons };
+}
+function fcCard(id) {
+  const f = DB.furniture[id], bs = (DB.bp && DB.bp.f[id]) || []; if (!f || !bs.length) return missing();
+  const b = bs[0], [name, sk, ms, mins, amt, ing, tier, lst] = b, o = shopOpt(), n = fcQty(id), pieces = n * amt, low = sk && ms > lvlOf(sk);
+  const base = {}, parts = [];
+  ing.forEach(([k, x, a]) => { if (k === 'i') base[x] = (base[x] || 0) + a * n; });
+  const ex = expandNeeds(base, o), B = fcBuy(ex.raw, o);
+  let furnOCsum = 0; ing.forEach(([k, x, a]) => { if (k === 'f' && DB.furniture[x]) furnOCsum += furnOC(DB.furniture[x]) * a * n; });
+  const total = B.bt + furnOCsum, sold = DB.vendors.filter(v => furnSells(v, +id)), shopPrice = furnOC(f);
+  const rows = ing.map(([k, x, a]) => k === 'i' ? `<span>${il(x)} <small class="muted">× ${num(a * n)}</small></span><small>${(() => { const w = way(x); return w.how === 'craft' ? `≈ ${fmt(w.cost)} OC each by crafting` : w.how === 'buy' ? `≈ ${fmt(w.cost)} OC each at a shop` : 'not sold: find it'; })()}</small>`
+    : k === 'f' ? (DB.furniture[x] ? `<span>${fl(x)} <small class="muted">× ${num(a * n)}</small></span><small>${price(DB.furniture[x])} each${DB.bp.f[x] ? ` · <a class="dbl" href="#/db/fcraft/${x}">craft it</a>` : ''}</small>` : `<span>${esc(String(x))} <small class="muted">× ${num(a * n)}</small></span><small>furniture</small>`)
+      : `<span>any ${esc(x)} <small class="muted">× ${num(a * n)}</small></span><small>any piece of that kind</small>`);
+  const craftFirst = ex.order.length ? `<p class="muted">Craft first:</p>${ul(ex.order.map(rid => `<span>${rl(rid)} <small class="muted">× ${num(Math.ceil(ex.steps[rid] - 1e-9))}</small></span><small>makes ${il(ex.outs[rid])}</small>`))}` : '';
+  const sel = `<label class="shopopt">Choose shops by <select data-shopbuy aria-label="How to choose the shop for each ingredient">${[['balanced', 'Price and availability'], ['cheap', 'Lowest price only'], ['reliable', 'Most reliable stock']].map(([k, t]) => `<option value="${k}" ${o.shop === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="shopopt">Stops <select data-shopstops aria-label="How many shops to visit">${[['few', 'Fewer shops (a little dearer)'], ['any', 'Cheapest shop for each item']].map(([k, t]) => `<option value="${k}" ${o.stops === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  let h = `<div class="card"><div class="dbhead">${fIco(id, 1)}<div><h2>${esc(f[0])}</h2><div class="sub">Furniture crafting${lst ? ' · ' + esc(lst) : ''}${tier ? ' · ' + esc(tier.toLowerCase()) + ' blueprint' : ''}</div></div></div>`;
+  h += `<p class="fcqty"><button type="button" data-fcq="${id}" data-d="-1" aria-label="One craft fewer">−</button> <b>${n}</b> <button type="button" data-fcq="${id}" data-d="1" aria-label="One craft more">+</button> craft${n === 1 ? '' : 's'}${amt > 1 ? ` <small class="muted">= ${pieces} pieces (each craft makes ${amt})</small>` : ''}</p>`;
+  h += `<div class="facts"><span>Materials</span><span><b>${mixTxt(total, B.bRm)}</b>${B.find.length ? '*' : ''}${pieces > 1 ? ` <small class="muted">· ≈ ${fmt(total / pieces)} OC each</small>` : ''}</span>`
+    + `<span>Time</span><span>${bpTime(mins * n)}${n > 1 ? ` <small class="muted">(${bpTime(mins)} each, game time)</small>` : ' <small class="muted">(game time)</small>'}</span>`
+    + `<span>Skill</span><span>${sk ? `${esc(sk)} ${ms || 0}${low ? ` <b class="bad">(yours is ${lvlOf(sk)})</b>` : ''}` : 'none'}</span>`
+    + `<span>Buying it instead</span><span>${sold.length ? `${priceBoth(f)} at ${sold.slice(0, 3).map(v => esc(v.n)).join(', ')}${sold.length > 3 ? ' …' : ''}${shopPrice > 0 && pieces > 0 ? ` · crafting ${total / pieces < shopPrice ? `<b class="good">saves ≈ ${fmt(shopPrice - total / pieces)} OC</b> each` : `costs <b class="bad">≈ ${fmt(total / pieces - shopPrice)} OC</b> more each`}` : ''}` : '<small class="muted">no shop sells it: craft it or find it</small>'}</span></div>`;
+  if (B.find.length) h += `<p class="muted">* Not sold anywhere, so not in the cost: ${B.find.map(([i, q]) => `${il(i)} × ${num(q)}`).join(', ')}</p>`;
+  h += `<h3>Materials for ${n} craft${n === 1 ? '' : 's'}</h3>${ul(rows)}`;
+  h += `<h3>Where to get them</h3>${sel}${craftFirst}${B.cons ? `<p class="muted">Fewer stops: ${B.cons.to} shop${B.cons.to === 1 ? '' : 's'} instead of ${B.cons.from}${B.cons.extra > 0.5 ? `, about ${fmt(B.cons.extra)} OC more than the cheapest shop for each item` : ''}.</p>` : ''}${B.html || '<p class="muted">Nothing to buy.</p>'}`;
+  h += `<h3>The blueprint</h3>${blueprintWhere()}<p><a class="dbl" href="#/db/furniture/${id}">Open the furniture page</a>${DB.furniture[id][4] && DB.furniture[id][4].length ? ` · <a class="dbl" href="#/db/stations/${id}">Open the workstation page</a>` : ''}</p>`;
+  return h + '</div>';
+}
 // Furniture blueprints: a pickup that spawns around the world (a random one each time, each only once); holding it lets you craft the piece at a furniture crafting station.
 const bpTime = m => m >= 60 ? +(m / 60).toFixed(1) + ' h' : +(+m).toFixed(1) + ' min';
 function blueprintBlock(bps) {
   const rows = bps.map(b => { const [name, sk, ms, mins, amt, ing, tier, lst] = b, low = sk && ms > lvlOf(sk);
     return `<span>${esc(name)}${amt > 1 ? ` <small class="muted">makes ${amt}</small>` : ''}<br>${ing.map(x => x[0] === 'i' ? `${il(x[1])} <small class="muted">× ${num(x[2])}</small>` : x[0] === 'f' ? (DB.furniture[x[1]] ? `${fl(x[1])} <small class="muted">× ${num(x[2])}</small>` : `${esc(String(x[1]))} <small class="muted">× ${num(x[2])}</small>`) : `any ${esc(x[1])} <small class="muted">× ${num(x[2])}</small>`).join(' · ')}</span><small>${sk ? esc(sk) + (ms ? ' ' + ms : '') + (low ? ' <b class="bad">(yours is ' + lvlOf(sk) + ')</b>' : '') + ' · ' : ''}${bpTime(mins)}${tier ? ' · ' + esc(tier.toLowerCase()) + ' blueprint' : ''}${lst ? ' (' + esc(lst.toLowerCase()) + ')' : ''}</small>`; });
-  const sp = (DB.bp && DB.bp.sp) || [], tot = sp.reduce((a, x) => a + x[1], 0);
-  return `<h3>Crafted from a blueprint · ${bps.length}</h3><p class="muted">You craft it at a furniture crafting station once you hold its blueprint. Blueprints are pickups that turn up at ${tot} spawn points in ${sp.length} places${sp.length ? ' (most in ' + sp.slice(0, 3).map(x => esc(sceneName(x[0]))).join(', ') + ')' : ''}. Which one you find is random and each can be found once; the Start group comes first.</p>${ul(rows)}`;
+  return `<h3>Crafted from a blueprint · ${bps.length}</h3>${blueprintWhere()}${ul(rows)}`;
 }
+const blueprintWhere = () => { const sp = (DB.bp && DB.bp.sp) || [], tot = sp.reduce((a, x) => a + x[1], 0);
+  return `<p class="muted">You craft it at a furniture crafting station once you hold its blueprint. Blueprints are pickups that turn up at ${tot} spawn points in ${sp.length} places${sp.length ? ' (most in ' + sp.slice(0, 3).map(x => esc(sceneName(x[0]))).join(', ') + ')' : ''}. Which one you find is random and each can be found once; the Start group comes first.</p>`; };
 function furnCard(id) {
   const f = DB.furniture[id]; if (!f) return missing();
   const types = f[4] || [], sk = skillsFor(types);
@@ -943,6 +1005,7 @@ function furnCard(id) {
   if (f[8] && f[8].length) h += `<p>Modifiers: ${f[8].map(esc).join(', ')} <small class="muted">(what its crafting station offers; recipes that say the station must be one of these need it)</small></p>`;
   if (f[5] && f[5].length) h += powerBlock(f[5]);
   const bps = (DB.bp && DB.bp.f[id]) || [];
+  if (bps.length) h += `<p><a class="fcgo" href="#/db/fcraft/${id}">Plan crafting: cost, shops and time</a></p>`;
   h += `<h3>Sold by · ${sv.length}</h3>${sv.length ? ul(sv.map(v => vl(v) + ` <small class="muted">· ${priceBoth(f)}</small>`)) : bps.length ? '<p class="muted">No shop sells this piece.</p>' : '<p class="muted">No shop sells this piece and no blueprint makes it in the game data. You get it some other way (a reward, a quest or already in a place); the data does not say how.</p>'}`;
   if (bps.length) h += blueprintBlock(bps);
   h += `<h3>Bought by · ${bv.length}</h3>${ul(bv.map(vl))}`;
@@ -1147,7 +1210,7 @@ const missing = () => `<div class="card"><h2>Not found</h2><p class="muted">This
 function renderDetail() {
   const el = $('#dbDetail'), k = V.key, bare = BARE.has(V.sec), tbl = tableOn();
   const back = `<a class="dbback${tbl && V.sec === 'items' ? ' show' : ''}" href="#/db/${bare ? 'items' : V.sec}">${tbl && V.sec === 'items' ? '← Back to the table' : '← Back to the list'}</a>`;
-  const home = { upgrades: 'categories', items: 'items', recipes: 'recipes', vendors: 'vendors', tenants: 'tenants', furniture: 'pieces of furniture', stations: 'workstations' };
+  const home = { upgrades: 'categories', items: 'items', recipes: 'recipes', vendors: 'vendors', tenants: 'tenants', furniture: 'pieces of furniture', stations: 'workstations', fcraft: 'furniture blueprints' };
   if (V.sec === 'notes') el.innerHTML = notesCard();
   else if (V.sec === 'list') el.innerHTML = listCard();
   else if (V.sec === 'skills') el.innerHTML = skillsCard();
@@ -1155,7 +1218,7 @@ function renderDetail() {
   else if (EXTRA[V.sec]) el.innerHTML = EXTRA[V.sec]();
   else if (k == null && tbl) el.innerHTML = tableCard();
   else if (k == null) el.innerHTML = V.sec === 'tenement' ? tenementHome() : V.sec === 'upgrades' ? upgradesHome() : V.sec === 'vendors' ? vendorsHome() : `<div class="card"><h2>${esc(SECTIONS.find(s => s[0] === V.sec)[1])}</h2><p class="muted">${rows().length} ${home[V.sec]}. Pick one on the left.</p></div>`;
-  else el.innerHTML = { upgrades: upgradeCard, items: itemCard, tenement: itemCard, recipes: recipeCard, vendors: vendorCard, tenants: tenantCard, furniture: furnCard, stations: furnCard }[V.sec](k);
+  else el.innerHTML = { upgrades: upgradeCard, items: itemCard, tenement: itemCard, recipes: recipeCard, vendors: vendorCard, tenants: tenantCard, furniture: furnCard, stations: furnCard, fcraft: fcCard }[V.sec](k);
   if (k != null || bare) el.insertAdjacentHTML('afterbegin', back);
   if (k != null && !bare) { recentAdd(V.sec, k); const c = el.querySelector('.card .dbhead, .card h2'); if (c) c.insertAdjacentHTML('beforeend', '<button type="button" class="copypage" data-copypage title="Copy a link to this page">Copy link</button>'); }
   else if (k == null && !bare && (V.sec === 'items' || V.sec === 'recipes')) { const rc = recentRows(); if (rc) el.insertAdjacentHTML('afterbegin', rc); }
@@ -1462,6 +1525,8 @@ document.addEventListener('click', e => {
   const cm = e.target.closest('[data-copymod]');
   if (cm) { const done = () => { cm.textContent = 'Copied ✓'; setTimeout(() => { cm.textContent = 'Copy list for the mod'; }, 1800); };
     try { navigator.clipboard.writeText(modCode).then(done, () => fallbackCopy(modCode, done)); } catch (_) { fallbackCopy(modCode, done); } return; }
+  const fq = e.target.closest('[data-fcq]');
+  if (fq) { e.preventDefault(); fcSet(fq.dataset.fcq, fcQty(fq.dataset.fcq) + (+fq.dataset.d || 1)); renderDetail(); return; }
   const sb = e.target.closest('[data-shop]');
   if (sb) {
     e.preventDefault(); const v = sb.dataset.shop;

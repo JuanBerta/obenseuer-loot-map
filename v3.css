@@ -152,7 +152,7 @@ table.dbt,table.tbl{border-radius:var(--r2)}
   .dbnav a[data-sec=furniture]{order:4}.dbnav a[data-sec=stations]{order:5}.dbnav a[data-sec=tenants]{order:6}
   .dbnav a[data-sec=now]{order:11;margin-top:30px}.dbnav a[data-sec=best]{order:12}.dbnav a[data-sec=tcalc]{order:13}
   .dbnav a[data-sec=tenement]{order:14}.dbnav a[data-sec=upgrades]{order:15}.dbnav a[data-sec=power]{order:16}
-  .dbnav a[data-sec=level]{order:17}.dbnav a[data-sec=list]{order:18}
+  .dbnav a[data-sec=level]{order:17}.dbnav a[data-sec=fcraft]{order:18}.dbnav a[data-sec=list]{order:19}
   .dbnav a[data-sec=loot]{order:21;margin-top:30px}.dbnav a[data-sec=skills]{order:22}.dbnav a[data-sec=diff]{order:23}.dbnav a[data-sec=notes]{order:24}
   .dbnav a[data-sec=items]::before,.dbnav a[data-sec=now]::before,.dbnav a[data-sec=loot]::before{position:absolute;left:12px;top:-20px;font:600 .75rem var(--sans);color:var(--tx2);opacity:.75}
   .dbnav a[data-sec=items]::before{content:"Browse"}
@@ -177,3 +177,11 @@ table.dbt,table.tbl{border-radius:var(--r2)}
 }
 #dbDetail select,#dbDetail input[type=text],#dbDetail input[type=number],#dbDetail input:not([type]){background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:var(--r1);padding:8px 10px;min-height:38px}
 #dbDetail input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+
+/* furniture crafting */
+.fcgo{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:var(--r1);background:var(--acc);color:var(--acc-ink)!important;font:600 .875rem var(--sans);text-decoration:none!important;border:0}
+.fcgo:hover{background:var(--acc2)}
+.fcqty{display:flex;align-items:center;gap:10px;margin:14px 0}
+.fcqty b{font:600 1.25rem var(--mono);min-width:2ch;text-align:center}
+.fcqty button{width:34px;height:34px;border-radius:var(--r1);border:1px solid var(--bd2);background:var(--s2);color:var(--tx);font:600 1.125rem var(--sans);cursor:pointer}
+.fcqty button:hover{border-color:var(--acc);color:var(--acc)}
