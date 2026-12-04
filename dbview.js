@@ -246,10 +246,20 @@ function detectMods(by, info, notes) {   // which of the mods that change the da
   modState.haggling = { on: !!h, lvl: h ? h.lvl : 0, fromSave: true };
   saveMods();
 }
+// Reads a picked save file as text. Phones sometimes hand over an empty or half-downloaded file (cloud copies that are not on the phone yet), so this checks the size and reads it a second way before giving up.
+async function readPicked(f) {
+  if (!f.size) throw new Error('The phone gave an empty file (0 bytes). Copy the save to the phone first (download it fully, do not open it from a cloud preview), then pick it again.');
+  let t = ''; try { t = await f.text(); } catch (e) {}
+  if (!t) { try { t = new TextDecoder('utf-8').decode(await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsArrayBuffer(f); })); } catch (e) {} }
+  t = t.replace(/^\uFEFF/, '');
+  if (!t) throw new Error('The file could not be read (' + Math.round(f.size / 1024) + ' KB). Try copying it to the phone again.');
+  if (!/[}\]]\s*$/.test(t)) throw new Error('The file looks cut off (' + Math.round(t.length / 1024) + ' KB read, it ends in the middle). It was probably not fully copied: send it again and wait for the transfer to finish.');
+  return t;
+}
 async function loadSaves(files) {
   const info = { name: '', game: {}, mods: [], at: new Date().toLocaleString() }; const notes = [];
   for (const f of files) {
-    let j; try { j = JSON.parse((await f.text()).replace(/^\uFEFF/, '')); } catch (e) { notes.push(f.name + ' could not be read.'); continue; }
+    let j; try { j = JSON.parse(await readPicked(f)); } catch (e) { notes.push(f.name + ': ' + (e && e.message ? e.message : 'could not be read.')); continue; }
     if (j && Array.isArray(j.Data)) {
       info.name = [j.CharacterName, j.SaveName].filter(Boolean).join(' · ');
       const by = {}; j.Data.forEach(x => { if (x && x.GUID) by[x.GUID] = x.Data || {}; });
@@ -1557,10 +1567,8 @@ document.addEventListener('change', e => {
   else if (t.dataset && t.dataset.apt != null) { const v = +t.value; if (v < 0) delete tcApt[t.dataset.apt]; else tcApt[t.dataset.apt] = v; lsSet('obs-tcapt', tcApt); renderDetail(); }
   else if (t.id === 'tcFile') {
     const f = t.files && t.files[0]; if (!f) return;
-    const rd = new FileReader();
-    rd.onload = () => { try { if (!window.TenSave) throw new Error('The save reader did not load. Reload the page.'); tcSave = window.TenSave.parse(rd.result); lsSet('obs-tcsave', tcSave); tcMsg = 'Save loaded.'; } catch (err) { tcMsg = 'Could not read that file: ' + (err && err.message ? err.message : err); } renderDetail(); };
-    rd.onerror = () => { tcMsg = 'Could not read that file.'; renderDetail(); };
-    rd.readAsText(f);
+    readPicked(f).then(text => { if (!window.TenSave) throw new Error('The save reader did not load. Reload the page.'); tcSave = window.TenSave.parse(text); lsSet('obs-tcsave', tcSave); tcMsg = 'Save loaded.'; })
+      .catch(err => { tcMsg = 'Could not read that file: ' + (err && err.message ? err.message : err); }).then(() => renderDetail());
   }
   else if (t.id === 'lootSc') { lootSc = t.value; lsSet('obs-lootsc', lootSc); renderDetail(); }
   else if (t.id === 'lootBy') { lootBy = t.value; renderDetail(); }

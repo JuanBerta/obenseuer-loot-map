@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Website: picking a save no longer ends in "Unexpected end of JSON input" with no explanation. The page now checks the file first and says when the phone gave an empty file or one that is cut off (a half-copied save), and it reads the file a second way when the first returns nothing. Applies to the tenement cost calculator and the Your skills page.
 - Website: on phones the shop lists (Where to buy and similar) show the shop name on its own line with the place and price under it. Before, a long name like "Gustav's Bakery" was squeezed into a one-letter-wide column.
 - Website: the "Other places" lists are laid out cleanly: the item on its own line with one place per line under it, instead of squeezed into a narrow column.
 - Website: the shopping list and Furniture crafting now show more than one place for each item. Under the buy and sell stops, "Other places" lists the next best shops with their price, stock and opening hours, in case the first one is closed or out of stock. A new "Places per item" setting (best only, or best and 1, 2 or 4 more; 3 by default) controls how many.
