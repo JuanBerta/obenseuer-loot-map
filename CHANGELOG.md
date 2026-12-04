@@ -2,6 +2,7 @@
 
 ## Unreleased
 - New "Furniture crafting" section (Plan group): all 126 blueprint pieces with the material cost, time, skill and level, a number-of-crafts stepper, the crafts you do first, and the shops to buy the rest from (same shop choice and fewer-stops setting as the shopping list). Filter by blueprint group and skill, sort by cost or time.
+- Furniture crafting: the number of crafts is now an input box (1 to 99) that says what is wrong with an invalid entry and only applies a valid whole number; the − and + buttons still work.
 - Furniture and Workstation pages with a blueprint get a "Plan crafting" button; the Furniture list has a "Has a blueprint" filter.
 - Furniture and workstations: 126 pieces can be crafted from a furniture blueprint, and the page now says so (ingredients, skill and level, time, which blueprint group, how many places spawn them). This fills the "no place to buy it" gap for 22 unsold pieces such as the Large Flowerpot With Support. A "Has a blueprint" filter was added to Workstations. Eight workstations have no source at all in the game files (Hydroponic Farm, Hydroponic Farm With Support, Vertical Farm, Vertical Farm Box, Mushroom Growing Cabinet, Fume Cabinet, Commercial Stove, Typewriter).
 - Tools: scan_blueprints.py and add_blueprints.py read the blueprints from the game.

@@ -185,3 +185,9 @@ table.dbt,table.tbl{border-radius:var(--r2)}
 .fcqty b{font:600 1.25rem var(--mono);min-width:2ch;text-align:center}
 .fcqty button{width:34px;height:34px;border-radius:var(--r1);border:1px solid var(--bd2);background:var(--s2);color:var(--tx);font:600 1.125rem var(--sans);cursor:pointer}
 .fcqty button:hover{border-color:var(--acc);color:var(--acc)}
+.fcqty .fcin{width:8ch;min-width:84px;height:34px;padding:0 8px;text-align:center;font:600 1.125rem var(--mono);background:var(--s2);color:var(--tx);border:1px solid var(--bd2);border-radius:var(--r1)}
+.fcqty .fcin:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.fcqty .fcin.bad{border-color:#e5604d;box-shadow:0 0 0 1px #e5604d}
+.fcerr{min-height:1.2em;margin:-6px 0 8px;color:#f08070;font:500 .8125rem var(--sans)}
+:root[data-theme=light] .fcerr{color:#b3261e}
+.fcqty .fcin.bad:focus-visible{outline-color:#e5604d}

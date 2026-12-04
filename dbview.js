@@ -932,8 +932,11 @@ function powerBlock(list) {
 }
 // ---------- Furniture crafting: what a blueprint costs, where to buy the materials, how long it takes ----------
 let fcQ = {}; try { fcQ = JSON.parse(localStorage.getItem('obs-fcq') || '{}') || {}; } catch (e) { fcQ = {}; }
-const fcQty = id => Math.max(1, Math.min(99, +fcQ[id] || 1));
-const fcSet = (id, n) => { fcQ[id] = Math.max(1, Math.min(99, n)); try { localStorage.setItem('obs-fcq', JSON.stringify(fcQ)); } catch (e) {} };
+const FCMAX = 99;
+const fcQty = id => Math.max(1, Math.min(FCMAX, Math.floor(+fcQ[id]) || 1));
+// What is wrong with the typed number of crafts, or '' when it is a whole number from 1 to FCMAX.
+const fcCheck = el => { const t = el.value.trim(); if (el.validity && el.validity.badInput) return `Use digits only: a whole number from 1 to ${FCMAX}.`; if (t === '') return `Enter how many crafts, from 1 to ${FCMAX}.`; if (!/^\d+$/.test(t)) return `Use a whole number, like 5 (no decimals or signs).`; const n = +t; if (n < 1) return 'At least 1 craft.'; if (n > FCMAX) return `At most ${FCMAX} crafts at a time.`; return ''; };
+const fcSet = (id, n) => { fcQ[id] = Math.max(1, Math.min(FCMAX, n)); try { localStorage.setItem('obs-fcq', JSON.stringify(fcQ)); } catch (e) {} };
 const furnOC = f => f ? f[2] + f[3] * 10 : 0;
 const FCP = {};
 // One craft at the cheapest way for each material (items bought, or crafted when that is cheaper); furniture parts at their shop price; a furniture group has no price.
@@ -969,7 +972,7 @@ function fcCard(id) {
   const craftFirst = ex.order.length ? `<p class="muted">Craft first:</p>${ul(ex.order.map(rid => `<span>${rl(rid)} <small class="muted">× ${num(Math.ceil(ex.steps[rid] - 1e-9))}</small></span><small>makes ${il(ex.outs[rid])}</small>`))}` : '';
   const sel = `<label class="shopopt">Choose shops by <select data-shopbuy aria-label="How to choose the shop for each ingredient">${[['balanced', 'Price and availability'], ['cheap', 'Lowest price only'], ['reliable', 'Most reliable stock']].map(([k, t]) => `<option value="${k}" ${o.shop === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="shopopt">Stops <select data-shopstops aria-label="How many shops to visit">${[['few', 'Fewer shops (a little dearer)'], ['any', 'Cheapest shop for each item']].map(([k, t]) => `<option value="${k}" ${o.stops === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
   let h = `<div class="card"><div class="dbhead">${fIco(id, 1)}<div><h2>${esc(f[0])}</h2><div class="sub">Furniture crafting${lst ? ' · ' + esc(lst) : ''}${tier ? ' · ' + esc(tier.toLowerCase()) + ' blueprint' : ''}</div></div></div>`;
-  h += `<p class="fcqty"><button type="button" data-fcq="${id}" data-d="-1" aria-label="One craft fewer">−</button> <b>${n}</b> <button type="button" data-fcq="${id}" data-d="1" aria-label="One craft more">+</button> craft${n === 1 ? '' : 's'}${amt > 1 ? ` <small class="muted">= ${pieces} pieces (each craft makes ${amt})</small>` : ''}</p>`;
+  h += `<p class="fcqty"><button type="button" data-fcq="${id}" data-d="-1" aria-label="One craft fewer">−</button> <input type="number" class="fcin" data-fcin="${id}" value="${n}" min="1" max="${FCMAX}" step="1" inputmode="numeric" aria-label="Number of crafts (1 to ${FCMAX})" aria-describedby="fcErr"> <button type="button" data-fcq="${id}" data-d="1" aria-label="One craft more">+</button> craft${n === 1 ? '' : 's'}${amt > 1 ? ` <small class="muted">= ${pieces} pieces (each craft makes ${amt})</small>` : ''}</p><p id="fcErr" class="fcerr" role="alert" aria-live="polite"></p>`;
   h += `<div class="facts"><span>Materials</span><span><b>${mixTxt(total, B.bRm)}</b>${B.find.length ? '*' : ''}${pieces > 1 ? ` <small class="muted">· ≈ ${fmt(total / pieces)} OC each</small>` : ''}</span>`
     + `<span>Time</span><span>${bpTime(mins * n)}${n > 1 ? ` <small class="muted">(${bpTime(mins)} each, game time)</small>` : ' <small class="muted">(game time)</small>'}</span>`
     + `<span>Skill</span><span>${sk ? `${esc(sk)} ${ms || 0}${low ? ` <b class="bad">(yours is ${lvlOf(sk)})</b>` : ''}` : 'none'}</span>`
@@ -1565,6 +1568,10 @@ function paintTheme() { const l = document.documentElement.dataset.theme === 'li
 if (themeBtn) themeBtn.onclick = () => { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('obs-theme', t); } catch (e) {} paintTheme(); };
 paintTheme(); setReport();
 route();
+// The number-of-crafts box: it says what is wrong as you type, and only a whole number from 1 to 99 is applied.
+document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-fcin]'); if (!el) return; const m = fcCheck(el), er = $('#fcErr'); el.classList.toggle('bad', !!m); el.setAttribute('aria-invalid', m ? 'true' : 'false'); if (er) er.textContent = m; });
+document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('[data-fcin]'); if (!el) return; if (fcCheck(el)) return; fcSet(el.dataset.fcin, +el.value.trim()); renderDetail(); });
+
 })();
 
 // Press / to jump to the search box (like most sites), unless you are already typing.
@@ -1574,3 +1581,4 @@ document.addEventListener('keydown', e => {
   const q = (/^#\/db(\/|$)/.test(location.hash) && document.getElementById('dbQ')) || document.getElementById('q'); if (!q || q.offsetParent === null) return;
   e.preventDefault(); q.focus(); q.select();
 });
+
