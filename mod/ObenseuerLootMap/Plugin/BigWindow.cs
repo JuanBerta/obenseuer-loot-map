@@ -152,6 +152,7 @@ namespace ObenseuerLootMap
                 if (GUILayout.Button("Profit finder", bigTab == 0 ? bigTabOn : bigTabOff)) bigTab = 0;
                 if (GUILayout.Button("Item search", bigTab == 1 ? bigTabOn : bigTabOff)) bigTab = 1;
                 if (GUILayout.Button("What to craft", bigTab == 2 ? bigTabOn : bigTabOff)) bigTab = 2;
+                if (GUILayout.Button("Food", bigTab == 3 ? bigTabOn : bigTabOff)) bigTab = 3;
                 if (craftLastId >= 0 && GUILayout.Button("Resume: " + Db.ItemName(craftLastId), bigTabOff)) { craftId = craftLastId; craftKey = craftLastKey; craftBackTab = bigTab; craftPlanSig = null; }
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button("A-", bigTabOff, GUILayout.Width(44))) cfgBigScale.Value = Mathf.Max(0.8f, Mathf.Round((cfgBigScale.Value - 0.1f) * 10f) / 10f);
@@ -159,7 +160,7 @@ namespace ObenseuerLootMap
                 if (GUILayout.Button("Close  ·  " + cfgBigKey.Value + " / Esc", bigTabOff)) SetBig(false);
                 GUILayout.EndHorizontal();
                 GUILayout.Space(8);
-                if (bigTab == 0) BigProfit(); else if (bigTab == 2) BigBest(); else BigItems();
+                if (bigTab == 0) BigProfit(); else if (bigTab == 2) BigBest(); else if (bigTab == 3) BigFood(); else BigItems();
             }
             bigTyping = (GUI.GetNameOfFocusedControl() ?? "").StartsWith("lootmap_big");
             GUI.DragWindow(new Rect(0, 0, 10000, 26));

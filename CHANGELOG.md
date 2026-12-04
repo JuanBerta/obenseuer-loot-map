@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Mod: a Food tab in the big window (Home key): for every food and drink you carry, its mood now, how much of its benefit repeating it has worn away, when it is fully back, the best one to eat now, and how many different ones you need to rotate. Uses the game's own numbers.
 - New "Food planner" section (Plan group): how repeating a food wears down its mood benefit (2% per nutrition point, about 1% back per game hour), how many different foods and drinks to rotate for your daily needs, how often to eat each one, and the best small foods by mood per nutrition. The daily amounts are editable and checked (20 to 3000).
 - New "Furniture crafting" section (Plan group): all 126 blueprint pieces with the material cost, time, skill and level, a number-of-crafts stepper, the crafts you do first, and the shops to buy the rest from (same shop choice and fewer-stops setting as the shopping list). Filter by blueprint group and skill, sort by cost or time.
 - Furniture crafting: the number of crafts is now an input box (1 to 99) that says what is wrong with an invalid entry and only applies a valid whole number; the − and + buttons still work.
