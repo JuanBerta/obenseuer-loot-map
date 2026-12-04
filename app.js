@@ -263,7 +263,7 @@ async function openScene(slug, keepView) {
   S.layers.plan = S.userPlan ?? !(meta.outdoor && meta.map); $('#lyPlan').checked = S.layers.plan;
   buildPaths(); renderFloors();
   if (S.pendingShop) { const t = S.pendingShop; S.pendingShop = null; const f = S.data.services.find(x => x.kind === 'vendor' && x.title === t) || (S.data.people || []).find(x => x.name === t); if (f) { S.selF = f; S.pendingFocus = f; } }
-  if (S.pendingFocus) { const f = S.pendingFocus; S.pendingFocus = null; S.view = { cx: f.x, cz: f.z, s: 9 }; S.autoFit = false; }
+  if (S.pendingFocus) { const f = S.pendingFocus; S.pendingFocus = null; showFloorOf(f); S.view = { cx: f.x, cz: f.z, s: 9 }; S.autoFit = false; }
   else if (!keepView) fit();
   renderDetail(); draw(); saveHash();
   if (searching() && S.sel == null && !S.selF) focusFirstMatch();
@@ -734,6 +734,11 @@ function focusFirstMatch() {
   if (t.i != null && d.points[t.i] === t) { S.sel = t.i; S.selF = null; } else { S.sel = null; S.selF = t; }
   renderDetail(); draw(); saveHash(); return true;
 }
+function showFloorOf(t) {   // switch to the floor a place is on, so it is not hidden when the building opens on another floor
+  if (!t || t.y == null || S.floors.length < 2) return;
+  const fi = S.floors.findIndex(fl => t.y >= fl.lo && t.y <= fl.hi);
+  if (fi >= 0 && S.floor !== fi) { S.floor = fi; buildPaths(); renderFloors(); }
+}
 function refresh() { renderSide(); renderDetail(); draw(); saveHash(); }
 let qt; $('#q').addEventListener('input', e => { S.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => { if (S.cat) setCat(null); else { refresh(); if (qTerm().length > 1) focusFirstMatch(); } }, 120); });
 $('#catChip').onclick = () => setCat(null);
@@ -801,7 +806,7 @@ window.OBS_MAP = { show(slug, q, focus) {
   if (SC[slug]) S.region = SC[slug].group; renderTabs(); resizeNow();
   if (S.scene === slug && S.data) {
     fit(); refresh(); if (!S.pendingShop && searching()) focusFirstMatch();
-    if (S.pendingShop) { const f = S.data.services.find(x => x.kind === 'vendor' && x.title === S.pendingShop) || (S.data.people || []).find(x => x.name === S.pendingShop); S.pendingShop = null; if (f) { S.selF = f; S.view = { cx: f.x, cz: f.z, s: 9 }; S.autoFit = false; renderDetail(); draw(); $('#detail').classList.add('open'); } }
+    if (S.pendingShop) { const f = S.data.services.find(x => x.kind === 'vendor' && x.title === S.pendingShop) || (S.data.people || []).find(x => x.name === S.pendingShop); S.pendingShop = null; if (f) { S.selF = f; showFloorOf(f); S.view = { cx: f.x, cz: f.z, s: 9 }; S.autoFit = false; renderDetail(); draw(); $('#detail').classList.add('open'); } }
   } else openScene(slug);
 } };
 })();
