@@ -559,8 +559,8 @@ function sellAlts(id, chosen, k) {
   return buyersOf(+id).filter(b => !seen.has(b.v) && seen.add(b.v)).slice(0, k).map(b => ({ v: b.v, p: b.p, ct: !!b.v.ct }));
 }
 function altRows(list, buying, o) {   // list: [{ id, opts: [{ v, p, tier, ct }] }]
-  const rows = list.filter(x => x.opts.length).map(x => `<span>${il(x.id)}</span><small>${x.opts.map(a => `${vl(a.v)}${hoursNote(a.v, o)} · ${pxt(a.v, a.p, buying)}${buying && a.tier ? ' · ' + stockTxt(a.tier) : ''}${a.ct ? ' · needs a certificate' : ''}`).join('<br>')}</small>`);
-  return rows.length ? ul(rows) : '';
+  const rows = list.filter(x => x.opts.length).map(x => `<div class="altrow"><div class="altn">${il(x.id)}</div>${x.opts.map(a => `<div class="alto">${vl(a.v)}${hoursNote(a.v, o).replace(/^<br>/, " ")}<small class="muted"> · ${pxt(a.v, a.p, buying)}${buying && a.tier ? ' · ' + stockTxt(a.tier) : ''}${a.ct ? ' · needs a certificate' : ''}</small></div>`).join('')}</div>`);
+  return rows.length ? `<div class="alts">${rows.join('')}</div>` : '';
 }
 const altsK = o => ((o && o.alts) || 3) - 1;
 const altSel = o => `<label class="shopopt">Places per item <select data-shopalts aria-label="How many places to show for each item">${[[1, 'Only the best'], [2, 'Best and 1 more'], [3, 'Best and 2 more'], [5, 'Best and 4 more']].map(([k, t]) => `<option value="${k}" ${((o && o.alts) || 3) === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;

@@ -191,3 +191,11 @@ table.dbt,table.tbl{border-radius:var(--r2)}
 .fcerr{min-height:1.2em;margin:-6px 0 8px;color:#f08070;font:500 .8125rem var(--sans)}
 :root[data-theme=light] .fcerr{color:#b3261e}
 .fcqty .fcin.bad:focus-visible{outline-color:#e5604d}
+
+/* other places to buy or sell: the item on its own line, one place per line under it */
+.alts{display:block;margin:6px 0 10px}
+.altrow{padding:8px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}
+.altrow:first-child{border-top:0}
+.altn{font-weight:600;margin-bottom:3px}
+.alto{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:2px 0 2px 14px;font-size:.92em}
+.alto .lk{white-space:normal}
