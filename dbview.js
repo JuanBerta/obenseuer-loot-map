@@ -48,6 +48,8 @@ function index() {
   }
   for (const a of Object.values(tableScenes)) a.sort((x, y) => y[1] - x[1]);
   DB.vendors.forEach((v, i) => { v.key = v.sc + '~' + i; });
+  // Seen in game, not in the extracted shelves: these two markets always have Spring Water and Cooking Oil (walk-in shops: you take them to the till).
+  for (const v of DB.vendors) if (v.sc === 'interior-tenement-o-market' || v.sc === 'interior-mines-market') for (const nm of ['Spring Water', 'Cooking Oil']) { const id = Object.keys(DB.items).find(k => DB.items[k][0] === nm); if (id && v.i && !v.i.includes(+id)) v.i.push(+id); }
   const VK = Object.fromEntries(DB.vendors.map(v => [v.key, v]));
   const tableItems = {}; for (const [n, t] of Object.entries(DB.loot)) tableItems[n] = new Set([...t[1], ...t[2], ...(t[3] || [])]);
   const furnTypes = {}; for (const [id, f] of Object.entries(DB.furniture)) for (const t of f[4] || []) (furnTypes[t] || (furnTypes[t] = [])).push(+id);
