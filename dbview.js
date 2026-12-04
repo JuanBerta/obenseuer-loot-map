@@ -248,12 +248,20 @@ function detectMods(by, info, notes) {   // which of the mods that change the da
 }
 // Reads a picked save file as text. Phones sometimes hand over an empty or half-downloaded file (cloud copies that are not on the phone yet), so this checks the size and reads it a second way before giving up.
 async function readPicked(f) {
+  const kb = n => Math.round(n / 1024) + ' KB';
   if (!f.size) throw new Error('The phone gave an empty file (0 bytes). Copy the save to the phone first (download it fully, do not open it from a cloud preview), then pick it again.');
-  let t = ''; try { t = await f.text(); } catch (e) {}
-  if (!t) { try { t = new TextDecoder('utf-8').decode(await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsArrayBuffer(f); })); } catch (e) {} }
-  t = t.replace(/^\uFEFF/, '');
-  if (!t) throw new Error('The file could not be read (' + Math.round(f.size / 1024) + ' KB). Try copying it to the phone again.');
-  if (!/[}\]]\s*$/.test(t)) throw new Error('The file looks cut off (' + Math.round(t.length / 1024) + ' KB read, it ends in the middle). It was probably not fully copied: send it again and wait for the transfer to finish.');
+  const ends = x => /[}\]]\s*$/.test(x);
+  let t = ''; try { t = (await f.text()).replace(/^\uFEFF/, ''); } catch (e) {}
+  if (!t || !ends(t)) {   // read it again another way, in pieces, and keep the longer result
+    try {
+      const parts = [], step = 512 * 1024;
+      for (let o = 0; o < f.size; o += step) parts.push(new Uint8Array(await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsArrayBuffer(f.slice(o, o + step)); })));
+      const all = new Uint8Array(parts.reduce((a, x) => a + x.length, 0)); let p = 0; for (const x of parts) { all.set(x, p); p += x.length; }
+      const t2 = new TextDecoder('utf-8').decode(all).replace(/^\uFEFF/, ''); if (t2.length > t.length) t = t2;
+    } catch (e) {}
+  }
+  if (!t) throw new Error('The file could not be read (the phone says it is ' + kb(f.size) + '). Try copying it to the phone again.');
+  if (!ends(t)) throw new Error('The file looks cut off: the phone says it is ' + kb(f.size) + ' but only ' + kb(t.length) + ' could be read and it ends in the middle. A full Globals.tnmt is usually a few MB, so it was probably not fully copied to the phone: send it again and wait for the transfer to finish.');
   return t;
 }
 async function loadSaves(files) {
