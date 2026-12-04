@@ -152,7 +152,7 @@ table.dbt,table.tbl{border-radius:var(--r2)}
   .dbnav a[data-sec=furniture]{order:4}.dbnav a[data-sec=stations]{order:5}.dbnav a[data-sec=tenants]{order:6}
   .dbnav a[data-sec=now]{order:11;margin-top:30px}.dbnav a[data-sec=best]{order:12}.dbnav a[data-sec=tcalc]{order:13}
   .dbnav a[data-sec=tenement]{order:14}.dbnav a[data-sec=upgrades]{order:15}.dbnav a[data-sec=power]{order:16}
-  .dbnav a[data-sec=level]{order:17}.dbnav a[data-sec=fcraft]{order:18}.dbnav a[data-sec=list]{order:19}
+  .dbnav a[data-sec=level]{order:17}.dbnav a[data-sec=fcraft]{order:18}.dbnav a[data-sec=food]{order:19}.dbnav a[data-sec=list]{order:20}
   .dbnav a[data-sec=loot]{order:21;margin-top:30px}.dbnav a[data-sec=skills]{order:22}.dbnav a[data-sec=diff]{order:23}.dbnav a[data-sec=notes]{order:24}
   .dbnav a[data-sec=items]::before,.dbnav a[data-sec=now]::before,.dbnav a[data-sec=loot]::before{position:absolute;left:12px;top:-20px;font:600 .75rem var(--sans);color:var(--tx2);opacity:.75}
   .dbnav a[data-sec=items]::before{content:"Browse"}

@@ -8,7 +8,7 @@ const IDX = window.OBS_INDEX;
 const SCN = Object.fromEntries(IDX.scenes.map(s => [s.slug, s]));
 const SECTIONS = [
   ['items', 'Items'], ['recipes', 'Recipes'], ['vendors', 'Vendors'], ['tenement', 'Tenement'], ['upgrades', 'Upgrades'],
-  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
+  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
 ];
 let DB = null, X = null;                       // raw data, derived indexes
 const V = { sec: 'items', key: null, q: '', f: '', e: '', e2: '', min: '', w: '', sk: '', lv: '', view: 'list', col: '', dir: 1, sort: 'name', lim: 300, init: false };
@@ -665,7 +665,7 @@ const sort = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</
   if (V.sec === 'vendors') return `<select id="dbF" aria-label="Filter vendors"><option value="">All vendors</option>${[['items', 'Sell items'], ['buys', 'Buy from you'], ['furniture', 'Furniture'], ['vending', 'Vending machines']].map(([k, t]) => `<option value="${k}" ${V.f === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return '';
 }
-const BARE = new Set(['notes', 'list', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'power', 'diff']);
+const BARE = new Set(['notes', 'list', 'food', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'power', 'diff']);
 const INTRO = {
   now: 'Paste your inventory from the mod and see which recipes you can make right now, and which are one ingredient away.',
   level: 'The fastest and cheapest recipes to raise each crafting skill.',
@@ -682,6 +682,7 @@ const INTRO = {
   upgrades: 'Everything you can build in the tenement: one ladder of tiers per category, with money, materials, build time, requirements and the contractors who can build it.',
   tenants: 'The tenants the game can offer for your apartments: who moves in with them, which apartment sizes they accept, their base rent per rent period and what they demand before moving in.',
   furniture: 'Every piece of furniture, its price, the shops that sell and buy it, and what it lets you craft.',
+  food: 'Which foods and drinks keep lifting your mood, and how many different ones to rotate.',
   fcraft: 'Every piece of furniture you can craft from a blueprint: what it costs, where to buy the materials and how long it takes. Pick the number of crafts to see the whole shopping trip.',
   stations: 'Every workstation you can craft at. Search by name or recipe type, and filter by type, price, equipment quality, whether shops sell it and whether it needs electricity. 1 RM = 10 OC.',
   list: 'Recipes you plan to make, with everything you need and where to find it.',
@@ -1571,6 +1572,54 @@ route();
 // The number-of-crafts box: it says what is wrong as you type, and only a whole number from 1 to 99 is applied.
 document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-fcin]'); if (!el) return; const m = fcCheck(el), er = $('#fcErr'); el.classList.toggle('bad', !!m); el.setAttribute('aria-invalid', m ? 'true' : 'false'); if (er) er.textContent = m; });
 document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('[data-fcin]'); if (!el) return; if (fcCheck(el)) return; fcSet(el.dataset.fcin, +el.value.trim()); renderDetail(); });
+
+// ---------- Food planner: which foods keep their mood benefit, and how many different ones to rotate ----------
+// From the game's code: each point of nutrition (food + drink) you take from an item removes 2% of that item's mood benefit; it recovers about 1% per game hour.
+// So an item can give about FOOD_CAP nutrition points a day at full benefit. Only foods that lower depression are affected.
+const FOOD_CAP = 12, FOOD_MAXN = 3000;
+let foodSt = lsGet('obs-food', { need: 186, thirst: 280, shop: true });
+if (!foodSt || typeof foodSt !== 'object') foodSt = { need: 186, thirst: 280, shop: true };
+const foodHrs = h => h >= 48 ? +(h / 24).toFixed(1) + ' days' : Math.round(h) + ' h';
+function foodRows() {
+  const out = [];
+  for (const [k, it] of Object.entries(DB.items)) {
+    const s = it[9]; if (!s || !(s.dep < 0) || s.alc > 0 || s.high > 0 || s.nic > 0 || s.smv > 0) continue;
+    const n = Math.abs((s.nut || 0) + (s.thi || 0)); if (!(n > 0)) continue;
+    const m = -s.dep; out.push({ id: +k, m, n, r: m / n, day: FOOD_CAP * m / n, every: 2 * n, drink: (s.thi || 0) > (s.nut || 0), sold: X.sold.has(+k) });
+  }
+  return out;
+}
+const foodPlan = (rows, need) => { const k = Math.max(1, Math.ceil(need / FOOD_CAP)), pick = rows.slice().sort((a, b) => b.r - a.r || a.n - b.n).slice(0, k); return { k, pick }; };
+function foodTable(pick) {
+  if (!pick.length) return '<p class="muted">Nothing matches. Turn off "Only things you can buy" to include foods you find or craft.</p>';
+  const tm = pick.reduce((a, x) => a + x.day, 0), tn = pick.reduce((a, x) => a + Math.min(FOOD_CAP, x.n * x.day / x.m), 0);
+  return ul(pick.map(x => `<span>${il(x.id)} <small class="muted">${x.sold ? 'sold in shops' : 'not sold'}</small></span><small>mood −${fmt(x.m)} · ${fmt(x.n)} nutrition · one every ${foodHrs(x.every)} · ${fmt(x.day)} mood a day</small>`))
+    + `<p class="muted">Together: about ${fmt(tn)} nutrition and ${fmt(tm)} mood points a day at full benefit.</p>`;
+}
+EXTRA.food = function () {
+  const all = foodRows(), pool = rows => foodSt.shop ? rows.filter(x => x.sold) : rows;
+  const fd = all.filter(x => !x.drink), dr = all.filter(x => x.drink), pf = foodPlan(pool(fd), foodSt.need), pd = foodPlan(pool(dr), foodSt.thirst);
+  const inp = (key, label, hint) => `<label class="shopopt">${label} <input type="number" class="fcin" data-foodin="${key}" min="20" max="${FOOD_MAXN}" step="1" value="${foodSt[key]}" inputmode="numeric" aria-label="${label}" aria-describedby="foodErr"> <small class="muted">${hint}</small></label>`;
+  const top = pool(all).slice().sort((a, b) => b.r - a.r || a.n - b.n).slice(0, 25);
+  return `<div class="card wide"><h2>Food planner</h2><div class="sub">Keep the mood benefit of what you eat and drink</div>
+    <h3>How it works</h3>
+    <p class="muted">Eating or drinking the same thing again lowers how much it cheers you up: each nutrition point you take from an item removes 2% of its mood benefit, and it comes back at about 1% per game hour. Only foods that lower depression are affected. Each item can therefore give about ${FOOD_CAP} nutrition points a day at full benefit, so one 33-nutrition meal needs about 3 days to recover, a 5-nutrition cake about 10 hours. Your expectations also drift: great food slowly makes all food feel a little worse, poor food makes everything feel better. These numbers come from the game's code, not from testing in game, and assume the default difficulty.</p>
+    <h3>Your daily needs</h3>
+    ${inp('need', 'Nutrition per day', 'about 186 at the default difficulty: 10 an hour awake, a third of that asleep')}
+    ${inp('thirst', 'Drink per day', 'about 280: 15 an hour awake')}
+    <p id="foodErr" class="fcerr" role="alert" aria-live="polite"></p>
+    <label class="shopopt"><input type="checkbox" data-foodshop ${foodSt.shop ? 'checked' : ''}> Only things you can buy in shops</label>
+    <h3>Foods to rotate · ${pf.pick.length} of about ${pf.k}</h3>
+    <p class="muted">To take all ${num(foodSt.need)} nutrition a day from foods at full benefit you need about ${pf.k} different ones. With fewer, or with other food filling the gap (food with no mood effect does not matter), you still get most of it as long as no single food is eaten more than its share.</p>${foodTable(pf.pick)}
+    <h3>Drinks to rotate · ${pd.pick.length} of about ${pd.k}</h3>${foodTable(pd.pick)}
+    <h3>Best small foods and drinks</h3><p class="muted">Mood gained per nutrition point, the best use of the benefit that can recover each day.</p>
+    ${ul(top.map(x => `<span>${il(x.id)}</span><small>${fmt(x.m / x.n * 100)} mood per 100 nutrition · mood −${fmt(x.m)} · ${fmt(x.n)} nutrition</small>`))}</div>`;
+};
+document.addEventListener('input', e => { const el = e.target.closest && e.target.closest('[data-foodin]'); if (!el) return; const t = el.value.trim(), n = +t, er = $('#foodErr');
+  const m = el.validity && el.validity.badInput ? 'Use digits only.' : t === '' ? 'Enter a number from 20 to ' + FOOD_MAXN + '.' : !/^\d+$/.test(t) ? 'Use a whole number.' : n < 20 ? 'At least 20.' : n > FOOD_MAXN ? 'At most ' + FOOD_MAXN + '.' : '';
+  el.classList.toggle('bad', !!m); el.setAttribute('aria-invalid', m ? 'true' : 'false'); if (er) er.textContent = m; });
+document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('[data-foodin]'); if (el) { const t = el.value.trim(), n = +t; if (!/^\d+$/.test(t) || n < 20 || n > FOOD_MAXN) return; foodSt[el.dataset.foodin] = n; lsSet('obs-food', foodSt); renderDetail(); return; }
+  const sh = e.target.closest && e.target.closest('[data-foodshop]'); if (sh) { foodSt.shop = sh.checked; lsSet('obs-food', foodSt); renderDetail(); } });
 
 })();
 
