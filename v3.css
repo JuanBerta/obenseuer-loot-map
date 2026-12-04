@@ -199,3 +199,11 @@ table.dbt,table.tbl{border-radius:var(--r2)}
 .altn{font-weight:600;margin-bottom:3px}
 .alto{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:2px 0 2px 14px;font-size:.92em}
 .alto .lk{white-space:normal}
+
+/* phones: shop rows stack (name on top, place and price under it) so the name is never squeezed into a sliver */
+@media (max-width:700px){
+  .items li:has(> .lk + small + small){grid-template-columns:minmax(0,1fr) auto;row-gap:2px}
+  .items li:has(> .lk + small + small) > .lk{grid-column:1 / -1;overflow-wrap:break-word}
+  .items li:has(> .lk + small + small) > small:nth-child(2){white-space:normal;overflow:visible;text-overflow:clip}
+  .items li:has(> .lk + small + small) > small:nth-child(3){white-space:normal}
+}
