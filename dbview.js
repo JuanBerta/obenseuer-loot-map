@@ -301,15 +301,48 @@ function tripOrder(vs) {
   }
   return out;
 }
+// Fewer stops: buying every ingredient at its own cheapest shop can send you to many shops, when one or two of them sell most of the list a little dearer.
+// Picks the set of shops that covers every ingredient for the lowest total, counting each extra stop as a cost (a flat 15 OC plus 5% of the list), then buys each item at the best shop inside that set.
+function consolidateShops(raw, o) {
+  const mode = (o && o.shop) || 'balanced', items = [];
+  for (const [id, n0] of Object.entries(raw)) {
+    if (o && o.pref[id] === 'find') continue;
+    const it = DB.items[id]; if (!it) continue;
+    const n = Math.ceil(n0 - 1e-9), cands = [];
+    for (const m of (it[6].length ? it[6] : [+id])) for (const s of sellersOf(m)) { const tr = stockTier(s.v, m); cands.push({ p: s.p, shop: true, v: s.v, id: m, tier: tr, eff: mode === 'cheap' ? s.p : mode === 'reliable' ? (4 - tr) * 1e6 + s.p : s.p / STOCK_W[tr] }); }
+    if (cands.length) items.push({ id, n, cands });
+  }
+  if (items.length < 2) return null;
+  const best = (i, S) => { let b = null; for (const c of i.cands) if ((!S || S.has(c.v)) && (!b || c.eff < b.eff)) b = c; return b; };
+  const base = new Set(items.map(i => best(i).v)); if (base.size < 2) return null;
+  const t0 = items.reduce((a, i) => a + best(i).eff * i.n, 0), pen = 15 + 0.05 * Math.min(t0, 1e5);
+  const shops = [...new Set(items.flatMap(i => i.cands.map(c => c.v)))];
+  const cost = S => { let t = 0; for (const i of items) { const b = best(i, S); if (!b) return Infinity; t += b.eff * i.n; } return t + pen * S.size; };
+  let S = base, cur = cost(S);
+  for (let guard = 0; guard < 40; guard++) {
+    let bs = null, bc = cur - 1e-9; const tryS = T => { const c = cost(T); if (c < bc) { bc = c; bs = T; } };
+    for (const v of shops) {
+      if (S.has(v)) { const T = new Set(S); T.delete(v); tryS(T); for (const w of shops) if (!S.has(w)) { const T2 = new Set(T); T2.add(w); tryS(T2); } }
+      else { const T = new Set(S); T.add(v); tryS(T); }
+    }
+    if (!bs) break; S = bs; cur = bc;
+  }
+  if (S.size >= base.size) return null;
+  const pick = {}; let was = 0, now = 0;
+  for (const i of items) { const b = best(i, S), b0 = best(i); pick[i.id] = { p: b.p, shop: true, v: b.v, id: b.id, tier: b.tier }; now += b.p * i.n; was += b0.p * i.n; }
+  return { pick, from: base.size, to: S.size, extra: now - was };
+}
 function tradeRun(raw, make, o, secs, rev) {
   const buy = new Map(), sell = new Map(), find = [], nosell = []; let bt = 0, st = 0, bRm = 0, sRm = 0; const alts = [];
   const add = (m, v, l) => { if (!m.has(v)) m.set(v, []); m.get(v).push(l); };
-  for (const [id, n0] of Object.entries(raw)) { const n = Math.ceil(n0 - 1e-9), c = buyCost(id, false, o && o.shop); if (!c.shop || (o && o.pref[id] === 'find')) { find.push([+id, n]); continue; } add(buy, c.v, { id: c.id, n, p: c.p, tier: c.tier || stockTier(c.v, c.id) }); bt += c.p * n; if (isRm(c.v, true)) bRm += c.p * n; }
+  const cons = o && o.stops === 'any' ? null : consolidateShops(raw, o);
+  for (const [id, n0] of Object.entries(raw)) { const n = Math.ceil(n0 - 1e-9), c = (cons && cons.pick[id]) || buyCost(id, false, o && o.shop); if (!c.shop || (o && o.pref[id] === 'find')) { find.push([+id, n]); continue; } add(buy, c.v, { id: c.id, n, p: c.p, tier: c.tier || stockTier(c.v, c.id) }); bt += c.p * n; if (isRm(c.v, true)) bRm += c.p * n; }
   for (const [id, n] of Object.entries(make)) { const b0 = buyersOf(+id), b = (rev && rev.buyers && rev.buyers[id] && b0.find(x => x.v === rev.buyers[id])) || b0[0]; if (!b) { nosell.push(+id); continue; } add(sell, b.v, { id: +id, n, p: b.p, ct: !!b.v.ct }); st += b.p * n; if (isRm(b.v)) sRm += b.p * n; const a = altBuyer(+id); if (a) alts.push([+id, a]); }
   if (rev) { st = rev.oc; sRm = rev.rm; }   // what the recipes really sell for: your quality, the best buyer, failed crafts counted
   if (!buy.size && !sell.size) return '';
   const stop = (v, ls, k, buying) => `<span>${vl(v)}${hoursNote(v, o)}<br>${ls.map(l => `<small class="muted">${il(l.id)} × ${num(l.n)} · ${pxt(v, l.p, buying)} each = ${pxt(v, l.p * l.n, buying)}${buying && l.tier ? ' - ' + stockTxt(l.tier) : ''}${l.ct ? ' - needs a certificate for each' : ''}</small>`).join('<br>')}</span>${mapBtn(v.sc, iname(ls[0].id), k, v.n)}`;
-  let h = `<h3>Trade run</h3><label class="shopopt">Choose shops by <select data-shopbuy aria-label="How to choose the shop for each ingredient">${[['balanced', 'Price and availability'], ['cheap', 'Lowest price only'], ['reliable', 'Most reliable stock']].map(([k, t]) => `<option value="${k}" ${((o && o.shop) || 'balanced') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="shopopt">Shopping on <select data-shopday aria-label="Day you will shop"><option value="-1">any day (ignore opening hours)</option>${DAYS.map((d, i) => `<option value="${i}" ${o && o.day === i ? 'selected' : ''}>${d}</option>`).join('')}</select> at <select data-shophour aria-label="Hour you will shop">${[...Array(24).keys()].map(n => `<option value="${n}" ${o && o.hour === n ? 'selected' : ''}>${n}:00</option>`).join('')}</select></label><p>Buy ≈ ${mixTxt(bt, bRm)} · sell ≈ ${mixTxt(st, sRm)} · <b class="${st - bt >= 0 ? 'good' : 'bad'}">${profitTxt(st - bt)}</b>${bRm || sRm ? ` <small class="muted">(in OC value: ${netMix((st - sRm) - (bt - bRm), sRm - bRm)})</small>` : ''}</p>${secs > 0 && (buy.size || sell.size) ? `<p>Crafting takes ≈ ${hrs(Math.round(secs))} · <b class="${st - bt >= 0 ? 'good' : 'bad'}">${profitTxt((st - bt) * 3600 / secs)} per hour</b> <small class="muted">(crafting time only: no walking, no waiting${rev ? '' : ', no failed crafts'})</small></p>` : ''}`;
+  let h = `<h3>Trade run</h3><label class="shopopt">Choose shops by <select data-shopbuy aria-label="How to choose the shop for each ingredient">${[['balanced', 'Price and availability'], ['cheap', 'Lowest price only'], ['reliable', 'Most reliable stock']].map(([k, t]) => `<option value="${k}" ${((o && o.shop) || 'balanced') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="shopopt">Stops <select data-shopstops aria-label="How many shops to visit">${[['few', 'Fewer shops (a little dearer)'], ['any', 'Cheapest shop for each item']].map(([k, t]) => `<option value="${k}" ${((o && o.stops) || 'few') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="shopopt">Shopping on <select data-shopday aria-label="Day you will shop"><option value="-1">any day (ignore opening hours)</option>${DAYS.map((d, i) => `<option value="${i}" ${o && o.day === i ? 'selected' : ''}>${d}</option>`).join('')}</select> at <select data-shophour aria-label="Hour you will shop">${[...Array(24).keys()].map(n => `<option value="${n}" ${o && o.hour === n ? 'selected' : ''}>${n}:00</option>`).join('')}</select></label><p>Buy ≈ ${mixTxt(bt, bRm)} · sell ≈ ${mixTxt(st, sRm)} · <b class="${st - bt >= 0 ? 'good' : 'bad'}">${profitTxt(st - bt)}</b>${bRm || sRm ? ` <small class="muted">(in OC value: ${netMix((st - sRm) - (bt - bRm), sRm - bRm)})</small>` : ''}</p>${secs > 0 && (buy.size || sell.size) ? `<p>Crafting takes ≈ ${hrs(Math.round(secs))} · <b class="${st - bt >= 0 ? 'good' : 'bad'}">${profitTxt((st - bt) * 3600 / secs)} per hour</b> <small class="muted">(crafting time only: no walking, no waiting${rev ? '' : ', no failed crafts'})</small></p>` : ''}`;
+  if (buy.size && cons) h += `<p class="muted">Fewer stops: ${cons.to} shop${cons.to === 1 ? '' : 's'} instead of ${cons.from}${cons.extra > 0.5 ? `, about ${fmt(cons.extra)} OC more than the cheapest shop for each item` : ''}.</p>`;
   if (buy.size) h += `<p class="muted">1. Buy, in this order:</p>${ul(ordHrs(tripOrder([...buy.keys()]), o).map(v => stop(v, buy.get(v), 'Show the shop', true)))}`;
   if (sell.size) h += `<p class="muted">2. Sell, in this order:</p>${ul(ordHrs(tripOrder([...sell.keys()]), o).map(v => stop(v, sell.get(v), 'Show the shop')))}`;
   if (find.length) h += `<p class="muted">To find, not buy (left out of the cost and the route): ${find.map(([id, n]) => `${il(id)} × ${num(n)}`).join(', ')}</p>`;
@@ -446,7 +479,7 @@ function shopChange(rid, d) { const L = shopGet(), n = Math.max(0, (L[rid] || 0)
 let optMem = null;
 const shopOpt = () => {
   if (!optMem) { try { optMem = JSON.parse(localStorage.getItem('obs-shop-opt') || 'null'); } catch (e) {} if (!optMem || typeof optMem !== 'object') optMem = {}; }
-  if (!['cheapest', 'all', 'missing', 'off'].includes(optMem.mode)) optMem.mode = 'cheapest'; if (!['balanced', 'cheap', 'reliable'].includes(optMem.shop)) optMem.shop = 'balanced'; if (!['trade', 'craft'].includes(optMem.view)) optMem.view = 'trade'; if (typeof optMem.day !== 'number') optMem.day = -1; if (typeof optMem.hour !== 'number') optMem.hour = 12; if (!optMem.pref || typeof optMem.pref !== 'object') optMem.pref = {}; if (!optMem.rec || typeof optMem.rec !== 'object') optMem.rec = {};   // pref: item id -> 'craft', 'buy' or 'find' (you will find it, not buy it), overriding the default
+  if (!['cheapest', 'all', 'missing', 'off'].includes(optMem.mode)) optMem.mode = 'cheapest'; if (!['balanced', 'cheap', 'reliable'].includes(optMem.shop)) optMem.shop = 'balanced'; if (!['few', 'any'].includes(optMem.stops)) optMem.stops = 'few'; if (!['trade', 'craft'].includes(optMem.view)) optMem.view = 'trade'; if (typeof optMem.day !== 'number') optMem.day = -1; if (typeof optMem.hour !== 'number') optMem.hour = 12; if (!optMem.pref || typeof optMem.pref !== 'object') optMem.pref = {}; if (!optMem.rec || typeof optMem.rec !== 'object') optMem.rec = {};   // pref: item id -> 'craft', 'buy' or 'find' (you will find it, not buy it), overriding the default
   return optMem;
 };
 const optSave = () => { try { localStorage.setItem('obs-shop-opt', JSON.stringify(optMem)); } catch (e) {} };
@@ -1443,7 +1476,7 @@ document.addEventListener('change', e => { const q = e.target.closest('[data-sho
   const stn = e.target.closest('[data-station]'); if (stn) { setStation(stn.dataset.station, stn.value); return; }
   const si = e.target.closest('[data-skillin]'); if (si) { setSkill(si.dataset.skillin, Math.max(0, Math.min(10, Math.round(+si.value || 0)))); return; }
   const sf = e.target.closest('[data-saveinput]'); if (sf) { if (sf.files.length) loadSaves([...sf.files]); return; }
-  const lp = e.target.closest('[data-listpick]'); if (lp) { listSwitch(lp.value); renderDetail(); return; } const dn = e.target.closest('[data-done]'); if (dn) { setDone(dn.dataset.done, dn.checked); renderDetail(); return; } const sd = e.target.closest('[data-shopday]'); if (sd) { shopOpt().day = +sd.value; optSave(); renderDetail(); return; } const sh = e.target.closest('[data-shophour]'); if (sh) { shopOpt().hour = +sh.value; optSave(); renderDetail(); return; } const sb = e.target.closest('[data-shopbuy]'); if (sb) { shopOpt().shop = sb.value; optSave(); renderDetail(); return; } const rp = e.target.closest('[data-recpick]'); if (rp) { shopOpt().rec[rp.dataset.recpick] = rp.value; optSave(); renderDetail(); return; } const sv = e.target.closest('[data-shopview]'); if (sv) { const so = shopOpt(); so.view = sv.value; optSave(); renderDetail(); return; } const m = e.target.closest('[data-shopmode]'); if (m) { shopOpt().mode = m.value; optSave(); renderDetail(); } });
+  const lp = e.target.closest('[data-listpick]'); if (lp) { listSwitch(lp.value); renderDetail(); return; } const dn = e.target.closest('[data-done]'); if (dn) { setDone(dn.dataset.done, dn.checked); renderDetail(); return; } const sd = e.target.closest('[data-shopday]'); if (sd) { shopOpt().day = +sd.value; optSave(); renderDetail(); return; } const sh = e.target.closest('[data-shophour]'); if (sh) { shopOpt().hour = +sh.value; optSave(); renderDetail(); return; } const sb = e.target.closest('[data-shopbuy]'); if (sb) { shopOpt().shop = sb.value; optSave(); renderDetail(); return; } const ss = e.target.closest('[data-shopstops]'); if (ss) { shopOpt().stops = ss.value; optSave(); renderDetail(); return; } const rp = e.target.closest('[data-recpick]'); if (rp) { shopOpt().rec[rp.dataset.recpick] = rp.value; optSave(); renderDetail(); return; } const sv = e.target.closest('[data-shopview]'); if (sv) { const so = shopOpt(); so.view = sv.value; optSave(); renderDetail(); return; } const m = e.target.closest('[data-shopmode]'); if (m) { shopOpt().mode = m.value; optSave(); renderDetail(); } });
 window.addEventListener('hashchange', () => { route(); setReport(); });
 // footer: game version, theme switch
 fetch('data/meta.json?v=1').then(r => r.json()).then(m => {
