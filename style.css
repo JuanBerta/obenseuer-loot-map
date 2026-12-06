@@ -602,3 +602,6 @@ html{-webkit-tap-highlight-color:transparent}
 .items li:has(> button.go){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 8px}
 .items li:has(> button.go) > span{flex:1 1 100%;min-width:0}
 .items li:has(> button.go) > button{margin:0}
+/* recipe table */
+#dbDetail .tbl td, #dbDetail .tbl th { text-align: left; }
+#dbDetail .tbl td.num, #dbDetail .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }

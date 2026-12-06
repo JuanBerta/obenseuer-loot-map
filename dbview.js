@@ -8,7 +8,7 @@ const IDX = window.OBS_INDEX;
 const SCN = Object.fromEntries(IDX.scenes.map(s => [s.slug, s]));
 const SECTIONS = [
   ['items', 'Items'], ['recipes', 'Recipes'], ['vendors', 'Vendors'], ['tenement', 'Tenement'], ['upgrades', 'Upgrades'],
-  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
+  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['rtable', 'Recipe table'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
 ];
 let DB = null, X = null;                       // raw data, derived indexes
 const V = { sec: 'items', key: null, q: '', f: '', e: '', e2: '', min: '', w: '', sk: '', lv: '', view: 'list', col: '', dir: 1, sort: 'name', lim: 300, init: false };
@@ -763,7 +763,7 @@ const sort = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</
   if (V.sec === 'vendors') return `<select id="dbF" aria-label="Filter vendors"><option value="">All vendors</option>${[['items', 'Sell items'], ['buys', 'Buy from you'], ['furniture', 'Furniture'], ['vending', 'Vending machines']].map(([k, t]) => `<option value="${k}" ${V.f === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return '';
 }
-const BARE = new Set(['notes', 'list', 'food', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'power', 'diff']);
+const BARE = new Set(['rtable', 'notes', 'list', 'food', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'power', 'diff']);
 const INTRO = {
   now: 'Paste your inventory from the mod and see which recipes you can make right now, and which are one ingredient away.',
   level: 'The fastest and cheapest recipes to raise each crafting skill.',
@@ -1336,6 +1336,39 @@ const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); r
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 const skillNames = () => [...new Set(DB.recipes.map(r => r[3]).filter(x => x && x !== 'None'))].sort();
 
+// --- Recipe table: every recipe in one sortable table (profit, fail chance, time), with a workstation picker per row ---
+let RTB = Object.assign({ col: 'hour', dir: -1, sk: '', q: '', can: false, sellOnly: true, own: null, lim: 150 }, lsGet('obs-rt', {}));
+const rtSave = () => lsSet('obs-rt', { col: RTB.col, dir: RTB.dir, sk: RTB.sk, can: RTB.can, sellOnly: RTB.sellOnly, own: RTB.own });
+const RTCOLS = [['n', 'Recipe', 'l'], ['sk', 'Skill', 'l'], ['f', 'Fail', 'r'], ['t', 'Time', 'r'], ['cost', 'Cost', 'r'], ['rev', 'Gets', 'r'], ['profit', 'Profit', 'r'], ['hour', 'Profit / hour', 'r']];
+EXTRA.rtable = function () {
+  const types = X.rTypes, own = RTB.own ? new Set(RTB.own) : null, skills = skillNames(), q = RTB.q.trim().toLowerCase();
+  let rs = DB.recipes.filter(r => r[8].length && (!RTB.sk || r[3] === RTB.sk) && (!own || own.has(r[2])) && (!RTB.can || !r[3] || r[3] === 'None' || (r[4] || 0) <= lvlOf(r[3])) && (!q || r[1].toLowerCase().includes(q) || r[8].some(x => iname(x[0]).toLowerCase().includes(q))));
+  const rows = rs.map(r => { const p = realProfit(r[0]); return { r, p, v: { n: r[1], sk: (r[3] && r[3] !== 'None' ? r[3] : '') + ' ' + String(r[4] || 0).padStart(2, '0'), f: failNow(r), t: r[6] || 0, cost: p.cost, rev: p.rev, profit: p.profit, hour: p.hour } }; })
+    .filter(x => !RTB.sellOnly || x.p.sellable);
+  const c = RTB.col; rows.sort((a, b) => { const x = a.v[c], y = b.v[c]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * RTB.dir || a.r[1].localeCompare(b.r[1]); });
+  const head = RTCOLS.map(([k, t, al]) => `<th scope="col" class="${al === 'r' ? 'num' : ''}"><button type="button" class="sortb${RTB.col === k ? ' on' : ''}" data-rtcol="${k}">${t}${RTB.col === k ? (RTB.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('') + '<th scope="col">Workstation</th>';
+  const sg = n => `<span class="${n >= 0 ? 'good' : 'bad'}">${n >= 0 ? '+' : '−'}${fmt(Math.abs(n))}</span>`;
+  const body = rows.slice(0, RTB.lim).map(({ r, p, v }) => `<tr><td>${rl(r[0])}</td><td>${esc(v.sk.trim())}</td><td class="num">${Math.round(v.f * 100)}%</td><td class="num">${tmTxt(v.t)}</td><td class="num">${p.sellable ? fmt(p.cost) : '–'}</td><td class="num">${p.sellable ? fmt(p.rev) : '–'}</td><td class="num">${p.sellable ? sg(p.profit) : '–'}</td><td class="num">${p.hour != null && p.sellable ? sg(p.hour) : '–'}</td><td>${stationSelect(r) || esc(r[2])}</td></tr>`).join('');
+  return `<div class="card wide"><div class="dbhead"><div><h2>Recipe table</h2><div class="sub">${rows.length} recipes · click a column to sort · prices in OC at real shop prices and your skill levels</div></div></div>
+    <p><input type="search" id="rtQ" value="${esc(RTB.q)}" placeholder="Search recipes or products" aria-label="Search recipes"> <select id="rtSk" aria-label="Skill"><option value="">All skills</option>${skills.map(n => `<option ${n === RTB.sk ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <label><input type="checkbox" data-rtopt="can" ${RTB.can ? 'checked' : ''}> only what my levels allow</label> <label><input type="checkbox" data-rtopt="sellOnly" ${RTB.sellOnly ? 'checked' : ''}> only what shops buy</label></p>
+    <details ${own ? 'open' : ''}><summary>Only workstations I own${own ? ' · ' + own.size + ' picked' : ''}</summary><p class="facts">${types.map(t => `<label><input type="checkbox" data-rtown="${esc(t)}" ${own && own.has(t) ? 'checked' : ''}> ${esc(t)}</label>`).join(' ')}</p><button type="button" class="dbmore" data-rtownclear>Show every workstation</button></details>
+    <div class="tblwrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    ${rows.length > RTB.lim ? `<button type="button" class="dbmore" data-rtmore>Show ${Math.min(150, rows.length - RTB.lim)} more</button>` : ''}
+    <p class="muted">Change your skill levels under <a href="#/db/skills">Your skills</a>. The workstation picker in each row changes that recipe's quality and fail chance. Fail is your chance of losing the craft at your level.</p></div>`;
+};
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-rtcol]'); if (c) { const k = c.dataset.rtcol; if (RTB.col === k) RTB.dir = -RTB.dir; else { RTB.col = k; RTB.dir = k === 'n' || k === 'sk' || k === 'f' || k === 't' || k === 'cost' ? 1 : -1; } rtSave(); renderDetail(); return; }
+  if (e.target.closest('[data-rtmore]')) { RTB.lim += 150; renderDetail(); return; }
+  if (e.target.closest('[data-rtownclear]')) { RTB.own = null; rtSave(); renderDetail(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (V.sec !== 'rtable') return;
+  if (t.id === 'rtSk') RTB.sk = t.value; else if (t.dataset.rtopt) RTB[t.dataset.rtopt] = t.checked; else if (t.dataset.rtown) { const o = new Set(RTB.own || []); t.checked ? o.add(t.dataset.rtown) : o.delete(t.dataset.rtown); RTB.own = o.size ? [...o] : null; } else return;
+  RTB.lim = 150; rtSave(); renderDetail();
+});
+let rtTimer = 0;
+document.addEventListener('input', e => { if (e.target.id !== 'rtQ') return; RTB.q = e.target.value; clearTimeout(rtTimer); rtTimer = setTimeout(() => { RTB.lim = 150; renderDetail(); const i = $('#rtQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); });
 // --- What can I craft now: your inventory, pasted from the mod's "Copy inventory for the website" button ---
 let invData = lsGet('obs-inv', null), invMsg = '', invOnlyMine = true;
 function parseInv(text) {
