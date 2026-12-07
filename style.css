@@ -605,3 +605,5 @@ html{-webkit-tap-highlight-color:transparent}
 /* recipe table */
 #dbDetail .tbl td, #dbDetail .tbl th { text-align: left; }
 #dbDetail .tbl td.num, #dbDetail .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.mk.ore{background:#f2b630;border-color:#e7e0cf;border-radius:50%}

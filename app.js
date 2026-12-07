@@ -10,6 +10,7 @@ const REGIONS = [
   { id: 'Mines', label: 'Mines', home: 'open-sewer-mines' },
   { id: 'Elsewhere', label: 'Elsewhere', home: 'open-sewer-metro' },
 ];
+const ORE_COL = ['#8aa0b4', '#c9b98f', '#f2b630', '#e4dfcf', '#8e6a8e', '#6f685c'];   // iron, asbestos, gold, limestone, fatberg, rock pile
 const SC = Object.fromEntries(IDX.scenes.map(s => [s.slug, s]));
 const LOOT = IDX.loot, ITEMS = IDX.items;
 const itemName = id => (ITEMS[id] ? ITEMS[id][0] : 'Item #' + id);
@@ -220,7 +221,7 @@ function prep(d) {
   const doors = [];
   for (const f of d.features.filter(f => f.kind === 'door'))
     if (!doors.find(g => g.to === f.to && Math.hypot(g.x - f.x, g.z - f.z) < 4)) doors.push(f);
-  d.doors = doors; d.idoors = d.features.filter(f => f.kind === 'idoor'); d.verts = d.features.filter(f => f.kind === 'vert'); d.people = d.features.filter(f => f.kind === 'npc'); d.wood = d.features.filter(f => f.kind === 'wood'); d.services = d.features.filter(f => f.kind !== 'door' && f.kind !== 'idoor' && f.kind !== 'vert' && f.kind !== 'npc' && f.kind !== 'wood');
+  d.doors = doors; d.idoors = d.features.filter(f => f.kind === 'idoor'); d.verts = d.features.filter(f => f.kind === 'vert'); d.people = d.features.filter(f => f.kind === 'npc'); d.wood = d.features.filter(f => f.kind === 'wood'); d.ore = ((window.OBS_ORE && OBS_ORE.nodes[d.slug]) || []).map(n => ({ kind: 'ore', x: n[0], z: n[1], t: n[2], active: !!n[3] })); d.services = d.features.filter(f => f.kind !== 'door' && f.kind !== 'idoor' && f.kind !== 'vert' && f.kind !== 'npc' && f.kind !== 'wood');
   return d;
 }
 function computeFloors(d) {
@@ -473,6 +474,15 @@ function drawNow() {
     if (hov) label('Tree debris', x + 9, y, { font: '600 11px "IBM Plex Sans", sans-serif' });
     S._hits.push({ x, y, r: 9, f });
   }
+  if (L.ore) { const OC = ORE_COL, r0 = s < 4 ? 2.6 : s < 9 ? 3.6 : 5;   // ore deposits: coloured dots by kind, thousands of them in the mines
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(20,16,10,.7)';
+    for (const f of d.ore || []) {
+      if (!f.active && !L.inactive) continue;
+      const [x, y] = toScreen(f.x, f.z); if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
+      ctx.globalAlpha = f.active ? 1 : 0.5; ctx.fillStyle = OC[f.t];
+      ctx.beginPath(); ctx.arc(x, y, f.t === 2 ? r0 + 1 : r0, 0, Math.PI * 2); ctx.fill(); if (r0 > 2) ctx.stroke();
+      S._hits.push({ x, y, r: Math.max(6, r0 + 2), f }); }
+    ctx.globalAlpha = 1; }
   for (const l of lms) {
     if (l.w > 0) continue;
     const [x, y] = toScreen(l.x, l.z); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
@@ -587,6 +597,7 @@ function hoverAt(x, y) {
   else if (h.f && h.f.kind === 'idoor') { const f = h.f, st = doorState(f), note = st === 'pick' && f.diff != null ? ` · difficulty ${f.diff < 0.25 ? 'easy' : f.diff < 0.5 ? 'moderate' : f.diff < 1 ? 'challenging' : 'difficult'}` : '';
     html = `<b>Door</b><br><small>${DOOR[st][1]}${note}${f.active ? '' : ' · appears after an event'}</small>`; }
   else if (h.f && h.f.kind === 'npc') { const t = tenantOf(h.f.name); html = `<b>${esc(h.f.name)}</b><br><small>${t ? 'Tenant you can rent to · ' : 'Person · '}${h.f.active ? 'where they stand at the start' : 'appears after an event'} — click for details</small>`; }
+  else if (h.f && h.f.kind === 'ore') { const ty = OBS_ORE.types[h.f.t][1], n = ((S.data && S.data.ore) || []).filter(o => o.t === h.f.t).length; html = `<b>${ty}</b><br><small>Mine it with a pickaxe (Mining skill) · ${n.toLocaleString()} such nodes in this area${h.f.active ? '' : ' · appears after an event'}</small>`; }
   else if (h.f && h.f.kind === 'wood') html = `<b>Tree debris</b><br><small>Wood pile you can chop with an axe for wood${h.f.active ? '' : ' · appears after an event'}</small>`;
   else if (h.f && h.f.kind === 'vert') html = `<b>${VERT[h.f.sub]}</b><br><small>${h.f.sub === 'elevator' ? 'Elevator stop on this floor' : h.f.sub === 'ladder' ? 'Ladder — goes up or down from here' : 'Stairs — go up or down from here'}</small>`;
   else if (h.f) {
@@ -600,7 +611,7 @@ function hoverAt(x, y) {
 function clickAt(x, y) {
   const h = pick(x, y);
   if (h && h.f && h.f.kind === 'door') { if (h.f.toSlug) openScene(h.f.toSlug); return; }
-  if (h && h.f && (h.f.kind === 'idoor' || h.f.kind === 'vert' || h.f.kind === 'wood')) return;
+  if (h && h.f && (h.f.kind === 'idoor' || h.f.kind === 'vert' || h.f.kind === 'wood' || h.f.kind === 'ore')) return;
   if (h && h.f) { S.sel = null; S.selF = h.f; renderDetail(); draw(); $('#detail').classList.add('open'); return; }
   if (h && h.l) { S.view.cx = h.l.x; S.view.cz = h.l.z; S.view.s = Math.max(S.view.s * 1.6, 9); S.autoFit = false; draw(); saveHash(); return; }
   S.selF = null; S.sel = h && h.p ? h.p.i : null; renderDetail(); draw(); saveHash();
@@ -693,6 +704,7 @@ function renderDetail() {
     <h3>Pickup spots</h3>${Object.keys(pk).length ? list(pk) : '<p class="muted">None.</p>'}
     ${fac ? `<h3>Facilities</h3><p>${fac}</p>` : ''}
     ${vn ? `<h3>Ways up and down · ${vn}</h3><p>${vsum}</p>` : ''}
+    ${(d.ore || []).length ? `<h3>Ore and rock · ${d.ore.length.toLocaleString()}</h3><p>${OBS_ORE.types.map((t, i) => [t[1], d.ore.filter(o => o.t === i).length]).filter(x => x[1]).map(x => x[0] + ' ' + x[1].toLocaleString()).join(' · ')}. Mine them with a pickaxe.</p>` : ''}
     ${(d.wood || []).length ? `<h3>Tree debris · ${d.wood.length}</h3><p>Wood piles you can chop with an axe${d.wood.some(f => !f.active) ? ' (some appear after an event)' : ''}.</p>` : ''}
     ${dn ? `<h3>Doors inside · ${dn}</h3><p>${dsum}</p>` : ''}
     ${Object.keys(meta.stations || {}).length ? `<h3>Workstations</h3><ul class="list">${Object.entries(meta.stations).sort((a, b) => a[0].localeCompare(b[0])).map(([t, n]) => `<li data-station="${esc(t)}"><span>${esc(t)}</span><b>${n}</b></li>`).join('')}</ul>` : ''}
@@ -743,7 +755,7 @@ function refresh() { renderSide(); renderDetail(); draw(); saveHash(); }
 let qt; $('#q').addEventListener('input', e => { S.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => { if (S.cat) setCat(null); else { refresh(); if (qTerm().length > 1) focusFirstMatch(); } }, 120); });
 $('#catChip').onclick = () => setCat(null);
 document.querySelectorAll('input[name=own]').forEach(r => r.addEventListener('change', () => { S.own = r.value; refresh(); }));
-const LAYERS = { furniture: 'lyFurniture', loot: 'lyLoot', pickups: 'lyPickups', noloot: 'lyNoLoot', inactive: 'lyInactive', landmarks: 'lyLandmarks', doors: 'lyDoors', wood: 'lyWood', people: 'lyPeople', services: 'lyServices', art: 'lyArt', plan: 'lyPlan' };
+const LAYERS = { furniture: 'lyFurniture', loot: 'lyLoot', pickups: 'lyPickups', noloot: 'lyNoLoot', inactive: 'lyInactive', landmarks: 'lyLandmarks', doors: 'lyDoors', wood: 'lyWood', ore: 'lyOre', people: 'lyPeople', services: 'lyServices', art: 'lyArt', plan: 'lyPlan' };
 for (const [k, id] of Object.entries(LAYERS)) {
   const el = document.getElementById(id); S.layers[k] = el.checked;
   el.addEventListener('change', () => { S.layers[k] = el.checked; if (k === 'plan') S.userPlan = el.checked; draw(); });

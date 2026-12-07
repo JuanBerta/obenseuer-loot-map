@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Ore and rock layer** on the map (Layers → Ore and rock): every pickaxe node read from the game files, coloured by kind (iron, asbestos, gold, limestone, fatberg, rock pile), with counts per area and a tooltip. 4,267 iron, 1,260 asbestos and 20 gold nodes in the mines alone. Data from `tools/extract_ore.py`.
+
 - **Recipe table** (Database → Recipe table): every recipe in one sortable table with fail chance, time, cost, revenue, profit and profit per hour at real shop prices and your skill levels. Search, filter by skill, "only what my levels allow", "only what shops buy", "only workstations I own", and pick the workstation per row.
 - Website: picking a save no longer ends in "Unexpected end of JSON input" with no explanation. The page now checks the file first and says when the phone gave an empty file or one that is cut off (a half-copied save), and it reads the file a second way when the first returns nothing. Applies to the tenement cost calculator and the Your skills page.
 - Website: on phones the shop lists (Where to buy and similar) show the shop name on its own line with the place and price under it. Before, a long name like "Gustav's Bakery" was squeezed into a one-letter-wide column.
