@@ -625,3 +625,4 @@ html.screen #mapWrap{border:0;outline:0}
 html.screen .legend,html.screen #legend{display:none!important}
 html.screen #live{top:auto;bottom:12px}
 @media (max-width:820px){#crumb{top:62px;max-width:calc(100% - 24px)}}
+.certrows{display:grid;gap:10px}.certrow{display:grid;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--cline,#3a352c);font-size:.875rem;overflow-wrap:anywhere}.certrow:last-child{border-bottom:none}.certrow .muted{font-size:.8125rem}

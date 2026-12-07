@@ -393,10 +393,10 @@ function certShops(rid) {
       const cert = !need.length ? '<span class="bad">No recipe makes a certificate for it.</span>'
         : b.v.ct === 'item' ? `A certificate made for this item: ${link('recipes', cheap, X.R[cheap][1])}${known(cheap)}`
         : `Any certificate whose item is worth between 0.1 and 5 times this one (${need.length} forge recipes${KNOWN ? `, you know ${have.length}` : ''}). ${have.length || !KNOWN ? 'Cheapest: ' : 'Cheapest one you do not know yet: '}${link('recipes', cheap, X.R[cheap][1])}${known(cheap)}`;
-      rows.push(`<span>${il(id)}</span><small>${vl(b.v)} pays ${pxt(b.v, b.p)}${ord ? ` <small class="muted">(${b.p >= ord.p ? '+' : '−'}${Math.round(Math.abs(b.p - ord.p) / Math.max(1, ord.p) * 100)}% vs ${esc(ord.v.n)}, which needs none)</small>` : ''}<br>${cert}</small>`);
+      rows.push(`<div class="certrow"><div>${il(id)}</div><div>${vl(b.v)} pays ${pxt(b.v, b.p)}${ord ? ` <small class="muted">(${b.p >= ord.p ? '+' : '−'}${Math.round(Math.abs(b.p - ord.p) / Math.max(1, ord.p) * 100)}% vs ${esc(ord.v.n)}, which needs none)</small>` : ''}</div><div class="muted">${cert}</div></div>`);
     }
   }
-  return rows.length ? `<h3>Shops that want a certificate</h3>${ul(rows)}<p class="muted">Certificate shops are only worth it when they pay more than the ordinary buyers by more than the certificate costs. The profit above never counts them unless they win by that much.</p>` : '';
+  return rows.length ? `<h3>Shops that want a certificate</h3><div class="certrows">${rows.join('')}</div><p class="muted">Certificate shops are only worth it when they pay more than the ordinary buyers by more than the certificate costs. The profit above never counts them unless they win by that much.</p>` : '';
 }
 function tradeBlock(rid) {
   const p = realProfit(rid), r = X.R[rid];
