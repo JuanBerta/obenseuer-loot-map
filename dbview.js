@@ -125,7 +125,7 @@ const forgeCost = rid => { const r = X.R[rid], f = Math.min(failNow(r), 0.9); le
 function certFor(v, id, value) {
   if (!v.ct) return { cost: 0 };
   const F = forgeMap(); let best = null;
-  const take = rid => { const c = forgeCost(rid); if (!best || c < best.cost) best = { cost: c, rid }; };
+  const take = rid => { if (needKnown() && !knows(X.R[rid])) return; const c = forgeCost(rid); if (!best || c < best.cost) best = { cost: c, rid }; };
   if (v.ct === 'item') { if (F[id]) take(F[id]); }
   else for (const k of Object.keys(F)) { const val = DB.items[k] ? DB.items[k][1] : 0; if (val * 0.1 <= value && val * 5 >= value) take(F[k]); }
   return best;
@@ -238,6 +238,11 @@ function setHagLvl(v) { modState.haggling.lvl = v; modState.haggling.fromSave = 
 const modsNote = () => modsApplied().length ? `<p class="muted">Mods counted: ${modsApplied().join(', ')} (change them on the Your skills page).</p>` : '';
 let saveInfo = null; try { saveInfo = JSON.parse(localStorage.getItem('obs-saveinfo') || 'null'); } catch (e) {}
 let saveMsg = '';
+// Recipes the save says you have learned (Globals.tnmt: RecipeController.learnedRecipes). Recipes that need learning are craftable only when listed.
+let KNOWN = null; try { KNOWN = saveInfo && saveInfo.learned ? new Set(saveInfo.learned) : null; } catch (e) {}
+let knownOnly = false; try { knownOnly = localStorage.getItem('obs-known') === '1'; } catch (e) {}
+const knows = r => !r[12] || !KNOWN || KNOWN.has(r[0]);          // a recipe that does not need learning is always known
+const needKnown = () => !!(KNOWN && knownOnly);
 function detectMods(by, info, notes) {   // which of the mods that change the database this save has
   const a = by[ART_GUID];
   if (a) { let c = {}; try { c = JSON.parse(a.cfg || '{}') || {}; } catch (e) {} modState.artisan = { on: true, cfg: Object.assign({}, ART_DEF, c), fromSave: true, v: a.version || '' }; }
@@ -274,6 +279,11 @@ async function loadSaves(files) {
       const sk = by.PlayerStats && by.PlayerStats.Skills;
       if (Array.isArray(sk)) sk.forEach(x => { if (x && x.Type && x.Type !== 'None') info.game[x.Type] = Math.floor(x.Skill || 0); }); else notes.push(f.name + ' has no player skills.');
       for (const [n, g] of MODSK) if (by[g] && typeof by[g].skillXp === 'number') info.mods.push({ n, xp: by[g].skillXp, lvl: modLevel(by[g].skillXp) });
+      const rcd = by.RecipeController;
+      if (rcd && Array.isArray(rcd.learnedRecipes)) {
+        const ids = {}; (rcd.collectedRecipes || []).forEach(r => { if (r && r.$id != null) ids[r.$id] = r.ID; });
+        info.learned = [...new Set(rcd.learnedRecipes.map(x => x && (x.$ref != null ? ids[x.$ref] : x.ID)).filter(x => typeof x === 'number'))];
+      } else notes.push(f.name + ' has no learned-recipes list.');
       detectMods(by, info, notes);
     } else if (j && typeof j.xp === 'number' && 'level' in j) info.mods.push({ n: 'Woodcutting', xp: j.xp, lvl: Math.max(0, j.level | 0) });
     else notes.push(f.name + ' is not a save file (pick Globals.tnmt, and woodcutting.json if you use Woodcutting).');
@@ -281,10 +291,11 @@ async function loadSaves(files) {
   const old = saveInfo && saveInfo.mods || [];   // keep mod skills from an earlier pick when this pick has none of that skill
   info.mods = info.mods.concat(old.filter(o => !info.mods.some(m => m.n === o.n)));
   if (!Object.keys(info.game).length && saveInfo) { info.game = saveInfo.game; info.name = info.name || saveInfo.name; }
+  if (!info.learned && saveInfo && saveInfo.learned) info.learned = saveInfo.learned;
   const used = new Set(DB.recipes.map(r => r[3]));
   let n = 0; for (const [k, v] of Object.entries(info.game)) if (used.has(k)) { skillLv[k] = Math.max(0, Math.min(10, v)); n++; }
   try { localStorage.setItem('obs-skills', JSON.stringify(skillLv)); localStorage.setItem('obs-saveinfo', JSON.stringify(info)); } catch (e) {}
-  saveInfo = info; clearRP();
+  saveInfo = info; KNOWN = info.learned ? new Set(info.learned) : null; clearRP();
   saveMsg = (n ? n + ' crafting skill levels loaded from your save. ' : '') + notes.join(' ');
   renderDetail();
 }
@@ -294,6 +305,7 @@ function modsCard() {
   const hag = `<span><label><input type="checkbox" data-modon="haggling" ${h.on ? 'checked' : ''}> <b>Haggling</b></label> <small class="muted">${h.on ? src(h) : 'off'}</small></span><span>${h.on ? `Level <input type="number" min="0" max="10" step="1" inputmode="numeric" data-hagl value="${h.lvl || 0}" aria-label="Haggling level" style="width:3.5em"> <small class="muted">−${(HAG_RATE * 100 * (h.lvl || 0)).toFixed(1)}% when you buy, +${(HAG_RATE * 100 * (h.lvl || 0)).toFixed(1)}% when you sell</small>` : '<small class="muted">Better buy and sell prices with the Haggling skill.</small>'}</span>`;
   return `<h3>Mods</h3><p class="muted">Mods that change prices or crafting are counted in the profit on recipe pages and in What to craft. Loading your save below ticks the ones it finds; you can also tick them by hand. The shopping list and shop pages still show the game's own prices.</p><div class="facts">${art}${hag}</div>`;
 }
+const knownForges = () => { const F = forgeMap(), ids = Object.values(F); return ids.filter(rid => KNOWN && KNOWN.has(rid)).length + ' of ' + ids.length + ' certificate forges'; };
 function skillsCard() {
   const names = [...new Set(DB.recipes.map(r => r[3]).filter(x => x && x !== 'None'))].sort();
   const cnt = sk => DB.recipes.filter(r => r[3] === sk).length;
@@ -306,6 +318,7 @@ function skillsCard() {
     <p>Pick <b>Globals.tnmt</b> from a save slot (and <b>woodcutting.json</b> from the character's folder if you use Woodcutting). Everything is read here in your browser and never uploaded. Your saves are in <code>C:\Users\&lt;you&gt;\AppData\LocalLow\Loiste Interactive\Obenseuer\Saves\&lt;character&gt;\&lt;slot&gt;</code>.</p>
     <label class="dbmore" style="display:inline-block;cursor:pointer">Choose save files…<input type="file" data-saveinput multiple accept=".tnmt,.json,application/json" hidden></label>
     ${saveMsg ? `<p class="good">${esc(saveMsg)}</p>` : ''}
+    ${KNOWN ? `<p><label><input type="checkbox" data-knownonly ${knownOnly ? 'checked' : ''}> <b>Only count recipes I have learned</b></label><br><small class="muted">Your save lists ${KNOWN.size} learned recipes. When ticked, shops that want a Certificate of Authenticity only count the forge recipes you know (${knownForges()}), and the Recipe table can hide what you cannot craft yet.</small></p>` : ''}
     ${saveInfo ? `<p class="muted">Loaded ${esc(saveInfo.name || 'a save')} · ${esc(saveInfo.at)}</p>
       ${saveInfo.mods.length ? `<h3>Skills from mods</h3><div class="facts">${saveInfo.mods.map(m => `<span>${esc(m.n)} <small class="muted">mod</small></span><span><b>Level ${m.lvl}</b> <small class="muted">${m.n === 'Woodcutting' ? '' : fmt(m.xp) + ' XP'}</small></span>`).join('')}</div><p class="muted">Mod skills do not change recipe quality; they are shown for reference (Scavenging, Haggling, Stealth, Fraud and Woodcutting come from the Skills Pack).</p>` : ''}
       ${Object.keys(saveInfo.game).length ? `<h3>Other game skills</h3><div class="facts">${Object.entries(saveInfo.game).filter(([k]) => !names.includes(k)).sort().map(([k, v]) => `<span>${esc(k)}</span><span>Level ${v}</span>`).join('')}</div>` : ''}` : ''}
@@ -839,13 +852,14 @@ function teachBlock(id) {
 // Where a recipe that has to be learned comes from.
 function learnedBy(r) {
   if (!r[12]) return '';
+  const mine = KNOWN ? `<p class="${KNOWN.has(r[0]) ? 'good' : 'bad'}"><b>${KNOWN.has(r[0]) ? 'You have learned this recipe' : 'You have not learned this recipe yet'}</b> <small class="muted">(from your save)</small></p>` : '';
   const bk = r[16] || [];
   const rows = bk.map(([b, n, mx]) => `<span>Read</span><span>${il(b)} <small class="muted">${n ? (mx > 0 ? `teaches ${mx} of its ${n} recipes at random` : `teaches all ${n} of its recipes`) : 'teaches this recipe'}</small></span>`);
   // a recipe card lying in the world: picking it up teaches the recipe (owned ones count as stealing)
   const cards = (DB.rc && DB.rc[r[0]]) || [], per = {};
   cards.forEach(([sl, , , ow]) => { const e = per[sl] || (per[sl] = { n: 0, own: false }); e.n++; if (ow) e.own = true; });
   Object.entries(per).forEach(([sl, e]) => rows.push(`<span>Pick up</span><span>${esc(sceneName(sl))}${e.n > 1 ? ' <small class="muted">(' + e.n + ' cards)</small>' : ''}${e.own ? ' <small class="muted">owned, so taking it is stealing</small>' : ''} ${mapBtn(sl, '', 'Open on the map')}</span>`));
-  return `<h3>Learned by</h3>${rows.length ? `<div class="facts">${rows.join('')}</div>` : ''}<p class="muted">${rows.length ? 'Other ways to get it (a dialogue, mail) are not in this data yet.' : 'No book teaches it and no recipe card lies in the world. The game hands it out some other way (a dialogue, mail), which is not in this data yet.'}</p>`;
+  return `<h3>Learned by</h3>${mine}${rows.length ? `<div class="facts">${rows.join('')}</div>` : ''}<p class="muted">${rows.length ? 'Other ways to get it (a dialogue, mail) are not in this data yet.' : 'No book teaches it and no recipe card lies in the world. The game hands it out some other way (a dialogue, mail), which is not in this data yet.'}</p>`;
 }
 function itemCard(id) {
   const it = DB.items[id]; if (!it) return missing();
@@ -1342,7 +1356,7 @@ const rtSave = () => lsSet('obs-rt', { col: RTB.col, dir: RTB.dir, sk: RTB.sk, c
 const RTCOLS = [['n', 'Recipe', 'l'], ['sk', 'Skill', 'l'], ['f', 'Fail', 'r'], ['t', 'Time', 'r'], ['cost', 'Cost', 'r'], ['rev', 'Gets', 'r'], ['profit', 'Profit', 'r'], ['hour', 'Profit / hour', 'r']];
 EXTRA.rtable = function () {
   const types = X.rTypes, own = RTB.own ? new Set(RTB.own) : null, skills = skillNames(), q = RTB.q.trim().toLowerCase();
-  let rs = DB.recipes.filter(r => r[8].length && (!RTB.sk || r[3] === RTB.sk) && (!own || own.has(r[2])) && (!RTB.can || !r[3] || r[3] === 'None' || (r[4] || 0) <= lvlOf(r[3])) && (!q || r[1].toLowerCase().includes(q) || r[8].some(x => iname(x[0]).toLowerCase().includes(q))));
+  let rs = DB.recipes.filter(r => r[8].length && (!RTB.sk || r[3] === RTB.sk) && (!own || own.has(r[2])) && (!RTB.can || !r[3] || r[3] === 'None' || (r[4] || 0) <= lvlOf(r[3])) && (!needKnown() || knows(r)) && (!q || r[1].toLowerCase().includes(q) || r[8].some(x => iname(x[0]).toLowerCase().includes(q))));
   const rows = rs.map(r => { const p = realProfit(r[0]); return { r, p, v: { n: r[1], sk: (r[3] && r[3] !== 'None' ? r[3] : '') + ' ' + String(r[4] || 0).padStart(2, '0'), f: failNow(r), t: r[6] || 0, cost: p.cost, rev: p.rev, profit: p.profit, hour: p.hour } }; })
     .filter(x => !RTB.sellOnly || x.p.sellable);
   const c = RTB.col; rows.sort((a, b) => { const x = a.v[c], y = b.v[c]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * RTB.dir || a.r[1].localeCompare(b.r[1]); });
@@ -1688,6 +1702,7 @@ document.addEventListener('change', e => { const q = e.target.closest('[data-sho
   const sk = e.target.closest('[data-skill]'); if (sk) { setSkill(sk.dataset.skill, +sk.value); return; }
   const stn = e.target.closest('[data-station]'); if (stn) { setStation(stn.dataset.station, stn.value); return; }
   const mo = e.target.closest('[data-modon]'); if (mo) { setMod(mo.dataset.modon, mo.checked); return; }
+  if (e.target.closest('[data-knownonly]')) { knownOnly = e.target.checked; try { localStorage.setItem('obs-known', knownOnly ? '1' : '0'); } catch (x) {} clearRP(); if (V.sec === 'recipes' || V.sec === 'items' || V.sec === 'rtable') renderList(); renderDetail(); return; }
   const hl = e.target.closest('[data-hagl]'); if (hl) { setHagLvl(Math.max(0, Math.min(10, Math.round(+hl.value || 0)))); return; }
   const si = e.target.closest('[data-skillin]'); if (si) { setSkill(si.dataset.skillin, Math.max(0, Math.min(10, Math.round(+si.value || 0)))); return; }
   const sf = e.target.closest('[data-saveinput]'); if (sf) { if (sf.files.length) loadSaves([...sf.files]); return; }
