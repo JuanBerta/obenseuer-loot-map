@@ -378,11 +378,31 @@ function chainText(rid) {
   const cost = alt.reduce((a, q) => a + q.w.cost * q.x.n / q.x.div, 0), prof = p.rev - cost;
   return `<p>Cheaper to make some parts yourself: ${mk.map(a => `${il(a.x.id)} ≈ ${fmt(a.w.cost)} OC each by crafting (${esc(X.R[a.w.rid][1])}) instead of ${a.w.buy != null ? fmt(a.w.buy) + ' OC at a shop' : 'finding it'}`).join('; ')}. Pay ≈ ${fmt(cost)} OC for the parts · <b class="${prof >= 0 ? 'good' : 'bad'}">${profitTxt(prof)}</b> <small class="muted">(the shopping list in “Cheapest way” mode lists every step)</small></p>`;
 }
+// Shops that only buy an item with a Certificate of Authenticity: what they pay, which forge recipe makes the certificate, and whether your save has learned it.
+function certShops(rid) {
+  const r = X.R[rid], F = forgeMap(), rows = [];
+  const known = x => !KNOWN ? '' : KNOWN.has(x) ? ' <b class="good">learned</b>' : ' <b class="bad">not learned</b>';
+  for (const o of r[8]) {
+    const id = o[0], it = DB.items[id]; if (!it) continue;
+    const cs = buyersOf(id).filter(b => b.v.ct); if (!cs.length) continue;
+    const ord = buyersOf(id).find(b => !b.v.ct);
+    for (const b of cs) {
+      const need = b.v.ct === 'item' ? (F[id] ? [F[id]] : []) : Object.keys(F).filter(k => { const val = DB.items[k] ? DB.items[k][1] : 0; return val * 0.1 <= it[1] && val * 5 >= it[1]; }).map(k => F[k]);
+      const have = KNOWN ? need.filter(x => KNOWN.has(x)) : [];
+      const cheap = (have.length ? have : need).slice().sort((x, y) => forgeCost(x) - forgeCost(y))[0];
+      const cert = !need.length ? '<span class="bad">No recipe makes a certificate for it.</span>'
+        : b.v.ct === 'item' ? `A certificate made for this item: ${link('recipes', cheap, X.R[cheap][1])}${known(cheap)}`
+        : `Any certificate whose item is worth between 0.1 and 5 times this one (${need.length} forge recipes${KNOWN ? `, you know ${have.length}` : ''}). ${have.length || !KNOWN ? 'Cheapest: ' : 'Cheapest one you do not know yet: '}${link('recipes', cheap, X.R[cheap][1])}${known(cheap)}`;
+      rows.push(`<span>${il(id)}</span><small>${vl(b.v)} pays ${pxt(b.v, b.p)}${ord ? ` <small class="muted">(${b.p >= ord.p ? '+' : '−'}${Math.round(Math.abs(b.p - ord.p) / Math.max(1, ord.p) * 100)}% vs ${esc(ord.v.n)}, which needs none)</small>` : ''}<br>${cert}</small>`);
+    }
+  }
+  return rows.length ? `<h3>Shops that want a certificate</h3>${ul(rows)}<p class="muted">Certificate shops are only worth it when they pay more than the ordinary buyers by more than the certificate costs. The profit above never counts them unless they win by that much.</p>` : '';
+}
 function tradeBlock(rid) {
   const p = realProfit(rid), r = X.R[rid];
   const buy = p.ing.map(x => `<span>${il(x.id)} <small class="muted">× ${num(x.n)}${x.div > 1 ? ` use${x.n === 1 ? '' : 's'} of ${x.div}` : ''}</small></span><small>${x.shop ? `${pxt(x.v, x.p, true)} ${x.div > 1 ? `per item (≈ ${fmt(x.p / x.div)} OC per use)` : 'each'} at ${esc(x.v.n)} · ${esc(sceneName(x.v.sc))}` : `not sold · ≈ ${fmt(x.p)} OC`}</small>`);
   const sell = p.outs.map(x => `<span>${il(x.id)} <small class="muted">× ${num(x.n)}</small></span><small>${x.v ? `${pxt(x.v, x.p)} each at ${esc(x.v.n)} · ${esc(sceneName(x.v.sc))}${certNote(x)}${(() => { const a = x.v && altBuyer(x.id); return a ? ` <small class="muted">or ${pxt(a.v, Math.max(1, Math.round(a.p * (x.p / Math.max(1, buyersOf(x.id)[0].p)))))} each at ${esc(a.v.n)} · ${esc(sceneName(a.v.sc))}</small>` : ''; })()}` : 'no shop buys it'}</small>`);
-  return `<h3>Trade at shops</h3><p>${realText(rid)}</p>${chainText(rid)}${qualityRows(rid)}${rangeRows(rid)}<h3>Buy the ingredients</h3>${ul(buy)}<h3>Sell what it makes</h3>${ul(sell)}
+  return `<h3>Trade at shops</h3><p>${realText(rid)}</p>${chainText(rid)}${qualityRows(rid)}${rangeRows(rid)}<h3>Buy the ingredients</h3>${ul(buy)}<h3>Sell what it makes</h3>${ul(sell)}${certShops(rid)}
     <p class="muted">Shops that deal in Real Money show RM (1 RM = 10 OC); the profit counts them at their OC value. Real shop prices: base value × the shop's multiplier. ${p.estimated ? '* Ingredients no shop sells are counted at base value. ' : ''}${r[3] && r[3] !== 'None' && r[4] > lvlOf(r[3]) ? `<b class="bad">Your ${esc(r[3])} (${lvlOf(r[3])}) is below this recipe's minimum (${r[4]}): it almost always fails.</b> ` : ''}Counts the ${Math.round(p.fail * 100)}% fail chance at your level${p.failOuts.some(o => o.v) ? ' (and what a failed craft sells for)' : ''} and the quality of what you make (${p.outs.some(o => o.q != null) ? 'quality ≈ ' + (+p.q.toFixed(2)) : 'these items have no quality'}, at ${skillSelect(r[3])}, crafted at ${stationSelect(r) || 'any workstation'}). Ignores the quality of bought ingredients and what the shop stocks that day.</p>`;
 }
 // A trade run: what to buy where, then what to sell where, with the stops of each part in a sensible walking order (same area together, nearest next).
@@ -1364,7 +1384,7 @@ EXTRA.rtable = function () {
   const c = RTB.col; rows.sort((a, b) => { const x = a.v[c], y = b.v[c]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * RTB.dir || a.r[1].localeCompare(b.r[1]); });
   const head = RTCOLS.map(([k, t, al]) => `<th scope="col" class="${al === 'r' ? 'num' : ''}"><button type="button" class="sortb${RTB.col === k ? ' on' : ''}" data-rtcol="${k}">${t}${RTB.col === k ? (RTB.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('') + '<th scope="col">Workstation</th>';
   const sg = n => `<span class="${n >= 0 ? 'good' : 'bad'}">${n >= 0 ? '+' : '−'}${fmt(Math.abs(n))}</span>`;
-  const body = rows.slice(0, RTB.lim).map(({ r, p, v }) => `<tr><td>${rl(r[0])}</td><td>${esc(v.sk.trim())}</td><td class="num">${Math.round(v.f * 100)}%</td><td class="num">${tmTxt(v.t)}</td><td class="num">${p.sellable ? fmt(p.cost) : '–'}</td><td class="num">${p.sellable ? fmt(p.rev) : '–'}</td><td class="num">${p.sellable ? sg(p.profit) : '–'}</td><td class="num">${p.hour != null && p.sellable ? sg(p.hour) : '–'}</td><td>${stationSelect(r) || esc(r[2])}</td></tr>`).join('');
+  const body = rows.slice(0, RTB.lim).map(({ r, p, v }) => `<tr><td>${rl(r[0])}${r[8].some(o => buyersOf(o[0]).some(b => b.v.ct)) ? ' <small class="muted" title="A shop that buys this wants a Certificate of Authenticity">cert</small>' : ''}</td><td>${esc(v.sk.trim())}</td><td class="num">${Math.round(v.f * 100)}%</td><td class="num">${tmTxt(v.t)}</td><td class="num">${p.sellable ? fmt(p.cost) : '–'}</td><td class="num">${p.sellable ? fmt(p.rev) : '–'}</td><td class="num">${p.sellable ? sg(p.profit) : '–'}</td><td class="num">${p.hour != null && p.sellable ? sg(p.hour) : '–'}</td><td>${stationSelect(r) || esc(r[2])}</td></tr>`).join('');
   return `<div class="card wide"><div class="dbhead"><div><h2>Recipe table</h2><div class="sub">${rows.length} recipes · click a column to sort · prices in OC at real shop prices and your skill levels</div></div></div>
     <p><input type="search" id="rtQ" value="${esc(RTB.q)}" placeholder="Search recipes or products" aria-label="Search recipes"> <select id="rtSk" aria-label="Skill"><option value="">All skills</option>${skills.map(n => `<option ${n === RTB.sk ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
       <label><input type="checkbox" data-rtopt="can" ${RTB.can ? 'checked' : ''}> only what my levels allow</label> <label><input type="checkbox" data-rtopt="sellOnly" ${RTB.sellOnly ? 'checked' : ''}> only what shops buy</label></p>
