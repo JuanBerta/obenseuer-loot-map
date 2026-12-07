@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Website: ore and rocks now show their name on the map next to the one you tap (and next to every one when you zoom in close), not only in the details panel. Taps on small rocks are easier to land.
+
 - Website: the map repaints a few times right after a place finishes loading (layout, fonts and pictures settle), to fix an empty map that only appeared after the first drag.
 
 - Website: rocks and ore on the map can now be clicked (the details panel shows what it is, how many spots and nodes are in the area, and links to the item). Ore is shown per spot: the game files list up to 30 nodes at one position, so the old counts (for example 4,267 iron nodes in the mines) were far too high; the layer text now says spots and gives the node count in brackets.

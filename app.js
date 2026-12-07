@@ -488,7 +488,8 @@ function drawNow() {
       const [x, y] = toScreen(f.x, f.z); if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
       ctx.globalAlpha = f.active ? 1 : 0.5; ctx.fillStyle = OC[f.t];
       ctx.beginPath(); ctx.arc(x, y, f.t === 2 ? r0 + 1 : r0, 0, Math.PI * 2); ctx.fill(); if (r0 > 2) ctx.stroke();
-      S._hits.push({ x, y, r: Math.max(6, r0 + 2), f }); }
+      S._hits.push({ x, y, r: Math.max(8, r0 + 4), f });
+      if (s > 14 || f === S.selF || (S.hover && S.hover.f === f)) label(OBS_ORE.types[f.t][1] + (f.n > 1 ? ' ×' + f.n : ''), x + r0 + 4, y, { font: '600 11px "IBM Plex Sans", sans-serif' }); }
     ctx.globalAlpha = 1; }
   for (const l of lms) {
     if (l.w > 0) continue;
