@@ -46,4 +46,6 @@ public class VendorData
 	public float bm;
 
 	public int fp;
+
+	public Dictionary<string, List<int>> dp;   // single items taken from a pack: itemId -> [packId, how many in a pack]
 }

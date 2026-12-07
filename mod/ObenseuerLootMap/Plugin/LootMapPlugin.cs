@@ -19,7 +19,7 @@ using UnityEngine.UI;
 
 namespace ObenseuerLootMap;
 
-[BepInPlugin("com.juanberta.obenseuer.lootmap", "Loot Map", "0.8.5")]
+[BepInPlugin("com.juanberta.obenseuer.lootmap", "Loot Map", "0.8.6")]
 public partial class LootMapPlugin : BaseUnityPlugin
 {
 	private class GuideTarget
@@ -2407,7 +2407,7 @@ public partial class LootMapPlugin : BaseUnityPlugin
 				List<int> list2 = matchedIds.Where((int id) => Db.Buys(v, id)).Take(6).ToList();
 				if (list.Count > 0)
 				{
-					stringBuilder.Append("<color=#1f5fd0><b>" + Loc.T("Sells") + "</b>: " + string.Join(", ", list.Select((int i) => Db.ItemName(i) + ((BuyPrice(v, i) > 0) ? (" (" + PriceTxt(v, BuyPrice(v, i), true) + ")") : ""))) + "</color>\n");
+					stringBuilder.Append("<color=#1f5fd0><b>" + Loc.T("Sells") + "</b>: " + string.Join(", ", list.Select((int i) => Db.ItemName(i) + ((BuyPrice(v, i) > 0) ? (" (" + PriceTxt(v, BuyPrice(v, i), true) + ((v.dp != null && v.dp.ContainsKey(i.ToString())) ? (" · " + Loc.T("from a pack")) : "") + ")") : ""))) + "</color>\n");
 				}
 				if (list2.Count > 0)
 				{

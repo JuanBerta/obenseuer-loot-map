@@ -470,7 +470,9 @@ namespace ObenseuerLootMap
             return Loc.T("Closed");
         }
         internal bool IsClosedNow(VendorData v) { var t = HoursText(v, out var open); return t != null && !open; }
-        internal int BuyPrice(VendorData v, int id) => v.bm > 0 ? Mathf.RoundToInt(Db.ValueOf(id) * v.bm) : -1;     // what you pay
+        internal int BuyPrice(VendorData v, int id) => v.bm > 0 ? Mathf.RoundToInt(PackValue(v, id) * v.bm) : -1;
+        // a single item you take out of a pack costs the pack's price divided by how many it holds (Empty Syringe from a Syringe Pack)
+        internal float PackValue(VendorData v, int id) { List<int> d; if (v.dp != null && v.dp.TryGetValue(id.ToString(), out d) && d.Count == 2 && d[1] > 0) return Db.ValueOf(d[0]) / d[1]; return Db.ValueOf(id); }     // what you pay
         internal int SellPrice(VendorData v, int id) => v.sm > 0 ? Mathf.RoundToInt(Db.ValueOf(id) * v.sm) : -1;
         // Some shops deal in Real Money (1 OC = 0.1 RM): you pay them in RM (rm / br) or they pay you in RM (sr)
         internal string PriceTxt(VendorData v, int price, bool buying) => (buying ? (v.rm == 1 || v.br == 1) : v.sr == 1) ? (price * 0.1f).ToString("0.##") + " RM (" + price + " OC)" : price + " OC (" + (price * 0.1f).ToString("0.##") + " RM)";    // what you get
@@ -530,7 +532,7 @@ namespace ObenseuerLootMap
         string StockWord(int tier) => tier == 3 ? "always stocked" : tier == 2 ? "usually stocked" : "sometimes stocked";
         string ShopChoiceLabel() => cfgShopChoice.Value == 1 ? "lowest price" : cfgShopChoice.Value == 2 ? "most reliable" : "price + availability";
         void NextShopChoice() { cfgShopChoice.Value = (cfgShopChoice.Value + 1) % 3; tradeCheap.Clear(); craftPlanSig = null; }
-        float PayAt(VendorData v, int id) => Mathf.Max(1f, Mathf.Round(Db.ValueOf(id) * (v.bm > 0 ? v.bm : 1.1f)));
+        float PayAt(VendorData v, int id) => Mathf.Max(1f, Mathf.Round(PackValue(v, id) * (v.bm > 0 ? v.bm : 1.1f)));
         float GetAt(VendorData v, int id) => Mathf.Max(1f, Mathf.Round(Db.ValueOf(id) * (v.sm > 0 ? v.sm : 0.9f)));
         // Quality of what you craft (the game's formula, averaged, with your live skill) and what it does to the sale price.
         static float QualityValue(float q) => q > 1f ? q * q : 0.5f * q * q + 0.25f * q + 0.25f;
