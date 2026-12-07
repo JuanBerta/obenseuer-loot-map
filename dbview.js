@@ -95,7 +95,8 @@ const furnSells = (v, id) => !!(v.fs && v.fs.includes(id));
 const furnBuys = (v, id) => v.fb === 'any' || (v.fb === 'same' && furnSells(v, id)) || (Array.isArray(v.fb) && v.fb.includes(id));
 
 // ---------- real shop prices (the game's formula: base value × the shop's multiplier, at least 1 OC) ----------
-const payAt = (v, id) => Math.max(1, Math.round(DB.items[id][1] * (v.bm != null ? v.bm : 1.1)));   // what you pay the shop
+const payAt = (v, id) => { const d = v.dp && v.dp[id]; return d ? Math.max(1, Math.round(DB.items[d[0]][1] * (v.bm != null ? v.bm : 1.1) / d[1])) : Math.max(1, Math.round(DB.items[id][1] * (v.bm != null ? v.bm : 1.1))); };   // what you pay the shop (a single item taken from a pack costs the pack's price / how many it holds)
+const packNote = (v, id) => { const d = v.dp && v.dp[id]; return d && DB.items[d[0]] ? ` <small class="muted">· take it from a ${esc(DB.items[d[0]][0])} (${d[1]} in a pack)</small>` : ''; };   // what you pay the shop
 const getAt = (v, id) => Math.max(1, Math.round(DB.items[id][1] * (v.sm != null ? v.sm : 0.9)));   // what the shop pays you
 const sellersMemo = {}, buyersMemo = {};
 // Some shops deal in Real Money: you pay them in RM (v.rm / v.br) or they pay you in RM (v.sr). 1 OC = 0.1 RM (Money.OCtoRM), so prices stay comparable in OC.
@@ -948,7 +949,7 @@ function itemCard(id) {
   h += worldBlock(id, t);
   ((DB.ks && DB.ks[id]) || []).forEach(k => { h += `<h3>Free from ${esc(k.where)}</h3><p>${esc(k.text)} ${mapBtn(k.scene, '', 'Open on the map')}</p><p class="muted">Reported from play: dialogue is not in the game files, so this can't be checked in the data.</p>`; });
   const sv = sellersOf(+id), bv = buyersOf(+id);
-  h += `<h3>Where to buy · ${sv.length}</h3>${sv.length ? `<p class="muted">Cheapest first. The shop's price is the base value × its multiplier.</p>` : ''}${ul(sv.map((x, i) => vl(x.v) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p, true)}</small>`))}${sv.length ? mapBtn(sv[0].v.sc, t, 'Show the cheapest shop', sv[0].v.n) : ''}`;
+  h += `<h3>Where to buy · ${sv.length}</h3>${sv.length ? `<p class="muted">Cheapest first. The shop's price is the base value × its multiplier.</p>` : ''}${ul(sv.map((x, i) => vl(x.v) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p, true)}</small>` + packNote(x.v, +id)))}${sv.length ? mapBtn(sv[0].v.sc, t, 'Show the cheapest shop', sv[0].v.n) : ''}`;
   // An item group (Metal Recycle counts nails and tin cans): where each member is sold. Shops that sell packages (a Trash Bale) fill them at random from a loot table when you buy one.
   const members = DB.items[id][6] || [], baleIds = members.length ? members : [+id];
   if (members.length) h += `<h3>Where to buy the items in this group</h3><p class="muted">Any one of them counts.</p>${ul(members.map(m => { const s0 = sellersOf(m)[0]; return `<span>${il(m)}</span><small>${s0 ? `${pxt(s0.v, s0.p, true)} at ${esc(s0.v.n)} - ${esc(sceneName(s0.v.sc))}` : 'no shop sells it'}</small>`; }))}`;

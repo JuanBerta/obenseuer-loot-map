@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Self-service markets (pharmacy, O-Market, J-Kiosk, Internet Cafe and others): Empty Syringe is now listed at Skeida Pharmacy. The pharmacy sells Syringe Packs, and you take the syringes out of the pack (4 per pack), so the site now lists the single item with the pack's price divided by how many it holds, and says to take it from the pack. The same applies to Facemask Pack, Egg Carton, Toilet Paper 6 Pack and the Osmo cases. Markets also no longer list what their trash bins, dumpsters and bottle bins can hold (Shit, Crumpled Paper, Fake Money, Teddy Bear and the like were shown as for sale: the pharmacy goes from 33 listed items to its 11 real shelf items plus the 2 from packs). New tools/patch_market_items.py does this on the data files.
+
 - Website: optional "Skills Pack: XP Tiers" toggle (Your skills > Mods, and on the Skill levelling guide). When on, recipe pages show the skill XP per craft and the recipe's XP tier (1 to 4, from the value of its main output compared with the other recipes of the same skill: cheapest 40% / next 30% / next 20% / top 10%), and the levelling guide ranks recipes with the mod's XP (success x3, failure x1.8, tier x1 / 1.5 / 2.5 / 4, drunkenness ignored). Off by default, so the numbers stay the game's own. It uses the mod's default settings.
 
 - Website search now finds minerals: searching "gold ore", "iron", "asbestos", "limestone", "fatberg" or "rock" adds an "Ore and rock to mine" list (places, spots, nodes), and the matching nodes are drawn with a red ring and a name on the map even when the Ore layer is off. Clicking a result opens the place at the first spot.
