@@ -19,7 +19,7 @@ using UnityEngine.UI;
 
 namespace ObenseuerLootMap;
 
-[BepInPlugin("com.juanberta.obenseuer.lootmap", "Loot Map", "0.8.4")]
+[BepInPlugin("com.juanberta.obenseuer.lootmap", "Loot Map", "0.8.5")]
 public partial class LootMapPlugin : BaseUnityPlugin
 {
 	private class GuideTarget
@@ -2551,6 +2551,10 @@ public partial class LootMapPlugin : BaseUnityPlugin
 		cfgPanel = ((BaseUnityPlugin)this).Config.Bind<bool>("General", "ShowPanel", true, "Show the Loot Map panel next to the map.");
 		cfgToggleKey = ((BaseUnityPlugin)this).Config.Bind<KeyCode>("General", "TogglePanelKey", (KeyCode)287, "Key that shows/hides the Loot Map panel and markers.");
 		cfgLanguage = ((BaseUnityPlugin)this).Config.Bind<string>("General", "Language", "Auto", new ConfigDescription("Panel language. Auto = the language the game is showing.", (AcceptableValueBase)(object)new AcceptableValueList<string>(new string[4] { "Auto", "English", "Spanish", "Finnish" }), Array.Empty<object>()));
+		LiveServer.Log = this.Logger;
+		LiveServer.Start(((BaseUnityPlugin)this).Config.Bind<bool>("Live", "Enabled", true, "Let the Loot Map website follow you: a read-only server on 127.0.0.1 (this computer only) reports your area, position and the game clock. Nothing is sent over the internet.").Value,
+			((BaseUnityPlugin)this).Config.Bind<int>("Live", "Port", 17871, "Port of the live link on 127.0.0.1.").Value,
+			((BaseUnityPlugin)this).Config.Bind<string>("Live", "AllowedOrigins", "https://juanberta.github.io,http://localhost,http://127.0.0.1,null", "Websites allowed to read the live link, comma separated ('null' = the website opened from a file on your PC).").Value);
 		cfgContainers = ((BaseUnityPlugin)this).Config.Bind<bool>("Filters", "Containers", true, "Show containers.");
 		cfgPickups = ((BaseUnityPlugin)this).Config.Bind<bool>("Filters", "PickupSpots", true, "Show item pickup spots.");
 		cfgRecipes = ((BaseUnityPlugin)this).Config.Bind<bool>("Filters", "RecipesAndBlueprints", true, "Show recipes and blueprints lying in the world (also remembers the ones you have seen in other buildings).");
@@ -2615,6 +2619,7 @@ public partial class LootMapPlugin : BaseUnityPlugin
 			return;
 		}
 		ToolsTick();
+		LiveServer.Tick(CurrentScene);
 		AccessTick();
 		if ((Object)(object)map == (Object)null && Time.unscaledTime > nextMapSearch)
 		{
@@ -3632,6 +3637,7 @@ public partial class LootMapPlugin : BaseUnityPlugin
 
 	private void OnDestroy()
 	{
+		LiveServer.Stop();
 		ClearMarkers();
 	}
 
