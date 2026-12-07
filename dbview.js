@@ -299,11 +299,35 @@ async function loadSaves(files) {
   saveMsg = (n ? n + ' crafting skill levels loaded from your save. ' : '') + notes.join(' ');
   renderDetail();
 }
+// --- Skills Pack "XP Tiers" (optional): recipe XP by the value of the result ---
+let xpOn = false; try { xpOn = localStorage.getItem('obs-xptiers') === '1'; } catch (e) {}
+const XPT = { mult: [1, 1.5, 2.5, 4], cut: [0.4, 0.7, 0.9], ok: 3, bad: 1.8 };   // the mod's default settings
+let xpPools = null;
+const xpMain = r => { const val = o => (o && DB.items[o[0]] ? DB.items[o[0]][1] : 0) || 0; const v = val((r[8] || [])[0]); if (v > 0) return v; let b = 0; for (const o of r[8] || []) b = Math.max(b, val(o)); return b; };
+// Rank the recipes of each skill by the value of their main output: the cheapest 40% are tier 1, the next 30% tier 2, the next 20% tier 3, the top 10% tier 4 (a skill with fewer than 8 recipes is compared with all of them).
+function xpTier(r) {
+  if (!r[3] || r[3] === 'None') return 1;
+  if (!xpPools) { xpPools = { all: [] }; for (const q of DB.recipes) { if (!q[3] || q[3] === 'None') continue; const v = xpMain(q); if (v <= 0) continue; (xpPools[q[3]] || (xpPools[q[3]] = [])).push(v); xpPools.all.push(v); } for (const k in xpPools) xpPools[k].sort((a, b) => a - b); }
+  const v = xpMain(r); if (v <= 0) return 1;
+  const pool = (xpPools[r[3]] && xpPools[r[3]].length >= 8) ? xpPools[r[3]] : xpPools.all; if (!pool.length) return 1;
+  let below = 0; while (below < pool.length && pool[below] < v) below++;
+  const sh = below / pool.length; return sh >= XPT.cut[2] ? 4 : sh >= XPT.cut[1] ? 3 : sh >= XPT.cut[0] ? 2 : 1;
+}
+// Levels one craft gives. Vanilla: the station adds 0.1 x gain x fail, the roll adds time/1800 x gain x 0.1 (success) or 0.05 (failure) x fail. With XP Tiers a success pays x3 and a failure x1.8, times the recipe's tier; drunkenness is ignored.
+function xpCraft(r, withMod) {
+  const f = failNow(r), sg = (r[15] == null ? 1 : r[15]), v = Math.max(0.05, Math.min(5, (r[6] || 0) / 1800)), F = Math.max(f, 0.01);
+  if (!withMod) return sg * F * (0.1 + v * ((1 - f) * 0.1 + f * 0.05));
+  const t = XPT.mult[xpTier(r) - 1];
+  return t * sg * F * (0.1 * ((1 - f) * XPT.ok + f * XPT.bad) + v * ((1 - f) * 0.1 * XPT.ok + f * 0.05 * XPT.bad));
+}
+const xpLine = r => { const g = xpCraft(r, xpOn); let t = '≈ ' + (g < 0.01 ? g.toFixed(4) : g.toFixed(3)) + ' levels' + (g > 0 ? ' (' + fmt(Math.round(1 / g)) + ' crafts per level)' : ''); if (xpOn) { const k = xpTier(r); t += ` · XP tier ${k} (×${XPT.mult[k - 1]}) <small class="muted">vs ${xpCraft(r, false).toFixed(3)} in the game</small>`; } return t; };
+function setXpOn(on) { xpOn = on; try { localStorage.setItem('obs-xptiers', on ? '1' : '0'); } catch (e) {} if (V.sec === 'recipes' || V.sec === 'items' || V.sec === 'rtable') renderList(); renderDetail(); }
+const xpToggle = () => `<label><input type="checkbox" data-xptiers ${xpOn ? 'checked' : ''}> <b>Skills Pack: XP Tiers</b></label> <small class="muted">${xpOn ? 'on: XP per craft counted with the mod (successes pay more, drunkenness ignored, rarer results pay up to ×4)' : 'off: the game’s own XP'}</small>`;
 function modsCard() {
   const a = modState.artisan, h = modState.haggling, c = a.cfg, src = x => x.fromSave ? 'found in your save' : 'set by hand';
   const art = `<span><label><input type="checkbox" data-modon="artisan" ${a.on ? 'checked' : ''}> <b>Artisan Pay</b></label> <small class="muted">${a.on ? src(a) : 'off'}${a.v ? ' · v' + esc(a.v) : ''}</small></span><span><small class="muted">${a.on ? `food ×${c.food}, alcohol ×${c.alc}, +${Math.round(c.skillBonus * 100)}% per level for ${esc(c.skills)}; Masterwork from level ${c.mwMin}; +${+(c.yield * 100).toFixed(1)}% output and ${Math.round(c.save * 100)}% ingredient saving per level${a.fromSave ? '' : ' (default settings)'}` : 'Cooking, mashing, brewing, distilling and malting pay more, and more with skill.'}</small></span>`;
   const hag = `<span><label><input type="checkbox" data-modon="haggling" ${h.on ? 'checked' : ''}> <b>Haggling</b></label> <small class="muted">${h.on ? src(h) : 'off'}</small></span><span>${h.on ? `Level <input type="number" min="0" max="10" step="1" inputmode="numeric" data-hagl value="${h.lvl || 0}" aria-label="Haggling level" style="width:3.5em"> <small class="muted">−${(HAG_RATE * 100 * (h.lvl || 0)).toFixed(1)}% when you buy, +${(HAG_RATE * 100 * (h.lvl || 0)).toFixed(1)}% when you sell</small>` : '<small class="muted">Better buy and sell prices with the Haggling skill.</small>'}</span>`;
-  return `<h3>Mods</h3><p class="muted">Mods that change prices or crafting are counted in the profit on recipe pages and in What to craft. Loading your save below ticks the ones it finds; you can also tick them by hand. The shopping list and shop pages still show the game's own prices.</p><div class="facts">${art}${hag}</div>`;
+  return `<h3>Mods</h3><p class="muted">Mods that change prices or crafting are counted in the profit on recipe pages and in What to craft. Loading your save below ticks the ones it finds; you can also tick them by hand. The shopping list and shop pages still show the game's own prices.</p><div class="facts">${art}${hag}<span>${xpToggle()}</span><span><small class="muted">Only changes the XP shown on recipe pages and the levelling guide.</small></span></div>`;
 }
 const knownForges = () => { const F = forgeMap(), ids = Object.values(F); return ids.filter(rid => KNOWN && KNOWN.has(rid)).length + ' of ' + ids.length + ' certificate forges'; };
 function skillsCard() {
@@ -996,7 +1020,7 @@ function recipeCard(id) {
     <div class="flow"><div class="fl">${inp.map(chipOf).join('')}</div><span class="arrow" aria-hidden="true">→</span><div class="fl res">${out.map(x => chipOf(x, 'ok')).join('')}</div></div>
     ${fout.length ? `<div class="flow"><span class="failtag">On fail ${Math.round(fail * 100)}%</span><div class="fl">${fout.map(x => chipOf(x, 'bad')).join('')}</div></div>` : ''}
     ${out.some(x => fxLine(x[0])) ? `<ul class="items">${out.filter(x => fxLine(x[0])).map(x => `<li><span>${iname(x[0])}${fxLine(x[0])}</span></li>`).join('')}</ul>` : ''}
-    <h3>Details</h3><div class="facts"><span>Skill</span><span>${esc(skill)}${minS ? ' · min ' + minS : ''}</span><span>Fail chance</span><span>${Math.round(fail * 100)}% base, ${Math.round(failNow(r) * 100)}% for you${stationFor(r) ? ' at the ' + esc(stationFor(r).n) : ''}</span>
+    <h3>Details</h3><div class="facts"><span>Skill</span><span>${esc(skill)}${minS ? ' · min ' + minS : ''}</span><span>Fail chance</span><span>${Math.round(fail * 100)}% base, ${Math.round(failNow(r) * 100)}% for you${stationFor(r) ? ' at the ' + esc(stationFor(r).n) : ''}</span>${r[3] && r[3] !== 'None' && r[8].length ? `<span>Skill XP per craft</span><span>${xpLine(r)}</span>` : ''}
     <span>Time</span><span>${hrs(time)}</span><span>Recipe needed</span><span>${req ? 'yes, learn it first' : 'no: it shows up once its ingredients are in'}</span><span>Value</span><span>${econText(id)}</span>
     ${cond.length ? `<span>Station must be</span><span>${cond.map(esc).join(', ')}</span>` : ''}${tags.length ? `<span>Learned from</span><span>${tags.map(esc).join(', ')}</span>` : ''}</div>${learnedBy(r)}`;
   h += tradeBlock(id);
@@ -1439,15 +1463,12 @@ EXTRA.now = function () {
 // --- Skill levelling guide ---
 let lvSk = lsGet('obs-lvsk', '');
 // Levels gained by one craft (the game: the station adds 0.1 x gain x fail, the craft roll adds time/1800 x gain x 0.1 on success or 0.05 on failure, all times the fail chance, at least 1%).
-const gainPerCraft = r => {
-  const f = failNow(r), sg = (r[15] == null ? 1 : r[15]), v = Math.max(0.05, Math.min(5, (r[6] || 0) / 1800));
-  return sg * Math.max(f, 0.01) * (0.1 + v * ((1 - f) * 0.1 + f * 0.05));
-};
+const gainPerCraft = r => xpCraft(r, xpOn);
 EXTRA.level = function () {
   const names = skillNames(); if (!lvSk || !names.includes(lvSk)) lvSk = names[0];
   const L = lvlOf(lvSk);
   const head = `<div class="card"><h2>Skill levelling guide</h2><div class="sub">The fastest and cheapest ways to raise a crafting skill</div>
-    <p><select id="lvSk" aria-label="Skill">${names.map(n => `<option ${n === lvSk ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select> You are level <b>${L}</b> (<a href="#/db/skills">change</a>). The game caps skills at 10.</p>`;
+    <p><select id="lvSk" aria-label="Skill">${names.map(n => `<option ${n === lvSk ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select> You are level <b>${L}</b> (<a href="#/db/skills">change</a>). The game caps skills at 10.</p><p>${xpToggle()}</p>`;
   if (L >= 10) return head + '<p class="good">This skill is at the maximum.</p></div>';
   const rows = [];
   for (const r of DB.recipes) {
@@ -1723,6 +1744,7 @@ document.addEventListener('change', e => { const q = e.target.closest('[data-sho
   const bse = e.target.closest('#bestEst'); if (bse) { bestEst = bse.checked; renderDetail(); return; }
   const sk = e.target.closest('[data-skill]'); if (sk) { setSkill(sk.dataset.skill, +sk.value); return; }
   const stn = e.target.closest('[data-station]'); if (stn) { setStation(stn.dataset.station, stn.value); return; }
+  if (e.target.closest('[data-xptiers]')) { setXpOn(e.target.checked); return; }
   const mo = e.target.closest('[data-modon]'); if (mo) { setMod(mo.dataset.modon, mo.checked); return; }
   if (e.target.closest('[data-knownonly]')) { knownOnly = e.target.checked; try { localStorage.setItem('obs-known', knownOnly ? '1' : '0'); } catch (x) {} clearRP(); if (V.sec === 'recipes' || V.sec === 'items' || V.sec === 'rtable') renderList(); renderDetail(); return; }
   const hl = e.target.closest('[data-hagl]'); if (hl) { setHagLvl(Math.max(0, Math.min(10, Math.round(+hl.value || 0)))); return; }
