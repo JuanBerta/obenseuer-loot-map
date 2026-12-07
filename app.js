@@ -138,6 +138,30 @@ function shopSection(q) {
   }
   return rows.length ? '<div class="sec">Shops that sell it</div>' + rows.slice(0, 12).join('') : '';
 }
+// Ore and rock nodes (Gold ore, Iron ore, Rock pile...): searching their name lists the places that have them, and shows them on the map even with the Ore layer off.
+function oreTypes() {
+  const q = qTerm(); const o = new Set();
+  if (!q || q.length < 3 || S.cat || !window.OBS_ORE) return o;
+  OBS_ORE.types.forEach((t, i) => { if (t[1].toLowerCase().has(q)) o.add(i); });
+  return o;
+}
+function oreSection() {
+  const ts = oreTypes(); if (!ts.size) return '';
+  const rows = [];
+  for (const [slug, nodes] of Object.entries(OBS_ORE.nodes)) {
+    const sc = SC[slug]; if (!sc) continue;
+    const spots = new Map(); let total = 0;
+    for (const n of nodes) if (ts.has(n[2])) { total++; spots.set(n[0] + ',' + n[1], n); }
+    if (!spots.size) continue;
+    const first = spots.values().next().value;
+    rows.push([sc, spots.size, total, first]);
+  }
+  rows.sort((a, b) => b[1] - a[1]);
+  if (!rows.length) return '';
+  const names = [...ts].map(i => OBS_ORE.types[i][1]).join(', ');
+  return '<div class="sec">Ore and rock to mine</div>' + rows.slice(0, 30).map(([sc, k, tot, f]) =>
+    `<div class="row" data-slug="${sc.slug}" data-orex="${f[0]}" data-orez="${f[1]}"><span class="ico blank"></span><span class="nm">${esc(names)}<small>in ${esc(sc.name)} · ${k} spot${k > 1 ? 's' : ''}${tot > k ? ' (' + tot + ' nodes)' : ''} · mine with a pickaxe</small></span><span class="ct">${k}</span></div>`).join('');
+}
 function renderSide() {
   const q = qTerm();
   if (searching()) {
@@ -170,9 +194,9 @@ function renderSide() {
     $('#sideBody').innerHTML = (byName ? bestSec : '') +
       (placeHits.length ? '<div class="sec">Places</div>' + placeHits.map(s => row(s, s.lootContainers)).join('') : '') +
       (lmHits.length ? '<div class="sec">On the in-game map</div>' + lmHits.map(l => `<div class="row" data-lm="${LM_GROUPS.indexOf(l)}">${l.icon ? `<img class="ico" src="${l.icon}" alt="">` : '<span class="ico blank"></span>'}<span class="nm">${esc(l.titles.join(', '))}<small>${l.map === 'mines' ? 'Mines map' : 'Tenement & Bazaar map'}</small></span></div>`).join('') : '') +
-      tables + wsec + (!S.cat && q ? shopSection(q) + furnSection(q) : '') +
+      (byName ? '' : oreSection()) + tables + wsec + (!S.cat && q ? shopSection(q) + furnSection(q) : '') +
       (ranked.length ? (byName ? '' : bestSec) :
-        (!placeHits.length && !lmHits.length && !wsec && !furnSection(q) && !shopSection(q) ? `<p class="empty">Nothing matches ${esc(label)}. Try a shorter word, like “tape” or “battery”.</p>` : ''));
+        (!placeHits.length && !lmHits.length && !wsec && !furnSection(q) && !shopSection(q) && !oreSection() ? `<p class="empty">Nothing matches ${esc(label)}. Try a shorter word, like “tape” or “battery”.</p>` : ''));
     return;
   }
   const reg = REGIONS.find(r => r.id === S.region);
@@ -184,7 +208,7 @@ function renderSide() {
 }
 $('#sideBody').addEventListener('click', e => {
   const r = e.target.closest('.row'); if (!r) return;
-  if (r.dataset.slug) openScene(r.dataset.slug);
+  if (r.dataset.slug) { if (r.dataset.orex) S.pendingFocus = { x: +r.dataset.orex, z: +r.dataset.orez }; openScene(r.dataset.slug); }
   else if (r.dataset.vsc) window.OBS_MAP.show(r.dataset.vsc, r.dataset.vq, r.dataset.vn);
   else if (r.dataset.fdb) location.hash = '#/db/furniture/' + r.dataset.fdb;
   else if (r.dataset.cat) setCat(r.dataset.cat);
@@ -269,10 +293,11 @@ async function openScene(slug, keepView) {
   S.layers.plan = S.userPlan ?? !(meta.outdoor && meta.map); $('#lyPlan').checked = S.layers.plan;
   buildPaths(); renderFloors();
   if (S.pendingShop) { const t = S.pendingShop; S.pendingShop = null; const f = S.data.services.find(x => x.kind === 'vendor' && x.title === t) || (S.data.people || []).find(x => x.name === t); if (f) { S.selF = f; S.pendingFocus = f; } }
-  if (S.pendingFocus) { const f = S.pendingFocus; S.pendingFocus = null; showFloorOf(f); S.view = { cx: f.x, cz: f.z, s: 9 }; S.autoFit = false; }
+  if (S.pendingFocus) { const f = S.pendingFocus; S.pendingFocus = null; S.focused = true; showFloorOf(f); S.view = { cx: f.x, cz: f.z, s: 9 }; S.autoFit = false; }
   else if (!keepView) fit();
   renderDetail(); draw(); saveHash();
-  if (searching() && S.sel == null && !S.selF) focusFirstMatch();
+  if (searching() && S.sel == null && !S.selF && !S.focused) focusFirstMatch();
+  S.focused = false;
   for (const ms of [120, 600, 1800]) setTimeout(() => { if (S.scene === meta.slug && S.data) resizeNow(); }, ms);   // repaint once the layout, fonts and map pictures have settled (some browsers showed an empty map until the first drag)
 }
 function renderCrumb(meta) {
@@ -481,15 +506,18 @@ function drawNow() {
     if (hov) label('Tree debris', x + 9, y, { font: '600 11px "IBM Plex Sans", sans-serif' });
     S._hits.push({ x, y, r: 9, f });
   }
-  if (L.ore) { const OC = ORE_COL, r0 = s < 4 ? 2.6 : s < 9 ? 3.6 : 5;   // ore deposits: coloured dots by kind, thousands of them in the mines
+  const om = oreTypes();
+  if (L.ore || om.size) { const OC = ORE_COL, r0 = s < 4 ? 2.6 : s < 9 ? 3.6 : 5;   // ore deposits: coloured dots by kind, thousands of them in the mines
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(20,16,10,.7)';
     for (const f of d.ore || []) {
+      if (!L.ore && !om.has(f.t)) continue;
       if (!f.active && !L.inactive) continue;
       const [x, y] = toScreen(f.x, f.z); if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
+      if (om.has(f.t)) { ctx.globalAlpha = 1; ctx.strokeStyle = '#b3261e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r0 + 5, 0, 7); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(20,16,10,.7)'; }
       ctx.globalAlpha = f.active ? 1 : 0.5; ctx.fillStyle = OC[f.t];
       ctx.beginPath(); ctx.arc(x, y, f.t === 2 ? r0 + 1 : r0, 0, Math.PI * 2); ctx.fill(); if (r0 > 2) ctx.stroke();
       S._hits.push({ x, y, r: Math.max(8, r0 + 4), f });
-      if (s > 14 || f === S.selF || (S.hover && S.hover.f === f)) label(OBS_ORE.types[f.t][1] + (f.n > 1 ? ' ×' + f.n : ''), x + r0 + 4, y, { font: '600 11px "IBM Plex Sans", sans-serif' }); }
+      if (s > 14 || om.has(f.t) || f === S.selF || (S.hover && S.hover.f === f)) label(OBS_ORE.types[f.t][1] + (f.n > 1 ? ' ×' + f.n : ''), x + r0 + 4, y, { font: '600 11px "IBM Plex Sans", sans-serif' }); }
     ctx.globalAlpha = 1; }
   for (const l of lms) {
     if (l.w > 0) continue;
