@@ -624,3 +624,4 @@ html.screen #frame{padding:0}
 html.screen #mapWrap{border:0;outline:0}
 html.screen .legend,html.screen #legend{display:none!important}
 html.screen #live{top:auto;bottom:12px}
+@media (max-width:820px){#crumb{top:62px;max-width:calc(100% - 24px)}}

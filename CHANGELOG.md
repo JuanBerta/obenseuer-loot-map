@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Website: the map repaints a few times right after a place finishes loading (layout, fonts and pictures settle), to fix an empty map that only appeared after the first drag.
+
+- Website: rocks and ore on the map can now be clicked (the details panel shows what it is, how many spots and nodes are in the area, and links to the item). Ore is shown per spot: the game files list up to 30 nodes at one position, so the old counts (for example 4,267 iron nodes in the mines) were far too high; the layer text now says spots and gives the node count in brackets.
+- Website (phone): the Layers, Live and fit buttons no longer sit on top of the place title.
+
 - **Certificate shops on recipe pages**: a recipe whose item a shop only buys with a Certificate of Authenticity now has a "Shops that want a certificate" section: what that shop pays (and how that compares with the ordinary buyer), which forge recipe makes the certificate, and whether your save has learned it. The Recipe table marks these recipes with "cert". With "Only count recipes I have learned" ticked, an item that can only be sold with a certificate you cannot forge counts as unsellable.
 
 - **Learned recipes from your save**: loading Globals.tnmt on the Your skills page now reads which recipes you have learned. A new box, "Only count recipes I have learned", makes shops that want a Certificate of Authenticity count only the forge recipes you actually know (prices, profits and trade runs follow), and the Recipe table hides recipes you cannot craft yet. Recipe pages that need learning say whether you have learned them.

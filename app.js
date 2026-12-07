@@ -211,6 +211,11 @@ function loadScene(slug) {
   document.head.appendChild(s);
   return w.p;
 }
+function collapseOre(nodes) {   // the game files list many nodes at one spot (up to 30 in the mines): one marker per spot, with how many nodes it holds
+  const m = new Map();
+  for (const n of nodes) { const k = n[0] + ',' + n[1] + ',' + n[2] + ',' + n[3], e = m.get(k); if (e) e.n++; else m.set(k, { kind: 'ore', x: n[0], z: n[1], t: n[2], active: !!n[3], n: 1 }); }
+  return [...m.values()];
+}
 function prep(d) {
   const v = d.nav.v, t = d.nav.t; d.tri = [];
   for (let i = 0; i < t.length; i += 3) {
@@ -221,7 +226,7 @@ function prep(d) {
   const doors = [];
   for (const f of d.features.filter(f => f.kind === 'door'))
     if (!doors.find(g => g.to === f.to && Math.hypot(g.x - f.x, g.z - f.z) < 4)) doors.push(f);
-  d.doors = doors; d.idoors = d.features.filter(f => f.kind === 'idoor'); d.verts = d.features.filter(f => f.kind === 'vert'); d.people = d.features.filter(f => f.kind === 'npc'); d.wood = d.features.filter(f => f.kind === 'wood'); d.ore = ((window.OBS_ORE && OBS_ORE.nodes[d.slug]) || []).map(n => ({ kind: 'ore', x: n[0], z: n[1], t: n[2], active: !!n[3] })); d.services = d.features.filter(f => f.kind !== 'door' && f.kind !== 'idoor' && f.kind !== 'vert' && f.kind !== 'npc' && f.kind !== 'wood');
+  d.doors = doors; d.idoors = d.features.filter(f => f.kind === 'idoor'); d.verts = d.features.filter(f => f.kind === 'vert'); d.people = d.features.filter(f => f.kind === 'npc'); d.wood = d.features.filter(f => f.kind === 'wood'); d.ore = collapseOre((window.OBS_ORE && OBS_ORE.nodes[d.slug]) || []); d.services = d.features.filter(f => f.kind !== 'door' && f.kind !== 'idoor' && f.kind !== 'vert' && f.kind !== 'npc' && f.kind !== 'wood');
   return d;
 }
 function computeFloors(d) {
@@ -268,6 +273,7 @@ async function openScene(slug, keepView) {
   else if (!keepView) fit();
   renderDetail(); draw(); saveHash();
   if (searching() && S.sel == null && !S.selF) focusFirstMatch();
+  for (const ms of [120, 600, 1800]) setTimeout(() => { if (S.scene === meta.slug && S.data) resizeNow(); }, ms);   // repaint once the layout, fonts and map pictures have settled (some browsers showed an empty map until the first drag)
 }
 function renderCrumb(meta) {
   const parent = meta.parent && SC[meta.parent], reg = REGIONS.find(r => r.id === meta.group);
@@ -324,6 +330,7 @@ const onFloor = f => S.floor < 0 || (f.y >= S.floors[S.floor].lo && f.y <= S.flo
 
 // ---------- canvas ----------
 const cv = $('#map'), ctx = cv.getContext('2d');
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw());
 let W = 0, H = 0, dpr = 1;
 function resizeNow() {
   const r = cv.getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
@@ -531,6 +538,7 @@ function drawNow() {
     if (hov || s > (meta.outdoor ? 12 : 16)) label(f.name + (t ? ' (tenant)' : ''), x + r + 3, y, { font: '600 11px "IBM Plex Sans", sans-serif', bg: 'rgba(80,52,110,0.92)' });
     S._hits.push({ x, y, r: r + 3, f });
   }
+  if (S.selF && S.selF.kind === 'ore') { const [x, y] = toScreen(S.selF.x, S.selF.z); ctx.strokeStyle = '#b3261e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 13, 0, 7); ctx.stroke(); }
   drawLive();
   for (const [p, c] of [[S.hover && S.hover.p, '#241d14'], [S.sel != null ? d.points[S.sel] : null, '#b3261e']]) {
     if (!p) continue; const [x, y] = toScreen(p.x, p.z);
@@ -598,7 +606,7 @@ function hoverAt(x, y) {
   else if (h.f && h.f.kind === 'idoor') { const f = h.f, st = doorState(f), note = st === 'pick' && f.diff != null ? ` · difficulty ${f.diff < 0.25 ? 'easy' : f.diff < 0.5 ? 'moderate' : f.diff < 1 ? 'challenging' : 'difficult'}` : '';
     html = `<b>Door</b><br><small>${DOOR[st][1]}${note}${f.active ? '' : ' · appears after an event'}</small>`; }
   else if (h.f && h.f.kind === 'npc') { const t = tenantOf(h.f.name); html = `<b>${esc(h.f.name)}</b><br><small>${t ? 'Tenant you can rent to · ' : 'Person · '}${h.f.active ? 'where they stand at the start' : 'appears after an event'} — click for details</small>`; }
-  else if (h.f && h.f.kind === 'ore') { const ty = OBS_ORE.types[h.f.t][1], n = ((S.data && S.data.ore) || []).filter(o => o.t === h.f.t).length; html = `<b>${ty}</b><br><small>Mine it with a pickaxe (Mining skill) · ${n.toLocaleString()} such nodes in this area${h.f.active ? '' : ' · appears after an event'}</small>`; }
+  else if (h.f && h.f.kind === 'ore') { const ty = OBS_ORE.types[h.f.t][1], n = ((S.data && S.data.ore) || []).filter(o => o.t === h.f.t).length; html = `<b>${ty}</b><br><small>Mine it with a pickaxe (Mining skill) · ${h.f.n > 1 ? h.f.n + ' nodes here · ' : ''}${n.toLocaleString()} such spots in this area${h.f.active ? '' : ' · appears after an event'} — click for details</small>`; }
   else if (h.f && h.f.kind === 'wood') html = `<b>Tree debris</b><br><small>Wood pile you can chop with an axe for wood${h.f.active ? '' : ' · appears after an event'}</small>`;
   else if (h.f && h.f.kind === 'vert') html = `<b>${VERT[h.f.sub]}</b><br><small>${h.f.sub === 'elevator' ? 'Elevator stop on this floor' : h.f.sub === 'ladder' ? 'Ladder — goes up or down from here' : 'Stairs — go up or down from here'}</small>`;
   else if (h.f) {
@@ -612,7 +620,7 @@ function hoverAt(x, y) {
 function clickAt(x, y) {
   const h = pick(x, y);
   if (h && h.f && h.f.kind === 'door') { if (h.f.toSlug) openScene(h.f.toSlug); return; }
-  if (h && h.f && (h.f.kind === 'idoor' || h.f.kind === 'vert' || h.f.kind === 'wood' || h.f.kind === 'ore')) return;
+  if (h && h.f && (h.f.kind === 'idoor' || h.f.kind === 'vert' || h.f.kind === 'wood')) return;
   if (h && h.f) { S.sel = null; S.selF = h.f; renderDetail(); draw(); $('#detail').classList.add('open'); return; }
   if (h && h.l) { S.view.cx = h.l.x; S.view.cz = h.l.z; S.view.s = Math.max(S.view.s * 1.6, 9); S.autoFit = false; draw(); saveHash(); return; }
   S.selF = null; S.sel = h && h.p ? h.p.i : null; renderDetail(); draw(); saveHash();
@@ -631,6 +639,14 @@ function lootList(ids, label, q) {
 function renderDetail() {
   const el = $('#detail'), d = S.data; if (!d) { el.innerHTML = ''; return; }
   const meta = SC[S.scene], q = S.cat ? '' : qTerm();
+  if (S.selF && S.selF.kind === 'ore' && (d.ore || []).includes(S.selF)) {   // a mineable node: what it gives and where else it is
+    const f = S.selF, ty = OBS_ORE.types[f.t], same = d.ore.filter(o => o.t === f.t);
+    el.innerHTML = `<button class="back" id="backBtn">← ${esc(meta.name)}</button><div class="card"><h2>${esc(ty[1])}</h2><div class="sub">${f.t === 5 ? 'Rock pile' : 'Ore node'} · ${same.length.toLocaleString()} spots in this area</div>
+      <p>${f.t === 5 ? 'Break it with a pickaxe.' : 'Mine it with a pickaxe (Mining skill).'} ${f.active ? 'It is there from the start.' : 'It only appears after an event.'}${f.n > 1 ? ` The game files hold ${f.n} nodes at this exact spot, so this is a cluster.` : ''}</p>
+      <p><a class="dbl" href="#/db/items/${ty[0]}">Open ${esc(ty[1])} in the database</a></p></div>`;
+    $('#backBtn').onclick = () => { S.selF = null; renderDetail(); draw(); };
+    return;
+  }
   if (S.selF && (d.people || []).includes(S.selF)) {
     const f = S.selF, t = tenantOf(f.name), rl = r => r.oc || r.rm ? [r.oc ? r.oc + ' OC' : '', r.rm ? r.rm + ' RM' : ''].filter(Boolean).join(' + ') : 'no rent';
     let h = `<button class="back" id="backBtn">← ${esc(meta.name)}</button><div class="card"><h2>${esc(f.name)}</h2><div class="sub">${t ? 'Tenant' : 'Person'} · ${esc(meta.name)}</div>`;
@@ -705,7 +721,7 @@ function renderDetail() {
     <h3>Pickup spots</h3>${Object.keys(pk).length ? list(pk) : '<p class="muted">None.</p>'}
     ${fac ? `<h3>Facilities</h3><p>${fac}</p>` : ''}
     ${vn ? `<h3>Ways up and down · ${vn}</h3><p>${vsum}</p>` : ''}
-    ${(d.ore || []).length ? `<h3>Ore and rock · ${d.ore.length.toLocaleString()}</h3><p>${OBS_ORE.types.map((t, i) => [t[1], d.ore.filter(o => o.t === i).length]).filter(x => x[1]).map(x => x[0] + ' ' + x[1].toLocaleString()).join(' · ')}. Mine them with a pickaxe.</p>` : ''}
+    ${(d.ore || []).length ? `<h3>Ore and rock · ${d.ore.length.toLocaleString()} spots</h3><p>${OBS_ORE.types.map((t, i) => [t[1], d.ore.filter(o => o.t === i)]).filter(x => x[1].length).map(x => { const nn = x[1].reduce((a, o) => a + o.n, 0); return x[0] + ' ' + x[1].length.toLocaleString() + (nn > x[1].length ? ' (' + nn.toLocaleString() + ' nodes)' : ''); }).join(' · ')}. Mine them with a pickaxe; a spot can hold several nodes.</p>` : ''}
     ${(d.wood || []).length ? `<h3>Tree debris · ${d.wood.length}</h3><p>Wood piles you can chop with an axe${d.wood.some(f => !f.active) ? ' (some appear after an event)' : ''}.</p>` : ''}
     ${dn ? `<h3>Doors inside · ${dn}</h3><p>${dsum}</p>` : ''}
     ${Object.keys(meta.stations || {}).length ? `<h3>Workstations</h3><ul class="list">${Object.entries(meta.stations).sort((a, b) => a[0].localeCompare(b[0])).map(([t, n]) => `<li data-station="${esc(t)}"><span>${esc(t)}</span><b>${n}</b></li>`).join('')}</ul>` : ''}
