@@ -337,8 +337,10 @@ const craftProfitOf = id => { if (id in CPmemo) return CPmemo[id]; let best = nu
 const recipeProfit = rid => { const p = realProfit(rid); return p.sellable ? p.profit : X.RC[rid].profit; };
 function realProfit(rid, qo, mode) {   // mode 'best' / 'worst': the best or worst shops for buying and selling (a profit range)
   if (qo == null && !mode && !eqTmp && RPmemo[rid]) return RPmemo[rid];
+  let lockedOut = false;
   const W = mode === 'worst', sale = (id, qv) => {   // the buyer that leaves you the most: its price for this quality, less the certificate it wants
     const bl = buyersOf(id).map(b => { const p = Math.max(1, Math.round(modSell(id, b.p * qv * saleF(id)))), c = certFor(b.v, id, (DB.items[id] ? DB.items[id][1] : 0) * qv); return c ? { v: b.v, p, cert: c.cost ? c : null, net: p - c.cost } : null; }).filter(Boolean);
+    if (!bl.length && needKnown() && buyersOf(id).length) lockedOut = true;   // shops want it, but only with a certificate you cannot forge yet
     bl.sort((a, b) => b.net - a.net); return bl.length ? (W ? bl[bl.length - 1] : bl[0]) : null; };
   const r = X.R[rid], ART = artOn() && artSkills().has(r[3]), ac = modState.artisan.cfg, lvA = ART ? lvlOf(r[3]) : 0, yld = ART ? 1 + ac.yield * lvA : 1;
   const ing = r[7].map(x => Object.assign({ id: x[0], n: x[1], div: X.div(r, x[0]), sv: ART && x[1] >= 2 && Number.isInteger(x[1]) && !isLiquid(x[0]) && !(DB.items[x[0]] && DB.items[x[0]][6].length) ? Math.min(1, ac.save * lvA) : 0 }, buyCost(x[0], W)));
@@ -347,12 +349,12 @@ function realProfit(rid, qo, mode) {   // mode 'best' / 'worst': the best or wor
   const certs = outs.reduce((a, x) => a + (x.cert ? x.cert.cost * x.n * x.y : 0), 0) * (1 - failNow(r)), cost = ing.reduce((a, x) => a + x.p * (x.n - x.sv) / x.div, 0) + certs, rev = outs.reduce((a, x) => a + x.p * x.n * x.y, 0) * (1 - fail) + failOuts.reduce((a, x) => a + x.p * x.n, 0) * fail, profit = rev - cost;
   const costRM = ing.reduce((a, x) => a + (x.shop && isRm(x.v, true) ? x.p * (x.n - x.sv) / x.div : 0), 0);
   const revRM = outs.reduce((a, x) => a + (x.v && isRm(x.v) ? x.p * x.n * x.y : 0), 0) * (1 - fail) + failOuts.reduce((a, x) => a + (x.v && isRm(x.v) ? x.p * x.n : 0), 0) * fail;
-  const res = { certs, costRM, revRM, q, fail, failOuts, ing, outs, cost, rev, profit, hour: r[6] > 0 ? profit * 3600 / r[6] : null, sellable: outs.some(o => o.v), estimated: ing.some(x => !x.shop) };
+  const res = { certs, costRM, revRM, q, fail, failOuts, ing, outs, cost, rev, profit, hour: r[6] > 0 ? profit * 3600 / r[6] : null, sellable: outs.some(o => o.v), locked: lockedOut && !outs.some(o => o.v), estimated: ing.some(x => !x.shop) };
   if (qo == null && !mode && !eqTmp) RPmemo[rid] = res;
   return res;
 }
 const profitTxt = n => { const sg = n >= 0 ? '+' : '-', a = Math.abs(n); return `${sg}${fmt(a)} OC / ${sg}${rmf(a)} RM`; };
-const realText = rid => { const p = realProfit(rid); if (!p.sellable) return '<span class="muted">No shop buys what this makes.</span>';
+const realText = rid => { const p = realProfit(rid); if (!p.sellable) return p.locked ? '<span class="bad">The shops that buy this want a Certificate of Authenticity, and you have not learned the forge recipe for it (from your save). Untick “Only count recipes I have learned” on Your skills to see the profit anyway.</span>' : '<span class="muted">No shop buys what this makes.</span>';
   const lq = realProfit(rid).outs.some(o => o.v && isLiquid(o.id)) && saleCont(); return `${lq ? `<span class="muted">Liquid sold in a ${esc(iname(lq[0]))} (${lq[1]} L, ×${lq[2]}). </span>` : ''}At shops: pay ≈ ${mixTxt(p.cost, p.costRM)}${p.estimated ? '*' : ''} · get ≈ ${mixTxt(p.rev, p.revRM)} · <b class="${p.profit >= 0 ? 'good' : 'bad'}">${profitTxt(p.profit)}</b>${p.costRM || p.revRM ? ` <small class="muted">(in OC value: ${netMix((p.rev - p.revRM) - (p.cost - p.costRM), p.revRM - p.costRM)})</small>` : ''}${p.hour != null ? ` · ${profitTxt(p.hour)}/h` : ''}`; };
 // What the same craft earns at other qualities (price scales with quality; only for outputs that can have a quality).
 const QTIERS = [0.5, 1, 1.5, 2];
