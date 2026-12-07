@@ -607,3 +607,20 @@ html{-webkit-tap-highlight-color:transparent}
 #dbDetail .tbl td.num, #dbDetail .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 .mk.ore{background:#f2b630;border-color:#e7e0cf;border-radius:50%}
+
+/* Live link */
+#live{position:absolute;left:12px;top:104px;max-width:min(360px,calc(100% - 24px));background:#1b1916ee;color:#ece4d4;border:1px solid #000;border-radius:3px;padding:10px 12px;font:0.8125rem 'IBM Plex Sans',sans-serif;z-index:5}
+#live .muted{color:#b9ae98;margin:6px 0 0}
+#live .lrow{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;align-items:center}
+#live .lrow .tool{min-height:32px;padding:5px 10px}
+#live label{display:flex;gap:5px;align-items:center;cursor:pointer}
+#live .lshops{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+#live .lshops li span{display:block;font-weight:600}
+#live .lshops small{color:#b9ae98}
+#live .lshops li.cl span{color:#e0877d}
+.tool.on{color:#6fd08a;border-color:#2c6b3f}
+html.screen header.top,html.screen #side,html.screen #detail,html.screen .tools,html.screen #hint{display:none!important}
+html.screen #frame{padding:0}
+html.screen #mapWrap{border:0;outline:0}
+html.screen .legend,html.screen #legend{display:none!important}
+html.screen #live{top:auto;bottom:12px}

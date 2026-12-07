@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 <link rel="stylesheet" href="v3.css?v=12">
 <meta name="theme-color" content="#101216">
 <link rel="manifest" href="manifest.webmanifest">
@@ -40,8 +40,10 @@
       <canvas id="map"></canvas>
       <div id="crumb"></div>
       <div id="floors"></div>
+      <div id="live" class="hidden" aria-live="polite"></div>
       <div class="tools">
         <button id="layersBtn" class="tool" aria-expanded="false">Layers ▾</button>
+        <button id="liveBtn" class="tool" title="Follow you in the game (needs the Loot Map mod)">Live</button>
         <button id="fitBtn" class="tool" title="Fit to view" aria-label="Fit map to view">⤢</button>
         <div id="layers" class="pop hidden">
           <h4>Readability</h4>
@@ -94,7 +96,7 @@
 </footer>
 <script src="data/index.js?v=8"></script>
 <script src="data/ore.js?v=1"></script>
-<script src="app.js?v=29"></script>
+<script src="app.js?v=30"></script>
 <script src="data/renters.js?v=1"></script>
 <script src="data/people.js?v=1"></script>
 <script src="data/tenup.js?v=1"></script>

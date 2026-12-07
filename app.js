@@ -531,6 +531,7 @@ function drawNow() {
     if (hov || s > (meta.outdoor ? 12 : 16)) label(f.name + (t ? ' (tenant)' : ''), x + r + 3, y, { font: '600 11px "IBM Plex Sans", sans-serif', bg: 'rgba(80,52,110,0.92)' });
     S._hits.push({ x, y, r: r + 3, f });
   }
+  drawLive();
   for (const [p, c] of [[S.hover && S.hover.p, '#241d14'], [S.sel != null ? d.points[S.sel] : null, '#b3261e']]) {
     if (!p) continue; const [x, y] = toScreen(p.x, p.z);
     ctx.strokeStyle = c; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r + 8, 0, 7); ctx.stroke();
@@ -811,6 +812,89 @@ const first = start && SC[start] ? start : 'open-sewer-bazaar';
 S.region = SC[first].group; renderTabs(); applyPref();
 openScene(first, !!start && !S.autoFit);
 window.addEventListener('hashchange', () => { const s = readHash(); if (s && s !== S.scene) openScene(s, true); });
+// ---------- Live link: follows the Loot Map mod running in the game on this computer ----------
+// The mod serves a read-only snapshot on 127.0.0.1 (scene, position, game clock). Nothing leaves your PC; this page only reads it.
+const LIVE = { on: false, d: null, ok: false, follow: true, center: false, port: 17871, timer: 0, tries: 0 };
+const SCREEN = /[?&]screen=1/.test(location.search);
+const WALK = 4;   // metres per second, a brisk walk; paths bend, so the straight-line distance is stretched a little
+const WDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const sceneSlugByName = Object.fromEntries(IDX.scenes.map(s => [s.scene, s.slug]));
+const liveSlug = () => (LIVE.d && LIVE.d.inGame) ? sceneSlugByName[LIVE.d.scene] || null : null;
+const vOpen = (v, d, h) => { if (!v.h || v.h.length < 7 || d < 0 || d > 6) return true; const o = v.h[d][0], c = v.h[d][1]; if (o === c) return false; return o > c ? (h >= o || h < c) : (h >= o && h < c); };
+function vHours(v, d, h) {
+  if (!v.h || v.h.length < 7 || d < 0 || d > 6) return { open: true, text: '' };
+  if (vOpen(v, d, h)) return { open: true, text: 'Open until ' + v.h[d][1] + ':00' };
+  for (let k = 0; k <= 7; k++) { const dd = (d + k) % 7, o = v.h[dd][0], c = v.h[dd][1]; if (o === c) continue; if (k === 0 && h >= o && o < c) continue; return { open: false, text: 'Closed · opens ' + (k === 0 ? 'today' : WDAYS[dd]) + ' ' + o + ':00' }; }
+  return { open: false, text: 'Closed' };
+}
+function liveShops() {   // shops of the area you are in, nearest first, with walking time and opening state
+  const D = furnDb(), d = LIVE.d, slug = liveSlug(); if (!D || !slug) return [];
+  return D.vendors.filter(v => v.sc === slug).map(v => {
+    const dist = Math.hypot(+v.x - d.x, +v.z - d.z) * 1.25, hr = vHours(v, d.weekDay, d.h);
+    return { v, dist, sec: Math.round(dist / WALK), open: hr.open, text: hr.text };
+  }).sort((a, b) => a.dist - b.dist);
+}
+function liveRender() {
+  const el = $('#live'); if (!el) return;
+  $('#liveBtn').classList.toggle('on', LIVE.on && LIVE.ok);
+  if (!LIVE.on) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  const d = LIVE.d; let h = '';
+  if (!LIVE.ok) {
+    h = `<b>Live link</b><p class="muted">${LIVE.tries > 2 ? 'Not finding the game yet.' : 'Connecting…'} It needs the game running with Loot Map 0.8.0 or newer. If your browser asks to allow access to devices on your local network, allow it.</p><div class="lrow"><button class="tool" data-live="off">Stop</button></div>`;
+  } else if (!d.inGame) {
+    h = `<b>● Live</b><p class="muted">Connected. Load a save to see yourself on the map.</p>`;
+  } else {
+    const sc = SC[liveSlug()], mm = String(Math.floor(d.m)).padStart(2, '0');
+    h = `<b>● Live</b> · ${esc(sc ? sc.name : d.scene)} · ${WDAYS[d.weekDay] || ''} ${d.h}:${mm}${d.paused ? ' · paused' : ''}`;
+    if (!SCREEN) h += `<div class="lrow"><label><input type="checkbox" id="liveFollow" ${LIVE.follow ? 'checked' : ''}> Follow my area</label><label><input type="checkbox" id="liveCenter" ${LIVE.center ? 'checked' : ''}> Keep me centred</label></div>`;
+    const shops = liveSlug() === S.scene ? liveShops().slice(0, SCREEN ? 4 : 6) : [];
+    if (shops.length) h += '<ul class="lshops">' + shops.map(x => `<li class="${x.open ? '' : 'cl'}"><span>${esc(x.v.n)}</span><small>${Math.round(x.dist)} m · ~${x.sec < 60 ? x.sec + ' s' : Math.round(x.sec / 60) + ' min'} · ${x.open ? 'open' : 'closed'}${x.text ? ' — ' + esc(x.text) : ''}</small></li>`).join('') + '</ul>';
+    if (!SCREEN) h += `<div class="lrow"><button class="tool" data-live="screen">Second screen window</button><button class="tool" data-live="off">Stop</button></div>`;
+  }
+  el.innerHTML = h;
+}
+function liveApply() {
+  const d = LIVE.d, slug = liveSlug(); if (!slug) return;
+  if (LIVE.follow && slug !== S.scene) { openScene(slug); return; }
+  if (slug !== S.scene || !S.data) return;
+  if (LIVE.follow && S.floors.length > 1) { const i = S.floors.findIndex(f => d.y >= f.lo && d.y <= f.hi); if (i >= 0 && i !== S.floor) { S.floor = i; renderFloors(); } }
+  if (LIVE.center || (SCREEN && LIVE.follow)) { S.view.cx = d.x; S.view.cz = d.z; S.autoFit = false; if (SCREEN && S.view.s < 8) S.view.s = 14; }
+}
+async function livePoll() {
+  if (!LIVE.on) return;
+  try {
+    const r = await fetch('http://127.0.0.1:' + LIVE.port + '/live', { cache: 'no-store' });
+    LIVE.d = await r.json(); LIVE.ok = true; LIVE.tries = 0; liveApply();
+  } catch (e) { LIVE.ok = false; LIVE.d = null; LIVE.tries++; }
+  liveRender(); draw();
+  LIVE.timer = setTimeout(livePoll, LIVE.ok ? 400 : 2500);
+}
+function liveSet(on) {
+  LIVE.on = on; clearTimeout(LIVE.timer); if (!on) { LIVE.d = null; LIVE.ok = false; draw(); } else { LIVE.tries = 0; furnDb(); livePoll(); }
+  try { localStorage.setItem('obs-live', on ? '1' : '0'); } catch (e) {}
+  liveRender();
+}
+function drawLive() {   // the "you are here" dot, and open / closed rings on the shops while connected
+  if (!LIVE.on || !LIVE.ok || liveSlug() !== S.scene) return;
+  const d = LIVE.d, s = S.view.s;
+  if (FDB) for (const v of FDB.vendors) {
+    if (v.sc !== S.scene) continue; const [x, y] = toScreen(+v.x, +v.z); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+    const o = vOpen(v, d.weekDay, d.h); ctx.strokeStyle = o ? '#1f8a3a' : '#b03a2e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.stroke();
+  }
+  const [x, y] = toScreen(d.x, d.z), a = (d.yaw || 0) * Math.PI / 180, r = s < 5 ? 7 : 9, pulse = 1 + 0.25 * Math.sin(performance.now() / 300);
+  ctx.fillStyle = 'rgba(40,120,255,0.22)'; ctx.beginPath(); ctx.arc(x, y, r * 2.2 * pulse, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2878ff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x + Math.sin(a) * (r + 9), y - Math.cos(a) * (r + 9)); ctx.lineTo(x + Math.sin(a + 2.5) * (r + 3), y - Math.cos(a + 2.5) * (r + 3)); ctx.lineTo(x + Math.sin(a - 2.5) * (r + 3), y - Math.cos(a - 2.5) * (r + 3)); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  requestAnimationFrame(() => { if (LIVE.on && LIVE.ok) draw(); });
+}
+$('#liveBtn').onclick = () => liveSet(!LIVE.on);
+$('#live').addEventListener('click', e => { const b = e.target.closest('[data-live]'); if (!b) return; if (b.dataset.live === 'off') liveSet(false); else if (b.dataset.live === 'screen') window.open(location.pathname + '?screen=1' + location.hash, 'lootmap-screen', 'popup,width=900,height=720'); });
+$('#live').addEventListener('change', e => { if (e.target.id === 'liveFollow') { LIVE.follow = e.target.checked; if (LIVE.follow) liveApply(); } if (e.target.id === 'liveCenter') { LIVE.center = e.target.checked; if (LIVE.center) liveApply(); draw(); } });
+if (SCREEN) { document.documentElement.classList.add('screen'); LIVE.center = true; setTimeout(() => liveSet(true), 0); }
+else { try { if (localStorage.getItem('obs-live') === '1') setTimeout(() => liveSet(true), 0); } catch (e) {} }
+
 // Used by the database pages (dbview.js) to jump to a scene, optionally with a search.
 window.OBS_MAP = { show(slug, q, focus) {
   S.pendingShop = focus || null;

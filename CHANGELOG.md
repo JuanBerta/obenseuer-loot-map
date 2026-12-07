@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Live link** (needs Loot Map 0.8.0): the website can follow you in the game. Press Live on the map: a blue "you are here" dot with your facing direction, the map switches to the area you walk into, the nearest shops show distance, estimated walking time and open/closed by the game clock (green and red rings on the map), and "Second screen window" opens a map-only window to keep on another monitor. The mod serves a read-only snapshot on 127.0.0.1 only; nothing is sent over the internet. Can be turned off in the mod's config ([Live] Enabled).
+
 - **Ore and rock layer** on the map (Layers → Ore and rock): every pickaxe node read from the game files, coloured by kind (iron, asbestos, gold, limestone, fatberg, rock pile), with counts per area and a tooltip. 4,267 iron, 1,260 asbestos and 20 gold nodes in the mines alone. Data from `tools/extract_ore.py`.
 
 - **Recipe table** (Database → Recipe table): every recipe in one sortable table with fail chance, time, cost, revenue, profit and profit per hour at real shop prices and your skill levels. Search, filter by skill, "only what my levels allow", "only what shops buy", "only workstations I own", and pick the workstation per row.
