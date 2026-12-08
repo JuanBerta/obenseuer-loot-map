@@ -1,0 +1,430 @@
+400|Möbel im Angebot · {}
+401|Möbel, die du kaufen kannst: {}
+402|Generatoren
+403|Besorge dir diese
+404|Erhält
+405|Macht high
+406|Gibt dir Energie
+407|Globaler Multiplikator
+408|Hineingehen
+409|Verstanden
+410|Verstanden 
+411|Anbauplätze
+412|Feilschen
+413|Feilschstufe
+414|Stufe von Feilschen, Schleichen und Plündern nach XP: 1000 XP sind eine Stufe, von Stufe 1 bis Stufe 10 (9000 XP). Frische Zahlen: die erste Aktion eines Spieltags, nicht betrunken. Wertvolle oder schwierige Dinge zahlen bis zum Dreifachen der Basis.
+415|Schwerere Schlösser zahlen mehr
+416|Hat einen Bauplan
+417|Hat Qualität
+418|Hoher Kontrast
+419|Höchste Fehlschlagchance
+420|Höchste Stufe
+421|Höchste nötige Fertigkeitsstufe
+422|Höchste Stufe, die jeder Handwerker baut, pro Kategorie. Ein Strich bedeutet, dass dieser Handwerker keine Stufe davon bauen kann.
+423|Jedes {} hervorheben
+424|Uhrzeit deines Einkaufs
+425|Stunden pro Tag
+426|Betriebsstunden pro Tag
+427|Haushalt
+428|Wie weit Zutaten zerlegt werden
+429|Wie schnell deine Fertigkeiten mit dem Skills Pack und den Fertigkeits-Mods steigen: Stelle ihre XP-Werte ein (oder lade sie aus dem Spiel oder den Konfigurationsdateien) und sieh, wie viele Aktionen eine Stufe ergeben.
+430|So funktioniert es
+431|Wie viele
+432|Wie viele Orte pro Gegenstand angezeigt werden
+433|Wie viele Läden besucht werden
+434|Wie viel Strom deine Maschinen ziehen und wie viele Generatoren du brauchst
+435|Wie der Laden für jede Zutat gewählt wird
+436|So stellst du es her · {}
+437|Verwendung
+438|So funktioniert das Waschen
+439|ID {} · {} OC · stapelt bis {}{}{}{}
+440|Leerlaufverbrauch
+441|Bonus im Rausch
+442|In einem Kühlschrank
+443|In einer Packung
+444|In Behältern
+445|Öffne im Spiel das Loot-Map-Panel und drücke „Liste von der Website einfügen“: Die Mod zeigt, was du noch brauchst und wo du es findest.
+446|Spielkarte
+447|Rezepte mit einer Zutat einbeziehen, die kein Laden verkauft
+448|Den Gefängnisladen einbeziehen
+449|Zutaten
+450|Zutaten ≈ {} OC · wert ≈ {} OC ·
+451|In bei einem Laden gekauften Packungen - {}
+452|Im Gefängnis des Mietshauses. Hineinzugehen ist Hausfriedensbruch: Du wirst verhaftet, bekommst deine Gegenstände zurück und kannst hier an den Ladenbesitzer verkaufen, bevor du hinausgehst. Einkaufslisten und Handelsrouten überspringen diesen Laden, außer du setzt den Haken bei „Gefängnisladen einbeziehen“.
+453|Integritätsverlust
+454|Inventar geladen.
+455|Es ist von Anfang an da.
+456|Es muss für diesen Gegenstand gemacht sein.
+457|Erscheint erst nach einem Ereignis.
+458|Gegenstand Nr. {}
+459|Aufsammelstelle für Gegenstände
+460|Gegenstandsplätze
+461|Zu waschender Gegenstand
+462|Gegenstandswert
+463|Gegenstände
+464|Gegenstände in {}
+465|Mitzubringende Gegenstände
+466|Mich zentriert halten
+467|Den Stimmungsvorteil von Essen und Trinken behalten
+468|Leiter – führt von hier hinauf oder hinunter
+469|Orientierungspunkt auf der Spielkarte
+470|Orientierungspunkte
+471|Größere Kartenmarker und Beschriftungen
+472|Größerer Text
+473|Letzte Seite
+474|Ebenen ▾
+475|Gelernt durch
+476|Gelernt aus
+477|Stufe {}
+478|Levelguide
+479|Helles Design
+480|Lässt jeden Behälter, Laden und jede Werkbank aufleuchten, die eines von {} haben, beginnend mit dem Ort mit den meisten.
+481|Link kopiert
+482|Flüssigkeit pro Ansatz
+483|Flüssigkeit verkauft in {} ({} L, ×{}).
+484|Flüssigkeiten, die eine Flasche fassen kann
+485|Flüssigkeiten in: bester Behälter
+486|Flüssigkeiten in: reine Liter
+487|Flüssigkeiten in: {}
+488|Flüssigkeiten, mit denen es Flaschen füllen kann
+489|Flüssigkeiten bringen je nach Behälter mehr oder weniger. Ein Laden zahlt für den ganzen gefüllten Behälter.
+490|Live
+491|Live aus dem Spiel.
+492|Live-Link
+493|Globals.tnmt laden
+494|Konfigurationsdateien laden…
+495|Aus einem Spielstand laden
+496|Inventar laden
+497|Belade die Maschine mit mehreren verschiedenen gestohlenen Gegenständen: Sie macht für jeden eine Wäsche, und jede braucht ihr eigenes Pulver.
+498|Lade deinen Spielstand, um einzutragen, was du schon hast und was jeder Handwerker für dich hält. Wähle
+499|{} geladen - {} Arten von Gegenständen.
+500|{} geladen · {}
+501|Geladen:
+502|Wird geladen...
+503|Abgeschlossen{}
+504|Lockpick Learning
+505|Dietrich, gesehen
+506|Dietrich, unbemerkt, leichtes Schloss
+507|Dietrich, unbemerkt, schweres Schloss
+508|Schlösser knacken:
+509|In einen Ort hineinschauen
+510|Beute
+511|Loot Map
+512|Beuteranking
+513|Senkt SMV
+514|Senkt Depression
+515|Niedrigster und höchster
+516|Niedrigster und höchster Gewinn
+517|Niedrigste Fehlschlagchance
+518|Nur niedrigster Preis
+519|Niedrigste nötige Fertigkeitsstufe
+520|Liegt herum
+521|Liegt in der Welt herum · {}
+522|Maschine
+523|Hergestellt von
+524|Stellt keine Ansprüche.
+525|Macht dich schmutzig
+526|Macht dich hungriger
+527|Macht dich durstiger
+528|Macht dich müde
+529|Materialien
+530|Materialien für jede Stufe
+531|Materialien für jede Stufe 
+532|Materialien für {} Herstellung{}
+533|Höchstpreis (OC)
+534|Höchstqualität
+535|Höchstpreis in OC (1 RM = 10 OC)
+536|Mindestqualität
+537|Mindeststärke
+538|Baue es mit einer Spitzhacke ab (Fertigkeit Bergbau) · {}{} solche Stellen in diesem Gebiet{} — klicke für Details
+539|Baue es mit einer Spitzhacke ab (Fertigkeit Bergbau).
+540|Minen
+541|Minenkarte
+542|Mindestqualität
+543|Mindeststärke
+544|Bergbau und Holzfällen
+545|Bergbau und Holzfällen: {} Stufen pro Schlag, also etwa
+546|Mod-Fertigkeiten ändern die Rezeptqualität nicht; sie werden zur Information gezeigt (Plündern, Feilschen, Schleichen, Betrug und Holzfällen kommen aus dem Skills Pack).
+547|Modifikatoren: {}
+548|Mods
+549|Gezählte Mods: {} (ändere sie auf der Seite Deine Fertigkeiten).
+550|Mods, die Preise oder Herstellung ändern, werden im Gewinn auf Rezeptseiten und in Was herstellen eingerechnet. Beim Laden deines Spielstands unten werden die gefundenen angehakt; du kannst sie auch von Hand anhaken. Die Einkaufsliste und die Ladenseiten zeigen weiter die spieleigenen Preise.
+551|Geld
+552|Gewonnene Stimmung pro Nährwertpunkt, die beste Nutzung des Vorteils, der sich jeden Tag erholen kann.
+553|Meiste Rezepte zuerst
+554|Zuverlässigster Bestand
+555|Wertvollste Rezepte
+556|Durch ein Szenenrelais in Wohnung {} eingezogen
+557|Zieht ein
+558|Zieht in deine Wohnungen ein
+559|Multipliziert jeden Fertigkeitsgewinn
+560|Multipliziert die Bestechungs-XP des Spiels für jeden Versuch
+561|Pilzsucht
+562|Meine Liste
+563|Name der neuen Liste
+564|Braucht für jeden Gegenstand, den du ihm verkaufst, ein Echtheitszertifikat.
+565|Braucht Strom
+566|Neue Liste
+567|Neuer Name für diese Liste
+568|Weiter ›
+569|Kein Buch lehrt es und keine Rezeptkarte liegt in der Welt. Das Spiel gibt es auf andere Weise her (ein Dialog, Post), was in diesen Daten noch nicht steht.
+570|Kein Handwerker baut das
+571|Kein Handwerker baut:
+572|Keine Geschirrspüler-Daten gefunden.
+573|Noch kein Spiel-Update verglichen.
+574|Noch kein Inventar geladen.
+575|Keine Stufe nötig
+576|Hier keine Beutebehälter.
+577|Kein Preis (nicht verkauft)
+578|Keine Qualität
+579|Kein Qualitäts-Tag: Alle diese sind gleich, daher ändern sich Preis und Effekte nie.
+580|Keine zufällige Beute
+581|Kein Rezept stellt ein Zertifikat dafür her.
+582|Keine Rezepte gelistet.
+583|Keine Rezepte.
+584|Kein Laden kauft, was das herstellt.
+585|Kein Laden kauft: {}
+586|Kein Laden verkauft dieses Teil und kein Bauplan stellt es in den Spieldaten her. Du bekommst es anders (eine Belohnung, eine Quest oder es liegt schon irgendwo); die Daten sagen nicht, wie.
+587|Kein Laden verkauft dieses Teil.
+588|Keine Werkbank in den Daten hat diese Modifikatoren, daher werden alle Werkbänke des Typs gelistet.
+589|Keine Werkbank und kein Möbelstück mit diesem Werkbanktyp gefunden.
+590|Niemandem gehört es, also ist es kein Diebstahl.
+591|Keines davon ist in einem platzierten Behälter.
+592|Keine.
+593|Nicht mit Loiste Interactive verbunden. Kartengrafik, Symbole und Daten stammen aus den Spieldateien
+594|Das Spiel wird noch nicht gefunden.
+595|Das Spiel wird noch nicht gefunden. Es muss laufen, mit Loot Map 0.8.7 oder neuer.
+596|Nicht gefunden
+597|In keinem platzierten Behälter.
+598|Gehört niemandem.
+599|Nicht erkannt: {}.
+600|In keinem Laden der Karte verkauft · {}
+601|Noch nichts hinzugefügt.
+602|Hier ist noch nichts.
+603|Hier ist noch nichts. Öffne ein Rezept oder das Feld „So stellst du es her“ bei einem Gegenstand und drücke „+ Einkaufsliste“. Die Liste addiert jede Zutat, einschließlich dessen, was man zum Herstellen der Zutaten braucht, und sagt dir, wo du es findest. Sie wird nur in diesem Browser gespeichert.
+604|Nichts in den Spieldaten erzeugt es: kein Laden, kein Rezept, kein platzierter Behälter.
+605|Nichts passt zu {}. Versuche ein kürzeres Wort wie „Tape“ oder „Batterie“.
+606|Nichts passt.
+607|Nichts passt. Schalte „Nur Dinge, die man kaufen kann“ aus, um Speisen einzubeziehen, die du findest oder herstellst.
+608|Nichts Profitables auf deinen Stufen{}. Steigere eine Fertigkeit auf der Seite Deine Fertigkeiten oder lade dort einen Spielstand.
+609|Nichts zu kaufen.
+610|Nichts innerhalb von drei Stufen schlägt, was du schon herstellen kannst.
+611|Noch nichts.
+612|Anzahl der Herstellungen (1 bis {})
+613|Nährwert pro Tag
+614|Obenseuer Coins
+615|Obenseuer Loot Map
+616|Obenseuer Loot Map · {}
+617|Obenseuer-Viewer
+618|Aus = die spieleigene Rezept-XP
+619|An einem Baum oder Stamm, der noch Holz hat
+620|Bei Fehlschlag {} %
+621|Auf der Spielkarte
+622|Auf der Liste
+623|Zusätzlich zur Menge des Spiels
+624|Eine Herstellung weniger
+625|Eine Herstellung mehr
+626|Eine Zutat fehlt - {}
+627|Ändert nur die XP auf Rezeptseiten und im Levelguide.
+628|Nur Rezepte zählen, die ich gelernt habe
+629|Nur frei zum Mitnehmen
+630|Nur Gegenstände, die einen deiner Werte ändern
+631|Nur Rezepte auf meinen Fertigkeitsstufen
+632|Nur Stehlen
+633|Nur die Besten
+634|Nur Dinge, die man in Läden kaufen kann
+635|Nur diese Fertigkeit
+636|Nur, was man weder finden noch kaufen kann
+637|Nur Werkbänke, die ich besitze{}
+638|Open Homes Company
+639|Auf der Karte öffnen
+640|Seite Verbrechen öffnen
+641|Möbelseite öffnen
+642|Mieterseite öffnen
+643|Werkbankseite öffnen
+644|Diesen Ort auf der Karte öffnen
+645|Geöffnet bis {}:00
+646|Dein Mietshaus auf der Karte öffnen
+647|{} in der Datenbank öffnen
+648|{} auf der Karte öffnen
+649|Öffnungszeiten: {}
+650|Dateien werden geöffnet…
+651|Optional. Nutzt den Live-Link der Mod Loot Map auf diesem Computer (nichts wird hochgeladen). Wenn dein Browser fragt, ob er auf Geräte in deinem lokalen Netzwerk zugreifen darf, erlaube es.
+652|Oder öffne im Spiel das Loot-Map-Fenster und drücke
+653|Erz und Fels (Spitzhacke)
+654|Erz und Fels zum Abbauen
+655|Erz und Fels · {} Stellen
+656|Erzader
+657|Weitere Spiel-Fertigkeiten
+658|Andere Orte zum Kaufen, wenn ein Laden geschlossen oder ausverkauft ist:
+659|Andere Orte zum Verkaufen, wenn ein Laden geschlossen ist:
+660|Andere Wege, es zu bekommen (ein Dialog, Post), stehen noch nicht in diesen Daten.
+661|Draußen
+662|Gehört {}. Wenn dich jemand sieht, ist es ein Verbrechen.
+663|Besessen{}
+664|Besessen{} — seine Gegenstände zu nehmen zählt als Stehlen
+665|Besitz
+666|Seitenzahl
+667|Seite: {} Was sieht falsch aus?
+668|Füge das Inventar hier ein (es beginnt mit OBS-INV1:)
+669|Füge dein Inventar aus der Mod ein und sieh, welche Rezepte du jetzt herstellen kannst und welche nur eine Zutat entfernt sind.
+670|Patch-Änderungen
+671|Mit OC zahlen
+672|Mit RM zahlen
+673|Zahlt keine Miete.
+674|Personen und Mieter
+675|Pro Stunde
+676|Pro Spieltag
+677|Pro Seite
+678|Person ·
+679|Wählen
+680|Wähle links ein Material, um zu sehen, wo man es findet, wer es verkauft und wie man es herstellt.
+681|Wähle einen Gegenstand, um Zeit und Chance für eine Wäsche zu sehen.
+682|Gegenstand wählen…
+683|Wähle die gewünschten Verbesserungen des Mietshauses und sieh Geld, Materialien und Bauzeit, die sie kosten.
+684|Wähle die gewünschte Stufe für jede Kategorie. Die Kosten sind die des Spiels, pro Stufe, und Materialien werden zum günstigsten Laden bewertet, der sie verkauft.
+685|Aufheben
+686|Aufsammelstelle
+687|Aufsammelstellen
+688|Ort
+689|Von Hand platziert, nicht aus einem Behälter ausgewürfelt.{}{}
+690|Hier platziert, wenn die Szene lädt. Leute laufen herum, das ist also, wo sie starten, nicht, wo sie immer sind.
+691|Orte
+692|Ortsliste
+693|Orte pro Gegenstand
+694|Orte mit einem Händler
+695|Herstellung planen: Kosten, Läden und Zeit
+696|Planen für
+697|Pflanzgefäß / Anbauplatz
+698|Eine Feldfrucht oder Samen zu pflanzen ergibt dieselbe Qualität: Das Spiel legt sie bei der Ernte aus deiner Fertigkeit und dem Pflanzgefäß fest und nutzt nicht die Qualität dessen, was du pflanzt.
+699|Für dich eingeschenkt
+700|Schenkt ein · {}
+701|Strom-Planer
+702|Stromart
+703|Stromverbrauch
+704|Preis
+705|Preis und Verfügbarkeit
+706|Preis nach Qualität
+707|Preis ↓
+708|Preis:
+709|Preis: hoch bis niedrig
+710|Preis: niedrig bis hoch
+711|Drucken
+712|Gewinn
+713|Gewinn / Stunde
+714|Gewinn nach Qualität
+715|Der Gewinn gilt nach der Fehlschlagchance und dem, was Läden für die Qualität zahlen, die deine Fertigkeit ergibt. ~ bedeutet, dass eine Zutat in keinem Laden verkauft wird (ihr Grundwert wird verwendet). Rezepte unter einer Minute fehlen in den Listen pro Stunde. Läden zahlen einen festen Preis, daher wird das Verkaufen vieler Stücke auf einmal nicht modelliert; sieh im Rezept nach, welche Läden es kaufen.
+716|Qualität
+717|Qualitätsänderungen
+718|Qualität der Zutaten {}
+719|Qualität deiner Zutaten {}
+720|Qualitäts-Tag
+721|Qualität {}
+722|Qualität {}+
+723|Qualität {}{}
+724|Menge
+725|Löscht den Durst
+726|Erhöht SMV
+727|Erhöht Depression
+728|Zufällig
+729|Seltene Beute
+730|Seltener Wurf
+731|Lesen
+732|Aus den Spieldateien gelesen. Die Ausrüstungsqualität multipliziert die Qualität deiner Herstellung und senkt die Fehlschlagchance.
+733|{} Einstellungen aus {} Datei{} gelesen.
+734|Lesbarkeit
+735|Lesen lehrt alle davon.
+736|Lesen lehrt {} davon zufällig (bevorzugt solche, die du noch nicht kennst).
+737|Zuletzt angesehen
+738|Rezept
+739|Rezept Nr. {} · {}
+740|Rezeptname=Stufe, getrennt durch ; (Gin=4;Gekochtes Ei=1)
+741|Rezept nötig
+742|Rezepttabelle
+743|Rezept, das {} herstellt
+744|Rezepte
+745|Rezepte, die Materialien oder Möbel herstellen
+746|Rezepte bis zu drei Stufen über deiner, die pro Stunde mehr zahlen würden als dein bestes jetzt, bewertet auf der Stufe, die sie freischaltet.
+747|Rezepte, die du mit dem Mitgeführten herstellen kannst
+748|Rezepte, die du herstellen willst, mit allem, was du brauchst, und wo du es findest.
+749|Rezepte · {}
+750|Ablehnungs-XP-Faktor
+751|Erneuert durch
+752|Regionen
+753|Entfernen
+754|Aus der Liste entfernen
+755|{} entfernen
+756|Entfernt - {}
+757|Umbenennen
+758|Über ihr eigenes Gespräch vermietet, sobald du den Questgegenstand „Tenement blueprint“ hast. Daten geprüft gegen die
+759|Datenproblem melden
+760|Aus dem Spiel gemeldet: Der Dialog steht nicht in den Spieldateien, das lässt sich in den Daten also nicht prüfen.
+761|Zurücksetzen
+762|Alle auf 5 setzen
+763|Alle auf Standard zurücksetzen{}
+764|Filter zurücksetzen
+765|Füllt auf
+766|Reichste Orte
+767|Steinhaufen
+768|Dachgewächshaus
+769|Zeilen pro Seite
+770|Führe tools/build_db.py aus.
+771|SMV-Rate
+772|Sicherer Schlafplatz
+773|Gleicher Preis in der anderen Währung: {}
+774|Gleiches Rezept, gleiche Fehlschlagchance, andere Qualität. Höhere Fertigkeit und eine bessere Werkbank erhöhen sie.
+775|Sauna und Steg
+776|Saunaofen
+777|Spielstand geladen.
+778|Suchen
+779|Suche oben nach einem Gegenstand · klicke auf einen
+780|Gegenstände suchen
+781|Gegenstände suchen…
+782|Rezepte suchen
+783|Rezepte oder Produkte suchen
+784|Suchergebnisse
+785|{} suchen…
+786|Zweiter Effekt
+787|Zweites Bildschirmfenster
+788|Eine feste Liste verkaufen
+789|Aus einer Bestandsliste verkaufen
+790|Möbel verkaufen
+791|Gegenstände verkaufen
+792|Flüssigkeiten verkaufen in
+793|Verkaufen, was es herstellt
+794|Serviert in der Tasse, dem Glas oder der Flasche, in der es verkauft wird.
+795|Jedes Ziel auf die höchste Stufe setzen
+796|Stelle deine Stufen ein
+797|Teilen, wenn gesehen
+798|Geteilte Liste
+799|Haltbarkeit
+800|Ladenbad
+801|Ladentheke
+802|Ladenwände
+803|Einkaufsliste
+804|Einkauf am
+805|Läden werden wie oben eingestellt gewählt: Ein Laden mit fester Liste hat den Gegenstand immer, einer mit Bestandsliste nur meistens oder manchmal. Bester Preis für jedes Produkt. {}Gestohlene Waren und der genaue Tagesbestand werden ignoriert.
+806|Läden, die mit echtem Geld handeln, zeigen RM (1 RM = 10 OC); der Gewinn zählt sie mit ihrem OC-Wert. Echte Ladenpreise: Grundwert × Multiplikator des Ladens. {}{}Berücksichtigt die Fehlschlagchance von {} % auf deiner Stufe{} und die Qualität dessen, was du herstellst ({}, bei {}, hergestellt bei {}). Ignoriert die Qualität gekaufter Zutaten und was der Laden an diesem Tag führt.
+807|Läden, die es verkaufen
+808|Läden, die ein Zertifikat wollen
+809|Läden, Händler, Stände und Automaten in der Welt: was sie verkaufen und was sie von dir kaufen.
+810|Details anzeigen
+811|Jede Werkbank anzeigen
+812|Auf der Karte zeigen
+813|Ortsliste anzeigen
+814|Besten Käufer zeigen
+815|Günstigsten Laden zeigen
+816|Den Laden zeigen
+817|Auf der Karte zeigen, wo
+818|{} weitere anzeigen
+819|Zeigt die 60 mit dem besten Gewinn.
+820|Im Spiel angezeigt als: {}
+821|Fertigkeit
+822|Fertigkeit (dann höchste Stufe)
+823|Fertigkeits-XP
+824|Fertigkeits-XP pro Herstellung
+825|Fertigkeits-Levelguide
+826|Skills Pack: XP Tiers
+827|Fertigkeiten aus Mods
+828|Fertigkeiten, die die Rezepte verlangen. Die Stufe ist die, die das Rezept braucht; stelle deine auf der Seite Deine Fertigkeiten ein, um zu sehen, welche zu niedrig sind.
+829|Fertigkeiten mit eigener XP

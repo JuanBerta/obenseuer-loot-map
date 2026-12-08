@@ -1,0 +1,420 @@
+830|Zur Suche springen
+831|Verlangsamt SMV
+832|Rauchsucht
+833|Verkauft von {} · {} · {}
+834|Verkauft von · {}
+835|In Läden verkauft
+836|Einige der Gegenstände dieser Gruppe
+837|Verkauft manchmal
+838|Sortieren
+839|Sortieren nach
+840|Sortiert nach
+841|Spezialeffekt
+842|Beschleunigt SMV
+843|Verdirbt zu
+844|Treppe – führt von hier hinauf oder hinunter
+845|Beginnt in Wohnung {}
+846|Werkbank
+847|Werkbank muss sein
+848|Werkbanktyp {}{}{}. {}Wähle die, die du benutzt: Erfolgschance und Gewinn richten sich danach.
+849|Werte
+850|Bestandsliste „{}“.
+851|Bestandslisten und Beutetabellen
+852|Bestand · manchmal
+853|Bestand · meistens
+854|Halt
+855|Halte
+856|Stoppt Blutung
+857|Straßen und Außenbereiche
+858|Stärkster Effekt zuerst
+859|Mitgeführtes abziehen
+860|Erfolg und Fehlschlag zahlen unterschiedlich
+861|Erfolgs-Multiplikator
+862|Zusammenfassung
+863|Zusammenfassung 
+864|Zu Englisch wechseln
+865|Meine Fertigkeitsstufen aus dem Spiel synchronisieren
+866|Dein Inventar aus dem Spiel synchronisieren
+867|{} aus dem Spiel synchronisieren
+868|Tabellenansicht
+869|Davon zu nehmen zählt als Stehlen
+870|Gegenstände daraus zu nehmen zählt als Stehlen.
+871|Ziel für {} in Wohnung {}
+872|Zielstufe von {}
+873|Lehrt Rezepte · {}
+874|Mieter, an den du vermieten kannst ·
+875|Mieter
+876|Mietshaus
+877|Karte von Mietshaus und Basar
+878|Tenement Customization
+879|Tenement Resource
+880|Mietshauskosten
+881|Mietshauskosten-Rechner
+882|Strom im Mietshaus
+883|Heizraum des Mietshauses
+884|Installation des Mietshauses
+885|Verbesserungen des Mietshauses
+886|Das ist kein Inventar aus der Mod.
+887|Der Wert der Wohnung kommt zu dieser Grundmiete hinzu.
+888|Die durchschnittliche Qualität der Zutaten, die eine haben, multipliziert die Qualität deiner Herstellung
+889|Der Bauplan
+890|Die schnellsten und günstigsten Rezepte, um jede Herstellungsfertigkeit zu steigern.
+891|Die schnellsten und günstigsten Wege, eine Herstellungsfertigkeit zu steigern
+892|Die Datei konnte nicht gelesen werden (das Telefon meldet {}). Versuche, sie erneut aufs Telefon zu kopieren.
+893|Die Datei wirkt abgeschnitten: Das Telefon meldet {}, aber nur {} ließen sich lesen und sie endet mittendrin. Eine vollständige Globals.tnmt hat meist ein paar MB, sie wurde also wohl nicht vollständig aufs Telefon kopiert: Sende sie erneut und warte, bis die Übertragung fertig ist.
+894|Beim ersten Öffnen jeden Tag
+895|Das Spiel mittelt die Qualität der Zutaten, die eine haben (Feldfrüchte, Maische, Wein), und multipliziert damit, was du herstellst. Samen und andere einfache Gegenstände zählen nicht.
+896|Das Spiel begrenzt Fertigkeiten auf 10. Deine Stufen werden nur in diesem Browser gespeichert.
+897|Die Spieldateien enthalten {} Knoten an genau dieser Stelle, das ist also ein Cluster.
+898|Das Spiel gibt 0,005 pro Schlag
+899|Die spieleigenen Fertigkeiten, verändert durch die Mods
+900|Das Telefon lieferte eine leere Datei (0 Byte). Kopiere den Spielstand zuerst aufs Telefon (lade ihn vollständig herunter, öffne ihn nicht aus einer Cloud-Vorschau) und wähle ihn dann erneut.
+901|Die Teile, die er verkauft.
+902|Die Verkäufe berücksichtigen deine Fertigkeit, die Qualität und die fehlgeschlagenen Herstellungen.
+903|Der Spielstand-Leser wurde nicht geladen. Lade die Seite neu.
+904|Die Läden, die das kaufen, wollen ein Echtheitszertifikat, und du hast das Fälschungsrezept dafür nicht gelernt (laut deinem Spielstand). Entferne den Haken bei „Nur Rezepte zählen, die ich gelernt habe“ unter Deine Fertigkeiten, um den Gewinn trotzdem zu sehen.
+905|Die Mieter, die das Spiel für deine Wohnungen anbieten kann: wer mit ihnen einzieht, welche Wohnungsgrößen sie akzeptieren, ihre Grundmiete pro Mietzeitraum und was sie vor dem Einzug verlangen.
+906|Der ganze Stapel eines Gegenstands wird auf einmal gewaschen
+907|Die Werkbank legt eine Ausrüstungsqualität fest, die die Qualität deiner Herstellung multipliziert und die Fehlschlagchance ändert
+908|Diebstahl, gesehen
+909|Diebstahl, unbemerkt, billiger Gegenstand
+910|Diebstahl, unbemerkt, wertvoller Gegenstand
+911|Diese Läden verkaufen Packungen (wie einen Müllballen), die beim Kauf zufällig gefüllt werden. {} kann darin sein.
+912|Sie sind
+913|Dinge in den Spieldaten, die falsch oder inkonsistent aussehen. Manche sind vielleicht Absicht.
+914|Dieser Eintrag ist nicht in den aktuellen Daten.
+915|Diese Datei enthält keine Mietshausdaten. Wähle Globals.tnmt aus einem Spielstand-Ordner.
+916|Dieser Gegenstand
+917|Diese Fertigkeit ist am Maximum.
+918|Multiplikator Stufe 1
+919|Multiplikator Stufe 2
+920|Multiplikator Stufe 3
+921|Multiplikator Stufe 4
+922|Stufengrenzen
+923|Stufen-Überschreibungen
+924|Stufen für Rezepte
+925|Zeit
+926|Die Zeit beträgt {} s pro OC des Gegenstandswerts (mindestens {}, höchstens {}). Die Fehlschlagchance ist der Gegenstandswert mal eine Rate pro OC, höchstens 99 %.
+927|Zeitgesteuerte Aufgaben
+928|Mal die XP des Spiels
+929|Um das herzustellen, brauchst du
+930|Zu finden, nicht zu kaufen (aus Kosten und Route ausgelassen): {}
+931|Um alle {} Nährwert pro Tag mit vollem Vorteil aus Speisen zu ziehen, brauchst du etwa {} verschiedene. Mit weniger, oder wenn anderes Essen die Lücke füllt (Essen ohne Stimmungseffekt zählt nicht), bekommst du trotzdem das meiste, solange keine einzelne Speise über ihren Anteil hinaus gegessen wird.
+932|Zusammen: etwa {} Nährwert und {} Stimmungspunkte pro Tag mit vollem Vorteil.
+933|Gesamt
+934|Gesamtverbrauch
+935|In Läden handeln
+936|Handelsroute
+937|Handel: Gewinn, Läden zum Verkaufen
+938|Baumreste
+939|Baumreste (Axt)
+940|Baumreste · {}
+941|Hausfriedensbruch-XP-Grenze pro Gebiet
+942|Karte wird entfaltet…
+943|Inoffizielles Fanprojekt
+944|Unbemerkt an einem Ort, den du nicht betreten darfst
+945|Bis Stufe {}
+946|Verbesserungsplätze
+947|Verbesserungen
+948|Verwende eine ganze Zahl wie 5 (keine Dezimalstellen oder Vorzeichen).
+949|Verwende eine ganze Zahl.
+950|Nur Ziffern verwenden.
+951|Nur Ziffern: eine ganze Zahl von 1 bis {}.
+952|Verwendet in
+953|Verwendet in · {}
+954|Verwendet in, als Teil einer Gruppe · {}
+955|Mit deinen Fertigkeitsstufen (eine unberührte Fertigkeit zählt als Stufe 5) und echten Ladenpreisen
+956|Meistens
+957|Verkauft meistens
+958|Wertvolle Dinge zahlen bis zum Dreifachen
+959|Wert
+960|Werte sind die Grundwerte der Gegenstände in OC, die Waschzeit und Fehlschlagchance nutzen; was ein Laden zahlt, weicht ab. Wert gesamt = Wert mal größter Stapel. Pro Stunde = was ein voller Stapel pro Stunde Waschen wert ist, einschließlich der fehlgeschlagenen Wäschen, die wiederholt werden müssen. Die Fehlschlagchance nutzt deine Stufe in Reinigen und keine Werkbankqualität (Geschirrspüler haben keine).
+961|Verkaufsautomaten
+962|Händler
+963|Version {} bis {}{}
+964|Wasche große Stapel billiger Gegenstände: Zeit und Fehlschlagchance folgen dem Preis eines Gegenstands, 99 billige Gegenstände kosten also dieselbe Zeit und dasselbe Pulver wie 1.
+965|Wäsche-Rechner
+966|Wäscht den Besitzer von gestohlenen Gegenständen ab, damit sie nicht mehr als gestohlen zählen. Das Spiel macht für jeden eingelegten gestohlenen Gegenstand ein Rezept, es gibt also keine feste Rezeptliste.
+967|Wäschen für einen Stapel
+968|Waschen
+969|Gestohlene Gegenstände waschen
+970|Gestohlene Gegenstände waschen: wie die Geschirrspüler funktionieren, wie lange eine Wäsche dauert, die Chance zu scheitern und welche Gegenstände das Waschen lohnen.
+971|Wasserquelle
+972|Wege hinauf und hinunter · {}
+973|Schwächster Effekt zuerst
+974|Was ein zerbrochener Dietrich lehrt, als Anteil eines Erfolgs (das Spiel nutzt 0,2)
+975|Was kann ich jetzt herstellen
+976|Was sich im letzten Spiel-Update geändert hat: Gegenstände, Rezepte, Möbel und Läden.
+977|Was es kostet, jede Kategorie von einer Stufe zur anderen zu bringen, wer es baut und was man mitbringt
+978|Was der beste Laden für einen zahlt, nach Qualität. Die Qualität kommt von deiner Fertigkeit und Werkbank beim Herstellen.
+979|Wofür die Liste da ist
+980|Was herstellen
+981|Was du für Geld mit deinen Fertigkeiten herstellen solltest: die besten Rezepte nach Gewinn und nach Gewinn pro Stunde zu echten Ladenpreisen und welche Fertigkeitsstufen bessere freischalten würden.
+982|Beim Herstellen
+983|Wann es verdirbt
+984|Wenn er eine Flasche oder einen Kanister führt, kann dieser mit einer dieser Flüssigkeiten gefüllt sein.
+985|Wenn das Spiel aktualisiert wird, werden die Daten neu erstellt und mit der alten Version verglichen, und was hinzugefügt, entfernt oder geändert wurde (Gegenstände, Rezepte, Ladenpreise), wird hier gelistet.
+986|Bei Benutzung
+987|Wo die meiste und beste Beute liegt
+988|Wo die Stufen 2, 3 und 4 beginnen, als Anteil der Rezepte der Fertigkeit nach Wert
+989|Wo man die Gegenstände dieser Gruppe kauft
+990|Wo kaufen · {}
+991|Wo man die Zutaten findet
+992|Wo man sie bekommt
+993|Wo man es herstellt
+994|Wo verkaufen · {}
+995|Welche Speisen und Getränke deine Stimmung weiter heben und wie viele verschiedene du abwechseln solltest.
+996|Welche Gegenstände waschen
+997|Welche Orte die meiste Beute enthalten und was ein Ort enthält.
+998|In einer heißen Sauna
+999|An wen man sich wendet
+1000|Holzstapel, den du mit einer Axt zu Holz hacken kannst{}
+1001|Holzstapel, die du mit einer Axt hacken kannst{}.
+1002|Werkbank
+1003|Werkbank für {}
+1004|Werkbank: {}{}
+1005|Werkbänke
+1006|Werkbänke und Möbel
+1007|Werkbänke (die für jedes Rezept gewählte):
+1008|Werkbänke auf der Karte: {}
+1009|Passende Werkbänke
+1010|Schlechtester: der teuerste Laden für die Zutaten, der am schlechtesten zahlende für das Hergestellte. Bester: der günstigste Laden und der beste Käufer. Die Qualität reicht im Spiel von 0,05 bis 2.
+1011|Steigern lohnt sich
+1012|XP Tiers (Skills Pack)
+1013|XP hängt vom Ergebnis ab
+1014|XP-Faktor
+1015|XP-Multiplikator
+1016|XP pro Axthieb
+1017|XP pro Stufe
+1018|XP pro Dietrich
+1019|XP pro Diebstahl
+1020|XP pro Handel
+1021|XP pro Müllbehälter
+1022|XP pro Minute Hausfriedensbruch
+1023|XP pro erhaltenem Holz
+1024|XP-Einstellungen
+1025|XP-Einstellungen des Skills Pack und der Fertigkeits-Mods und was sie für das Leveln bedeuten
+1026|Du bist Stufe
+1027|Du kannst verhaftet werden, wenn man dich hier schlafend erwischt.
+1028|Du kannst jetzt herstellen - {}
+1029|Hier kannst du schlafen
+1030|Hier kannst du schlafen.
+1031|Du stellst es an einer Möbelwerkbank her, sobald du seinen Bauplan hast. Baupläne sind Aufsammelobjekte, die an {} Spawn-Punkten in {} Orten auftauchen{}. Welchen du findest, ist zufällig und jeder kann nur einmal gefunden werden; die Startgruppe kommt zuerst.
+1032|Du hast
+1033|Du hast dieses Rezept gelernt
+1034|Du hast dieses Rezept noch nicht gelernt
+1035|Du musst dieses Rezept aus einem Buch gelernt haben
+1036|Du willst
+1037|Du wirst es finden, nicht kaufen: Es bleibt aus den Kosten und der Einkaufsroute heraus
+1038|Du stellst her
+1039|Du brauchst
+1040|Deine Tagesbedürfnisse
+1041|Deine Stufe in jeder Herstellungsfertigkeit, damit Rezepte die Qualität (und den Preis) dessen zeigen können, was du herstellen würdest.
+1042|Dein Spielstand listet {} gelernte Rezepte. Wenn angehakt, zählen Läden, die ein Echtheitszertifikat wollen, nur die Fälschungsrezepte, die du kennst ({}), und die Rezepttabelle kann ausblenden, was du noch nicht herstellen kannst.
+1043|Deine Fertigkeiten
+1044|Dein Mietshaus
+1045|Dein {} ({}) liegt unter dem Minimum dieses Rezepts ({}): Es scheitert fast immer.
+1046|Deine Stufe in {}
+1047|Deine Stufe in {}: bestimmt die Qualität deiner Herstellung, und die bestimmt, was Läden zahlen
+1048|ein Anwohner
+1049|ein Spielstand
+1050|etwa 186 bei Standard-Schwierigkeit: 10 pro Stunde wach, ein Drittel davon im Schlaf
+1051|etwa 280: 15 pro Stunde wach
+1052|etwa {} OC je, {} OC insgesamt
+1053|etwa {} im Durchschnitt
+1054|nach jedem Spiel-Patch.
+1055|alle Wohnungen
+1056|immer vorrätig
+1057|und {} weitere
+1058|und {} weitere Orte.
+1059|und {} weitere Läden{}
+1060|jeder Tag (Öffnungszeiten ignorieren)
+1061|jede Stufe
+1062|beliebige Zahl
+1063|beliebiger von {} Gegenständen
+1064|jedes Stück dieser Art
+1065|jeder gestohlene Gegenstand
+1066|jede Werkbank
+1067|beliebiges {}
+1068|erscheint nach einem Ereignis
+1069|als Gruppe
+1070|als Flüssigkeit
+1071|wie oben
+1072|bei 65 % Fehlschlagchance bringt ein Erfolg etwa {} Stufen ({} Versuche pro Stufe) und eine Ablehnung {} ({}).
+1073|am {}
+1074|bei deinem Reinigen {}
+1075|bei {}
+1076|blockiert
+1077|gekauft von
+1078|gekauft bei {}{}, zufällig gefüllt
+1079|Kiste, um zu sehen, was sie ausgeben kann.
+1080|bring {}
+1081|alles kaufen
+1082|nach deiner Fertigkeit, der Werkbank und den Zutaten
+1083|von {}
+1084|billiger Gegenstand
+1085|kommt zurück, kaufe es also einmal
+1086|häufiger und seltener Drop
+1087|häufiger Drop
+1088|Behältertyp
+1089|kostet {} OC
+1090|konnte nicht gelesen werden.
+1091|zählt als {}, Rezepte, die die Gruppe verlangen, akzeptieren es also
+1092|herstellen
+1093|Herstellung{}{}
+1094|Standard {}
+1095|Depression
+1096|verdirbt nicht
+1097|Tür, um hineinzugehen · klicke auf eine
+1098|Getränke mit Alkohol
+1099|leichtes Schloss
+1100|Aufzugshalte
+1101|jeden Tag
+1102|jeder Weg
+1103|alle {} Stunden
+1104|außer {}
+1105|scheitert zu {} % pro OC Gegenstandswert{}
+1106|es finden
+1107|einen Möbelbauplan fertigstellen
+1108|beim ersten Öffnen an diesem Tag
+1109|fest: ändert sich nie
+1110|Stockwerk {}{}{}
+1111|Essen ×{}, Alkohol ×{}, +{} % pro Stufe für {}; Meisterwerk ab Stufe {}; +{} % Ausbeute und {} % Zutatenersparnis pro Stufe{}
+1112|für diese Fertigkeit
+1113|dafür, was gewaschen werden soll.
+1114|zu finden in
+1115|in deinem Spielstand gefunden
+1116|kostenlose Quelle →
+1117|frei zum Mitnehmen
+1118|frisch für
+1119|aus einem Spielstand-Slot (und
+1120|aus dem Charakterordner, wenn du Woodcutting nutzt). Alles wird hier in deinem Browser gelesen und nie hochgeladen. Deine Spielstände liegen in
+1121|aus deinem Spielstand-Ordner. Die Datei wird in deinem Browser gelesen und nie hochgeladen.
+1122|Möbelbaupläne
+1123|erhalte {} OC ·
+1124|Gesundheit
+1125|wie viele Behälter es enthalten können
+1126|wie man es herstellt
+1127|wenn nacheinander gebaut
+1128|in einem Kühlschrank
+1129|in {}
+1130|in {} Behältern
+1131|in {} · {} Stelle{}{} · mit einer Spitzhacke abbauen
+1132|ist eingeschaltet.
+1133|es geht
+1134|es ist
+1135|Gegenstände mit
+1136|Gegenstände. Gegenstände, die du besitzt, werden ignoriert, ebenso {}.
+1137|sein Wert
+1138|Schlüssel
+1139|gelernt von
+1140|Stufe {} nötig
+1141|Flüssigkeit in einer Flasche oder einem Kanister
+1142|lebt allein
+1143|abgeschlossen
+1144|anders abgeschlossen
+1145|abgeschlossen · mit Dietrich knacken
+1146|abgeschlossen · braucht einen Schlüssel
+1147|abgeschlossen · öffnet sich anders
+1148|Dietrich
+1149|niedrigster und höchster
+1150|St. {}
+1151|stellt {} her
+1152|Stimmungseffekt
+1153|Stimmung −{} · {} Nährwert · einer alle {} · {} Stimmung pro Tag
+1154|je mehr
+1155|zusätzlich für Aufgaben, die eine höhere Fertigkeit brauchen
+1156|meine Fertigkeitsstufen
+1157|brauchen einen Schlüssel
+1158|braucht {}{}{}
+1159|braucht {} mehr
+1160|braucht {} {} (du hast {}) · {} · {}
+1161|zahlt nie OC
+1162|zahlt nie RM
+1163|keine Änderung
+1164|kein Limit
+1165|kein Rezept stellt es her und nichts gibt es aus oder verkauft es in dieser Version des Spiels
+1166|keine Miete
+1167|kein Laden kauft es
+1168|kein Laden verkauft es
+1169|kein Laden verkauft es: herstellen oder finden
+1170|nein: es erscheint, sobald seine Zutaten da sind
+1171|keine in deinem Mietshaus
+1172|nicht zugänglich
+1173|nicht ans Gebäudenetz angeschlossen
+1174|nicht gelernt
+1175|in dieser Version des Spiels nicht geöffnet
+1176|nicht verkauft
+1177|nicht verkauft (kein Preis)
+1178|nicht in Läden verkauft
+1179|nicht verkauft · ≈ {} OC
+1180|nicht verkauft: finden
+1181|nichts mitzubringen
+1182|nichts: es ist nur eine Beschriftung
+1183|von {}
+1184|aus: die spieleigene XP
+1185|an: XP pro Herstellung mit der Mod gezählt (Erfolge zahlen mehr, Trunkenheit wird ignoriert, seltenere Ergebnisse zahlen bis ×4)
+1186|nur, was meine Stufen erlauben
+1187|nur, was Läden kaufen
+1188|offen
+1189|offene Tür
+1190|ein Schloss zu öffnen zahlt das {}-Fache der Spiel-XP, und jeder zerbrochene Dietrich zahlt {} dessen, was ein Erfolg zahlt (nur das Spiel: 0,2).
+1191|oder nimm eines von den {} im Regal ({} je, du kaufst nicht die ganze Packung) bei {} · {}
+1192|oder {} je bei {} · {}
+1193|weitere Spiel-Fertigkeiten
+1194|im Besitz, also ist Mitnehmen Stehlen
+1195|pro Herstellung
+1196|pro Gegenstand (≈ {} OC pro Benutzung)
+1197|Person (Goldring: Mieter)
+1198|Aufsammeln
+1199|Möbelstücke
+1200|Preis
+1201|Preis nach Qualität
+1202|Gewinn nach Qualität
+1203|Qualität {}
+1204|Qualität {}{}
+1205|Qualität ≈ {}
+1206|steigere die Fertigkeit um eine Stufe.{}
+1207|erhöht die Miete
+1208|zufällig innerhalb einer Spanne
+1209|seltener Drop
+1210|gerade jetzt, aus dem Spiel
+1211|wie draußen
+1212|spart ≈ {} OC
+1213|Szene {}
+1214|von Hand gesetzt
+1215|Haltbarkeit
+1216|Ladentheken
+1217|verkauft von
+1218|verkauft von {}
+1219|verkauft von {}{}
+1220|in Läden verkauft
+1221|verkauft manchmal
+1222|manchmal vorrätig
+1223|Treppen, Leiter, Aufzug
+1224|Werte
+1225|Stehlen
+1226|Stärke
+1228|Tabellen ohne Spanne geben den Standard
+1229|lehrt alle {} seiner Rezepte
+1230|lehrt dieses Rezept
+1231|lehrt {} seiner {} Rezepte zufällig
+1232|das Spiel gibt 0,005 Stufen pro Schlag
+1233|davon ist
+1234|diese Gegenstände haben keine Qualität
+1235|diese {} Zutaten
+1236|sie gehen
+1237|diese Zutat
+1238|Stufe {}
+1239|höchste Stufe
+1240|Handelsroute
+1241|Baumreste
+1243|bis zu {} L
+1244|bis zu {} XP pro Gebiet und Tag
+1245|bis zu {} Herstellung{} - {}
+1247|verwendet in
+1248|verwendet zum Herstellen von
+1249|Nutzung{} von {}
+1250|verkauft meistens
+1251|meistens vorrätig
+1252|gegenüber {} im Spiel

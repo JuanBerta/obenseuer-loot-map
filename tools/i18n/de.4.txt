@@ -1,0 +1,406 @@
+1253|was es hat, wenn nichts es festlegt
+1254|wenn alles läuft
+1255|bei Benutzung
+1256|wo sie zu Beginn stehen
+1257|solange du in einer heißen Sauna bist
+1258|mit {}
+1259|mit {} ({}{} Personen)
+1260|Werkbank
+1261|wert ≈ {} OC
+1262|ja, lerne es zuerst
+1263|du erhältst ≈ {} OC ·
+1264|du hast noch kein profitables {}-Rezept
+1265|dein Inventar
+1266|deins {}{}
+1267|{} &rarr; {}
+1268|{} ({}): {}{} - {} OC je
+1269|{} - stellt {} her{}
+1270|{} / {}{}{}. „Du hast“ kommt aus dem Spielstand.
+1271|{} Ein Händler würfelt sein Sortiment bei jedem Auffüllen aus einer Bestandsliste aus oder verkauft eine feste Liste. Wähle links einen.
+1272|{} Fälsche sie mit den Rezepten „Forge Certificate of Authenticity for …“; ein Gegenstand aus diesem Laden bringt dir auch eines.
+1273|{} Ab {}{}
+1274|{} Das Spiel muss laufen, mit Loot Map 0.8.0 oder neuer. Wenn dein Browser fragt, ob er auf Geräte in deinem lokalen Netzwerk zugreifen darf, erlaube es.
+1275|{} KB
+1276|{} OC
+1277|{} OC ({} RM)
+1278|{} OC + {} RM (≈ {} OC / {} RM)
+1279|{} OC in einem Laden
+1280|{} OC bei {}
+1281|{} OC je
+1282|{} OC je, {} in einem vollen Stapel ({} OC)
+1283|{} Wähle eine Kategorie aus der Liste.
+1284|{} RM
+1285|{} RM ({} OC)
+1286|{} XP
+1287|{} XP pro Schlag und {} XP jedes Mal, wenn ein Baum oder Stamm Holz gibt. Eine Stufe sind {} XP, bis Stufe {}. Das sind {} Schläge pro Stufe, wenn man nur Schläge zählt, und etwa {} Schläge bis Stufe {}.
+1288|{} Wohnungen: {}
+1289|{} sind
+1290|{} bei {} ({}) für {}
+1291|{} bei {} - {}
+1292|{} bei {} - {}{}
+1293|{} bei {}{}{}
+1294|{} geändert
+1295|{} kommen etwa {} zurück, nachdem du {} genommen hast.
+1296|{} kommt zurück
+1297|{} Behälter
+1298|{} Behälter für {} in {} Orten
+1299|{} Behälter{}
+1300|{} Behälter{}, die meisten in {}
+1301|{} Herstellungsfertigkeitsstufen aus deinem Spielstand geladen.
+1302|{} Herstellungsfertigkeiten
+1303|{} Herstellung{} · {}
+1304|{} T ({} Std.)
+1305|{} Tage
+1306|{} je bei {} · {}{}{}
+1307|{} je{}
+1308|{} Befunde
+1309|{} für den ganzen Stapel, egal wie viele du hineinlegst
+1310|{} hat keine Liste gelernter Rezepte.
+1311|{} hat keine Spielerfertigkeiten.
+1312|{} Schläge
+1313|{} ist keine Spielstand-Datei (wähle Globals.tnmt und woodcutting.json, wenn du Woodcutting nutzt).
+1314|{} kW
+1315|{} kWh
+1316|{} Arten, etwa {} OC zum Kaufen{}
+1317|{} Stufe
+1318|{} Beutebehälter · {} Aufsammelstellen
+1319|{} Treffer · klicke auf eine Spalte zum Sortieren, auf eine Zeile zum Öffnen
+1320|{} Materialien · {} Rezepte
+1321|{} Min.
+1322|{} Stimmung pro 100 Nährwert · Stimmung −{} · {} Nährwert
+1323|{} nötig
+1324|{} Knoten hier ·
+1325|{} Vorrat
+1326|{} davon
+1327|{} von {}
+1328|{} von {} Zertifikatsfälschungen
+1329|{} besessen, also ist das Nehmen von {} Stehlen.
+1330|{} zahlt {}{}
+1331|{} pro Herstellung
+1332|{} pro Stunde
+1333|{} pro Stufe
+1334|{} platziert
+1335|{} von Hand platziert, die meisten in {}
+1336|{} Orte · {} Beutebehälter
+1337|{} Rezepte
+1338|{} Rezepte · klicke auf eine Spalte zum Sortieren · Preise in OC zu echten Ladenpreisen und deinen Fertigkeitsstufen
+1339|{} Rezept{} können es hinterlassen, wenn sie scheitern
+1340|{} Rezept{} · {} Herstellungsschritt{} · etwa {} Herstellen · Zutaten ≈ {} OC zu Ladenpreisen
+1341|{} Rezept{} · {} ≈ {} OC · {}
+1342|{} Rezept{}{}
+1343|{} s für jedes OC, das der Gegenstand wert ist, von {} bis {}
+1344|{} Schritt{}{}
+1345|{} bis {}
+1346|{} wenn sie in der Nähe stehen
+1347|{} Jahre
+1348|{} {} bei {} · {}{}{}
+1349|{} {}. Wähle links einen.
+1350|{} · klicke für Rezepte
+1351|{} · Qualität {} · {}{}
+1352|{} · {} Rezepte
+1353|{} · {} Stellen in diesem Gebiet
+1354|{} · {} Stufen
+1355|{} · {} Stufen{}
+1356|{} × {} · {} je = {}{}
+1357|{} × {} · {} je = {}{}{}
+1358|{} ≈ {} OC je beim Herstellen ({}) statt {}
+1360|{} % Basis,
+1361|{} % Basis, {} % für dich{}
+1362|{} % Fehlschlag
+1363|{} % Fehlschlag - {} Herstellungen pro Stufe - {}
+1364|{} % für jedes OC, das der Gegenstand wert ist, höchstens 99 %
+1365|{} % pro Stunde
+1366|{} % Erfolg
+1367|{}. Baue sie mit einer Spitzhacke ab; eine Stelle kann mehrere Knoten enthalten.
+1368|{}/OC
+1370|{}In Läden: zahle ≈ {}{} · erhalte ≈ {} ·
+1371|{}St. {}
+1373|{}{} OC
+1374|{}{} OC / {}{} RM
+1375|{}{} RM
+1376|{}{} werden{} zu ihm, wenn {} aus ist
+1377|{}{} · {} Beutebehälter darin · klicke zum Betreten
+1378|{}{} · {} · {} % Fehlschlag
+1379|{}{} · {} · {} % Erfolg
+1380|{}{} — klicke für Details
+1382|{}{}{} OC
+1383|{}{}{} — klicke für Beute
+1384|{}–{} von {}
+1385|· Spielversion {}{}
+1386|· XP-Stufe {} (×{})
+1387|· Dein Reinigen: {}
+1388|· erscheint nach einem Ereignis
+1389|· Bauplan
+1390|· kaufen bei {}
+1391|· kauft Gestohlenes
+1392|· kommt zurück
+1393|· kostet ≈ {} OC in der Herstellung
+1394|· Herstellen würde ≈ {} OC je kosten
+1395|· Herstellen von {}
+1396|· Schwierigkeit {}
+1397|· nimm eines von den {} im Regal und zahle an der Kasse ({} pro Packung, du kaufst nicht die ganze Packung) · Preis geschätzt, im Spiel nicht bestätigt
+1398|· abgeschlossen
+1399|· Dietrich {}
+1400|· min. {}
+1401|· braucht für jeden ein Echtheitszertifikat
+1402|· braucht für jeden ein Echtheitszertifikat (≈ {} OC zum Fälschen: {})
+1403|· braucht ein Zertifikat
+1404|· braucht einen Schlüssel
+1405|· braucht {}
+1406|· gehört {}
+1407|· pausiert
+1408|· erhöht die Miete
+1409|· betrieben von {}
+1410|· verkauft bis zu {}
+1411|· trainiert {}
+1412|· hier kannst du verhaftet werden
+1413|· Bauplan {}
+1414|· {} im Leerlauf
+1415|· {} gewählt
+1416|· ≈ {} OC je
+1417|„Als Flüssigkeit“: Wenn eine Flasche oder ein Kanister aus diesem Behälter kommt, kann sie damit gefüllt sein.
+1418|„{}“-Behälter
+1419|„{}“ im Obenseuer-Viewer ↗
+1420|…und auch
+1421|…und {} weitere.
+1422|‹ Zurück
+1423|← Zurück zur Liste
+1424|← Zurück zur Tabelle
+1425|↩ Zurück nach draußen zu {}
+1426|−{} % beim Kaufen, +{} % beim Verkaufen
+1427|≈ {} OC
+1428|≈ {} OC je in einem Laden
+1429|≈ {} OC je beim Herstellen
+1430|≈ {} OC je auf diese Weise{}
+1431|≈ {} OC · {}{}
+1432|≈ {} Stufen{}
+1433|● Verbunden: Was du trägst und deine Fertigkeitsstufen folgen dem Spiel.
+1434|● Live
+1435|Sprache
+1436|(Qualität {} · Fortgeschritten)
+1437|(Qualität {} · Roh)
+1438|(Qualität {} · {})
+1439|(Qualität {})
+1440|* Nirgends verkauft, daher nicht in den Kosten:
+1441|Aktion
+1442|Aktivität
+1443|Fortgeschritten
+1444|Alle Stufen zusammen:
+1445|In Läden: zahle ≈ {} OC ({} RM)* · erhalte ≈ {} OC ({} RM) ·
+1446|In Läden: zahle ≈ {} RM ({} OC)* · erhalte ≈ {} OC ({} RM) ·
+1447|Balkon
+1448|Einfach
+1449|Keller
+1450|Bad
+1451|Bett
+1452|Betten
+1453|Beste
+1454|Abfüllen
+1455|Gebäude
+1456|Kaufen
+1457|Decke
+1458|Zentral
+1459|Stühle
+1461|Krempel
+1462|Innenhof
+1463|Herstellen
+1464|Herstellbar
+1465|Anständig
+1466|Dekoration
+1467|Depression
+1468|Detailliert
+1469|Schmutzig
+1470|Viertel
+1471|Getränk {}
+1472|Getränk
+1473|Jede Wäsche verbraucht {}
+1474|Strom
+1475|Aufzug
+1476|Fassade
+1477|Fein
+1478|Flaggen
+1479|Zum Kochen
+1480|Zum Drucken von Plastikgegenständen
+1481|Zur Holzverarbeitung und -herstellung
+1482|Voller Stapel ▼
+1483|Möbel, die du kaufen kannst:
+1484|Glasherstellung
+1485|Gut
+1486|Netz
+1487|Heilt ({})
+1488|Gesundheit
+1489|Heizung
+1490|Hoch
+1491|Riesig
+1492|Schadet
+1493|Schadet ({})
+1494|Verbessert
+1495|Gegenstand
+1496|Kinetisch
+1497|Groß
+1498|Große Wohnung
+1499|Briefe
+1500|Luxuriös
+1501|Notdürftig
+1502|Materialien für {} Herstellung
+1503|Mittel
+1504|Mine
+1505|Feucht
+1506|Feucht, Fortgeschritten
+1507|Mo geschlossen, Di–Sa {}:{}-{}:{} So geschlossen
+1508|Mo {}:{}-{}:{} Di {}:{}-{}:{} Mi {}:{}-{}:{} Do {}:{}-{}:{} Fr–So {}:{}-{}:{}
+1509|Mo–Fr {}:{}-{}:{} Sa {}:{}-{}:{} So geschlossen
+1510|Braucht
+1511|Normal
+1512|Hinweis
+1513|Nährwert
+1514|Nährwert {}
+1515|Nährwert {} · Depression {}
+1516|Nährwert {} · Depression {} · Gesundheit {} · Blutung {}
+1517|Nährwert {} · Depression {} · Gesundheit {} · High {}
+1518|Nährwert {} · Durst {} · Depression {} · Gesundheit {}
+1519|Aus
+1520|An
+1521|Nur Werkbänke, die ich besitze
+1522|Seite
+1523|Seiten
+1524|Gemälde
+1525|Wohnung des Spielers
+1526|Poster
+1528|Teppiche
+1529|Sauna
+1530|Schäbig
+1531|Regale
+1532|Schilder
+1533|Klein
+1534|Kleine Wohnung
+1535|Sofas
+1537|Stapel
+1538|Treppenhaus
+1539|Start
+1540|Werkbanktyp {}. Wähle die, die du benutzt: Erfolgschance und Gewinn richten sich danach.
+1541|Werkbanktyp {}; braucht den Modifikator Fortgeschritten. Wähle die, die du benutzt: Erfolgschance und Gewinn richten sich danach.
+1542|Werkbanktyp {}; braucht den Modifikator Feucht, Fortgeschritten. Wähle die, die du benutzt: Erfolgschance und Gewinn richten sich danach.
+1543|Werkbanktyp {}; braucht den Modifikator Feucht. Wähle die, die du benutzt: Erfolgschance und Gewinn richten sich danach.
+1544|Werkbanktyp {}; braucht den Modifikator Normal; nicht Befallen, {}. Wähle die, die du benutzt: Erfolgschance und Gewinn richten sich danach.
+1545|Werkbanktyp {}; braucht den Modifikator Sonne. Wähle die, die du benutzt: Erfolgschance und Gewinn richten sich danach.
+1546|Werkbanktyp {}; braucht den Modifikator {}. Wähle die, die du benutzt: Erfolgschance und Gewinn richten sich danach.
+1547|Werkbanktyp {}; nicht Roh, Notdürftig. Wähle die, die du benutzt: Erfolgschance und Gewinn richten sich danach.
+1548|Strukturell
+1549|Sonne
+1550|Tisch
+1551|Tische
+1552|Tank
+1553|Durst
+1554|Durst {}
+1555|Durst {} · Depression {} · {} {}
+1556|Durst {} · Depression {} · {} {} · High {}
+1557|Tipps
+1558|Leisten
+1559|Wand
+1560|Wände
+1561|Damit kannst du Fleisch oder sogar Holz zerkleinern
+1562|Damit kannst du alkoholische Getränke zubereiten
+1563|Damit kannst du leere Gasflaschen auffüllen
+1564|akzeptiert {}
+1565|und {} weiterer Laden
+1566|Buch
+1567|Zert.
+1568|ändern
+1569|häufig
+1570|häufig und selten
+1571|herstellen
+1572|je
+1573|stellt her
+1574|keine
+1575|aus
+1576|gewählt
+1577|steigere die Fertigkeit um eine Stufe.
+1578|selten
+1579|Suppe
+1580|gestohlen
+1581|ja
+1582|{} (einfach)
+1583|{} W · {} W im Leerlauf
+1584|{} Betten · {} Toiletten · {} Läden · {} Telefone · {} Briefkästen
+1585|{} Einträge
+1586|{} Einträge ·
+1587|{} Eintrag ·
+1588|{} offen · {} Dietrich · {} brauchen einen Schlüssel · {} anders abgeschlossen
+1591|{} · min. {}
+1594|{} % Erfolg ·
+1600|· Dein {}:
+1601|— · Bauplan
+1602|). Ignoriert die Qualität gekaufter Zutaten und was der Laden an diesem Tag führt.
+1603|, hergestellt bei {}
+1604|, trainiert {} und nimmt den ganzen Stapel eines Gegenstands auf einmal. Die Stapelgröße ändert weder Zeit noch Fehlschlagchance, nur der Wert des Gegenstands tut das.
+1605|Jedes Zertifikat, dessen Gegenstand zwischen dem {}- und {}-Fachen dieses Gegenstands wert ist ({} Fälschungsrezepte). Das günstigste:
+1606|In Läden: zahle ≈ {} OC ({} RM) · erhalte ≈ {} OC ({} RM) ·
+1607|In Läden: zahle ≈ {} OC + {} RM (≈ {} OC / {} RM)* · erhalte ≈ {} OC ({} RM) ·
+1608|Gebaut von {}, {}
+1609|Günstiger, einige Teile selbst herzustellen:
+1610|Berücksichtigt die Fehlschlagchance von {} % auf deiner Stufe (und wofür eine fehlgeschlagene Herstellung verkauft wird) und die Qualität dessen, was du herstellst (diese Gegenstände haben keine Qualität, bei
+1611|Weniger Stopps: {} Läden statt {}
+1612|Zum Anbau einer großen Pflanze auf einmal
+1613|Zum Anbau einer großen Rebe auf einmal
+1614|Zum Anbau von sechs großen Pflanzen auf einmal
+1615|Verbessert die Qualität deines Labors, wenn in der Nähe platziert, und funktioniert als eigene Destillationswerkbank
+1616|Flüssigkeiten in: {} ({} L, ×{})
+1617|Verarbeitung und Herstellung von Metallgegenständen
+1618|Qualität der Zutaten
+1619|Qualität deiner Zutaten
+1620|Alle auf Standard zurücksetzen
+1621|Möbelherstellung suchen…
+1622|Läden, die mit echtem Geld handeln, zeigen RM ({} RM = {} OC); der Gewinn zählt sie mit ihrem OC-Wert. Echte Ladenpreise: Grundwert × Multiplikator des Ladens.
+1623|Läden, die mit echtem Geld handeln, zeigen RM ({} RM = {} OC); der Gewinn zählt sie mit ihrem OC-Wert. Echte Ladenpreise: Grundwert × Multiplikator des Ladens. * Zutaten, die kein Laden verkauft, werden mit dem Grundwert gerechnet. Berücksichtigt die Fehlschlagchance von {} % auf deiner Stufe (und wofür eine fehlgeschlagene Herstellung verkauft wird) und die Qualität dessen, was du herstellst (Qualität ≈ {} bei
+1624|Läden, die mit echtem Geld handeln, zeigen RM ({} RM = {} OC); der Gewinn zählt sie mit ihrem OC-Wert. Echte Ladenpreise: Grundwert × Multiplikator des Ladens. * Zutaten, die kein Laden verkauft, werden mit dem Grundwert gerechnet. Berücksichtigt die Fehlschlagchance von {} % auf deiner Stufe (und wofür eine fehlgeschlagene Herstellung verkauft wird) und die Qualität dessen, was du herstellst (diese Gegenstände haben keine Qualität, bei
+1625|Läden, die mit echtem Geld handeln, zeigen RM ({} RM = {} OC); der Gewinn zählt sie mit ihrem OC-Wert. Echte Ladenpreise: Grundwert × Multiplikator des Ladens. * Zutaten, die kein Laden verkauft, werden mit dem Grundwert gerechnet. Berücksichtigt die Fehlschlagchance von {} % auf deiner Stufe und die Qualität dessen, was du herstellst (diese Gegenstände haben keine Qualität, bei
+1626|Läden, die mit echtem Geld handeln, zeigen RM ({} RM = {} OC); der Gewinn zählt sie mit ihrem OC-Wert. Echte Ladenpreise: Grundwert × Multiplikator des Ladens. Berücksichtigt die Fehlschlagchance von {} % auf deiner Stufe (und wofür eine fehlgeschlagene Herstellung verkauft wird) und die Qualität dessen, was du herstellst (Qualität ≈ {} bei
+1627|Läden, die mit echtem Geld handeln, zeigen RM ({} RM = {} OC); der Gewinn zählt sie mit ihrem OC-Wert. Echte Ladenpreise: Grundwert × Multiplikator des Ladens. Berücksichtigt die Fehlschlagchance von {} % auf deiner Stufe (und wofür eine fehlgeschlagene Herstellung verkauft wird) und die Qualität dessen, was du herstellst (diese Gegenstände haben keine Qualität, bei
+1628|Läden, die mit echtem Geld handeln, zeigen RM ({} RM = {} OC); der Gewinn zählt sie mit ihrem OC-Wert. Echte Ladenpreise: Grundwert × Multiplikator des Ladens. Berücksichtigt die Fehlschlagchance von {} % auf deiner Stufe und die Qualität dessen, was du herstellst (Qualität ≈ {} bei
+1629|Läden, die mit echtem Geld handeln, zeigen RM ({} RM = {} OC); der Gewinn zählt sie mit ihrem OC-Wert. Echte Ladenpreise: Grundwert × Multiplikator des Ladens. Berücksichtigt die Fehlschlagchance von {} % auf deiner Stufe und die Qualität dessen, was du herstellst (diese Gegenstände haben keine Qualität, bei
+1630|Damit kannst du Destillerie-Rezepte herstellen
+1631|scheitert zu {} % pro OC Gegenstandswert
+1632|mit {} ({} Personen)
+1633|mit {}, {}, {} ({} Personen)
+1634|{} OC ({} RM) bei {} - {}
+1635|{} OC ({} RM) je bei {} · {}
+1636|{} OC ({} RM) pro Gegenstand (≈ {} OC pro Benutzung) bei {} · {}
+1637|{} OC + {} RM
+1638|{} OC / {} RM
+1639|{} OC / {} RM/h
+1640|{} OC je ·
+1641|{} RM ({} OC) bei {} - {}
+1642|{} RM ({} OC) je bei {} · {}
+1643|{} Behälter, die meisten in {}
+1644|{} Arten, etwa {} OC zum Kaufen
+1645|{} Rezept kann es hinterlassen, wenn es scheitert
+1646|{} Rezept, etwa {} OC an Zutaten
+1647|{} % Basis, {} % für dich bei {}
+1648|· {} OC / {} RM/h
+1649|× {} Nutzung von {}
+1650|≈ {} OC je beim Herstellen ({}) statt es zu finden. Zahle ≈ {} OC für die Teile ·
+1651|≈ {} OC je beim Herstellen ({}) statt es zu finden;
+1652|≈ {} OC je beim Herstellen ({}) statt {} OC in einem Laden. Zahle ≈ {} OC für die Teile ·
+1653|≈ {} OC je beim Herstellen ({}) statt {} OC in einem Laden;
+1654|◆ {} OC
+1655|◆ ⚒ {} OC
+1656|⚒ {} OC
+1657|⚒ {} OC · Bauplan
+1658|⚒ {} RM
+1659|Stöbern
+1660|Planen
+1661|Nachschlagen
+1662|und
+1663|bei
+1664|Möbel
+1665|Gegenstände
+1666|von
+1667|oder
+1668|Rezepte
+1669|Mieter
+1670|Mietshaus
+1671|bis
+1672|Verbesserungen
+1673|Händler
+1674|Werkbänke

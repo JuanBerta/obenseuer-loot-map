@@ -1,0 +1,400 @@
+0|(1 RM = 10 OC)
+1|(Enthält den globalen Multiplikator {}.)
+2|(Steam-Build {}{})
+3|(und wofür ein fehlgeschlagenes Herstellen verkauft wird)
+4|(Wohnung{}{})
+5|(vor deiner Fertigkeit Reinigen)
+6|(blockiert)
+7|(geschlossen)
+8|(nur Herstellungszeit: kein Laufen, kein Warten{})
+9|(Standardeinstellungen)
+10|(extrahiert {})
+11|(aus deinem Spielstand)
+12|(Spielzeit)
+13|(Spiel {})
+14|(als OC-Wert: {})
+15|(Zutaten und Produkte teilen sie sich)
+16|(Schlüssel)
+17|(Flüssigkeit)
+18|(abgeschlossen)
+19|(Dietrich)
+20|(die meisten in {})
+21|(Teil {})
+22|(einfach)
+23|(aus dem Spiel gemeldet, nicht in den Spieldateien)
+24|(serviert in Tasse, Glas oder Flasche)
+25|(manche erscheinen nach einem Ereignis)
+26|(verdirbt mit {} % dieser Rate)
+27|(Mieter)
+28|(die Einkaufsliste im Modus „Günstigster Weg“ listet jeden Schritt)
+29|(was die Werkbank bietet; Rezepte, die eine dieser Werkbänke verlangen, brauchen sie)
+30|(wert {} OC)
+31|(man muss verhaftet werden, um hinzukommen)
+32|(deiner ist {})
+33|(deins)
+34|({} Karten)
+35|({} geändert)
+36|({} Herstellungen pro Stufe)
+37|({} je, Spielzeit)
+38|({} Knoten)
+39|({} nicht in Läden verkauft)
+40|({} die kein Handwerker baut)
+41|({} % der Herstellungen scheitern, mitgezählt)
+42|({}{} % gegenüber {}, das keine braucht)
+43|). Das Spiel begrenzt Fertigkeiten auf 10.
+44|* Zutaten, die kein Laden verkauft, werden mit dem Grundwert gerechnet.
+45|* Nirgends verkauft, daher nicht in den Kosten: {}
+46|+ Einkaufsliste
+47|+{} OC/h gegenüber deinem besten {}-Rezept
+48|, etwa {} OC mehr als der günstigste Laden je Gegenstand
+49|, etwa {} OC an Zutaten
+50|, Kaufen kostet ≈ {} OC
+51|, braucht {}
+52|, keine fehlgeschlagenen Herstellungen
+53|, gespeichert {}
+54|, mehrere Orte
+55|, dann füge sie hier ein. Sie bleibt in diesem Browser und wird nie hochgeladen.
+56|, sie enthalten {},
+57|, zu niedrig
+58|, du kennst {}
+59|, {} im Leerlauf
+60|- Brennstoff: {}
+61|- braucht für jeden ein Zertifikat
+62|0 = nichts
+63|0,05 bis 2
+64|1 = bis zu +100 %
+65|1 {} pro Wäsche
+66|1 {}{} pro Wäsche
+67|1. Kaufe in dieser Reihenfolge:
+68|10. / 25. des Tages
+69|2. Verkaufe in dieser Reihenfolge:
+70|: JuanBerta.Obenseuer.XPTiers.cfg, Haggling, Stealth, Scavenger, BriberyPlus, LockpickLearning und com.juanberta.obenseuer.woodcutting.cfg. Wähle alle, die du hast, auf einmal.
+71|; braucht den Modifikator {}
+72|; nicht {}
+73|= {} Stück (jede Herstellung ergibt {})
+74|Ein Ansatz fasst höchstens so viel Flüssigkeit, wobei der größere Wert aus Eingang und Ausgang zählt. Teile sie durch die Liter, die eine Herstellung braucht, um zu sehen, wie viele Herstellungen auf einmal passen.
+75|Ein für diesen Gegenstand gemachtes Zertifikat: {}{}
+76|Ein ungeschickter Fehlversuch zahlt diesen Anteil
+77|Eine Herstellung, die scheitert
+78|Eine Herstellung, die gelingt
+79|Ein Geschirrspüler entfernt den Besitzer von
+80|Eine fehlgeschlagene Wäsche gibt die Gegenstände zurück und sie bleiben gestohlen, ein Fehlschlag kostet dich also Pulver und Zeit, nicht die Gegenstände.
+81|Eine fehlgeschlagene Wäsche gibt die Gegenstände zurück und sie bleiben gestohlen.
+82|Eine Minute unbemerktes Hausfriedensbrechen
+83|Eine Ablehnung zahlt so viel mal die Fehlschlag-XP des Spiels
+84|Ein sicherer Schlafplatz.
+85|Ein Laden, der das kauft, verlangt ein Echtheitszertifikat
+86|Ein Handel, der größte
+87|Ein Handel, der kleinste
+88|Ein Müllbehälter, leicht (Mülltonne)
+89|Ein Müllbehälter, schwer (Container)
+90|Eine Waschmaschine ist eine Werkbank, sie braucht also auch den Strom und den Platz, die die Seite Werkbänke dafür nennt.
+91|Eine große Wohnung annehmen
+92|Eine mittlere Wohnung annehmen
+93|Eine kleine Wohnung annehmen
+94|Aktionen pro Stufe
+95|Maschine hinzufügen
+96|Maschine hinzufügen...
+97|Füge die Maschinen hinzu, die du betreiben willst, und sieh ihren Stromverbrauch und wie viele Generatoren du brauchst.
+98|Füge die Maschinen hinzu, die du betreiben willst. Die Zahlen sind der spieleigene Verbrauch je Maschine (Maschinen mit nur den Standard-30 W des Spiels fehlen); der Strompreis im Spiel steht nicht in den Spieldateien, deshalb werden die Kosten nur als Energie gezeigt.
+99|{} hinzufügen
+100|Hinzugefügt - {}
+101|Alkoholsucht
+102|Alle Kategorien
+103|Alle Stockwerke
+104|Alle Gruppen
+105|Alle Fertigkeiten
+106|Alle Werkbänke
+107|Alle Mieter
+108|Alle Stufen zusammen: {} {}
+109|Alles zusammen
+110|Alle Händler
+111|Alle Werkbanktypen
+112|Fast alles.
+113|Schon vorhanden: {}.
+114|Auch gelistet in {}, das {} in keiner Szene der Karte platziert ist (zur Laufzeit erzeugt oder ungenutzt).
+115|Diesen Effekt ebenfalls verlangen
+116|Enthält immer
+117|Verkauft immer
+118|Eine Zutat wird in keinem Laden verkauft; ihr Grundwert wird verwendet
+119|Tierzüchter
+120|Jedes Zertifikat, dessen Gegenstand zwischen dem 0,1- und 5-Fachen dieses Gegenstands wert ist ({} Fälschungsrezepte{}). {}{}{}
+121|Jedes Zertifikat genügt, dessen Wertbereich den Wert des Gegenstands enthält (das 0,1- bis 5-Fache des Werts des Gegenstands, für den es gefälscht wurde).
+122|Beliebiger Effekt
+123|Beliebiges Möbelstück.
+124|Beliebige Stufe nötig
+125|Eines davon zählt · {}
+126|Eines davon genügt.
+127|Beliebiger Preis
+128|Beliebige Qualität
+129|Beliebige Qualität, nach Laden
+130|Beliebige Fertigkeit
+131|Wohnung
+132|Wohnungsbalkon
+133|Wohnungsbalkon (hinten)
+134|Wohnungsbad
+135|Wohnung für Wohnung
+136|Wohnungsstrom
+137|Wohnungsanbau (hinten)
+138|Wohnungsanbau (vorn)
+139|Wohnungsheizung
+140|Wohnungsküche
+141|Wohnungsgrößen
+142|Wohnungswände
+143|Wohnungswasser
+144|Erscheint nach einem Ereignis
+145|Erscheint nach einem Ereignis
+146|Erscheint hier nach einem Ereignis.
+147|Artisan Pay
+148|Artisan Pay wurde in diesem Spielstand nicht gefunden (falls du es hast, speichere das Spiel einmal mit installierter Mod und wähle die Datei erneut).
+149|Als Gruppengegenstand
+150|Mindestens 1 Herstellung.
+151|Mindestens 20.
+152|Höchstens {} Herstellungen auf einmal.
+153|Höchstens {}.
+154|Bei meinen Fertigkeitsstufen
+155|Bei deiner Qualität ({}), nach Laden
+156|Durchschnittliche Qualität der Feldfrüchte, Maische und anderer Zutaten, die du in Rezepte gibst. Sie multipliziert die Qualität dessen, was du herstellst. Einfach ist 1.
+157|Durchschnittliche Qualität der Zutaten
+158|A–Z
+159|Zurück zu den Standardwerten.
+160|Hintergrund
+161|Grundmiete
+162|Grundmiete pro Mietzeitraum
+163|Grundwerte. Nährwert, Durst, Depression und Gesundheit sind das, was der Gegenstand bei Benutzung bewirkt.
+164|Grundwerte. Das Spiel skaliert Depression nach deiner Stimmung und alles nach Frische und Qualität.
+165|Pilzfarm im Keller
+166|Sauna im Keller
+167|Basar
+168|Bett – hier kannst du schlafen
+169|Betten, Toiletten, Läden
+170|Der Beste und 1 weiterer
+171|Der Beste und 2 weitere
+172|Der Beste und 4 weitere
+173|Bester Herstellungsgewinn
+174|Bester Herstellungsgewinn (Grundwerte)
+175|Bester Effekt pro OC
+176|Beste Orte zum Suchen
+177|Beste Orte zum Suchen:
+178|Bester Preis zuerst.
+179|Bester Gewinn in Läden
+180|Bester Gewinn pro Herstellung
+181|Bester Gewinn pro Stunde
+182|Beste Qualität zuerst
+183|Beste kleine Speisen und Getränke
+184|Bessere Kauf- und Verkaufspreise mit der Fertigkeit Feilschen.
+185|Größere Handel zahlen bis zum Dreifachen
+186|Bauplangruppe
+187|Beute vom Flaschenrecycling
+188|Gekauft von · {}
+189|Alles Herstellbare zerlegen
+190|Brich es mit einer Spitzhacke auf.
+191|Bribery+
+192|Bestechung:
+193|Bauzeit
+194|Bauzeit {}{}
+195|Baumaterialien und Wandverkleidungen zum Herrichten deines Mietshauses und die Rezepte, die sie herstellen.
+196|Gebäude und Räume
+197|Gebaut von {}
+198|Kauft von dir
+199|Stattdessen kaufen
+200|Kauft gestohlene Waren
+201|Die Zutaten kaufen
+202|Kauf ≈ {} · Verkauf ≈ {} ·
+203|Kaufe in dieser Reihenfolge:
+204|Stattdessen kaufen
+205|Kauft von dir
+206|Kauft Möbel
+207|Kauft gestohlene Waren.
+208|Berechnen für:
+209|Cambiar a español (traducción parcial)
+210|Kapazität
+211|Kategorie
+212|Verursacht Blutung
+213|Zertifikatsläden lohnen sich nur, wenn sie mehr zahlen als die normalen Käufer, und zwar um mehr als das Zertifikat kostet. Der Gewinn oben rechnet sie nur ein, wenn sie so deutlich gewinnen.
+214|Ändere deine Fertigkeitsstufen unter
+215|Geändert - {}
+216|Günstiger, einige Teile selbst herzustellen: {}. Zahle ≈ {} OC für die Teile ·
+217|Am günstigsten (oder profitabelsten) bis zur nächsten Stufe
+218|Günstigster zuerst. Der Ladenpreis ist der Grundwert × sein Multiplikator.
+219|Günstigste Zutaten
+220|Günstigste Materialien
+221|Das günstigste, das du noch nicht kennst:
+222|Günstigste Rezepte einer Fertigkeit
+223|Günstigster Laden für jeden Gegenstand
+224|Am günstigsten herzustellen
+225|Günstigster Weg: jedes Teil kaufen oder herstellen
+226|Günstigster:
+227|Einen Ort wählen...
+228|Spielstände wählen…
+229|Läden wählen nach
+230|Reinigt dich
+231|Liste leeren
+232|Klicke auf einen Spaltentitel zum Sortieren. Klicke erneut, um die Reihenfolge umzukehren.
+233|Klicke auf einen Behältertyp, um ihn auf der Karte aufleuchten zu lassen, oder auf eine beliebige Kiste auf der Karte für ihre Beute.
+234|Details schließen
+235|Dann geschlossen.
+236|Geschlossen · öffnet {} um {}:00
+237|Kommt aus einem gescheiterten
+238|Häufige Beute
+239|Häufiger Wurf
+240|Konfigurationsdateien liegen in
+241|Verbunden. Lade einen Spielstand, um dich auf der Karte zu sehen.
+242|Verbindung wird hergestellt…
+243|Behälter
+244|Behälter, die es enthalten können
+245|Behälter mit Beute
+246|Enthält Alkohol
+247|Enthält Nikotin
+248|Handwerker
+249|Handwerker
+250|Kochen, Maischen, Brauen, Destillieren und Mälzen zahlen mehr, und mit Fertigkeit noch mehr.
+251|Kopiert ✓
+252|Link zu dieser Seite kopieren
+253|Als Text kopieren
+254|Inventar für die Website kopieren
+255|Link kopieren
+256|Liste für die Mod kopieren
+257|Teilen-Link kopieren
+258|Kosten
+259|Herstellungskosten
+260|Kostet OC
+261|Kostet RM
+262|Kopieren nicht möglich. Markiere den Text und kopiere ihn selbst.
+263|data/db.js konnte nicht geladen werden
+264|Dieser Ort konnte nicht geladen werden. Tippe ihn erneut an, um es noch einmal zu versuchen.
+265|Diese Datei konnte nicht gelesen werden: {}
+266|Wieder als gekauft zählen
+267|Zählt als
+268|Die Zahlen stammen von den in jeder Szene platzierten Behältern. Der Beutewert einer Szene addiert für jeden Behälter den durchschnittlichen Grundwert der Gegenstände, die seine Beutetabelle ausgeben kann. Das ist ein Richtwert, keine Drop-Chance: Die Gewichte pro Gegenstand stehen nicht in den Daten.
+269|Zählt, wie viele Generatoren jeder Art nötig sind, um den Gesamtverbrauch zu decken.
+270|Zuerst herstellen:
+271|Stattdessen herstellen
+272|Diese zuerst herstellen · {}
+273|Aus einem Bauplan hergestellt · {}
+274|Herstellungs-XP pro Rezept steht auf jeder Rezeptseite und im Levelguide (aktiviere Skills Pack: XP Tiers).
+275|Nur Herstellen: was man bekommt, Fertigkeiten, Werkbänke, Zeit
+276|Herstellen dauert ≈ {} ·
+277|Verbrechen
+278|Aktuelle Stufe von {}
+279|Täglich abnehmend
+280|Dunkles Design
+281|Hinweise zu den Daten
+282|Datenproblem: {}
+283|Datenbank
+284|Datenbankliste und Filter
+285|Tag deines Einkaufs
+286|Teuerste Materialien
+287|Standardqualität
+288|Löschen
+289|Die Liste „{}“ löschen?
+290|Ansprüche in der Wohnung
+291|Ansprüche des Gebäudes
+292|Details
+293|Geschirrspülpulver
+294|Zerlegen ergibt
+295|Verschiedene Gegenstände im Angebot
+296|Verschiedene Materialien
+297|Kauft keine gestohlenen Waren.
+298|Nicht zerlegen
+299|Tür
+300|Tür → {}
+301|Türen und Eingänge
+302|Türen innen · {}
+303|Tür{}
+304|Verbrauch
+305|Getränk pro Tag
+306|Abwechselnde Getränke · {} von etwa {}
+307|Getränke mit Alkohol
+308|XP-Bonus bei Trunkenheit
+309|XP-Anteil bei Fehlversuchen unter Alkohol
+310|Betrunken oder high: bis zum Doppelten bei 1
+311|Jede Zelle zeigt, was die Wohnung jetzt hat. „Wie oben“ folgt dem Ziel, das du in der ersten Tabelle für die ganze Kategorie gewählt hast; wähle eine Stufe, um nur diese Wohnung zu ändern, oder „keine Änderung“, um sie auszulassen.
+312|Jede Herstellung trainiert die Fertigkeit um einen Betrag, der mit der Fehlschlagchance und der Herstellungszeit des Rezepts wächst. Rezepte nahe deiner Mindeststufe trainieren daher am schnellsten, Rezepte, die nie scheitern, kaum etwas. Gezählt für {} Rezepte, die du auf Stufe {} herstellen kannst. Das Spiel zeigt den genauen Gewinn einer Werkbankverbesserung nicht, daher ist er nicht eingerechnet.
+313|Jeder Diebstahl des Tages zahlt etwas weniger
+314|Jedes Mal, wenn ein Baum oder Stamm Holz gibt
+315|Jeder Handel des Tages zahlt etwas weniger (0 = aus)
+316|Jede Verbesserung geht an einen Handwerker, gewählt so, dass die Zahl der Besuche niedrig bleibt. Bring ihm die aufgeführten Gegenstände; das Spiel nimmt das Geld, wenn du die Verbesserung startest.
+317|Jede Wäsche verbraucht 1 {}, trainiert Reinigen und nimmt den ganzen Stapel eines Gegenstands auf einmal. Die Stapelgröße ändert weder Zeit noch Fehlschlagchance, nur der Wert des Gegenstands tut das.
+318|Lindert Alkoholsucht
+319|Lindert Pilzsucht
+320|Lindert Rauchsucht
+321|Dasselbe wieder zu essen oder zu trinken senkt, wie sehr es aufheitert: Jeder Nährwertpunkt, den du aus einem Gegenstand nimmst, entfernt 2 % seines Stimmungsvorteils, der mit etwa 1 % pro Spielstunde zurückkehrt. Nur Speisen, die Depression senken, sind betroffen. Jeder Gegenstand kann daher etwa {} Nährwertpunkte pro Tag mit vollem Vorteil geben, eine Mahlzeit mit 33 Nährwert braucht also etwa 3 Tage zur Erholung, ein Kuchen mit 5 etwa 10 Stunden. Auch deine Erwartungen verschieben sich: Großartiges Essen lässt alles Essen langsam etwas schlechter wirken, schlechtes Essen lässt alles besser wirken. Diese Zahlen stammen aus dem Spielcode, nicht aus Tests im Spiel, und gelten für den Standard-Schwierigkeitsgrad.
+322|Effekt
+323|Stromverbrauch
+324|Aufzugshalt auf diesem Stockwerk
+325|Anderswo
+326|Leere Behälter
+327|Energie pro Tag
+328|Gib eine Zahl von 20 bis {} ein.
+329|Gib ein, wie viele Herstellungen, von 1 bis {}.
+330|Gib deine Stufe in jeder Fertigkeit ein. Die Qualität dessen, was du herstellst, hängt davon ab, und Läden zahlen mehr für höhere Qualität; der auf Rezepten gezeigte Gewinn nutzt daher diese Stufen (eine unberührte Fertigkeit zählt als Stufe 5). Qualität ≈ Stufe × 0,2 × Fertigkeitsfaktor des Rezepts × (1 − Fehlschlagchance), zwischen 0,05 und 2.
+331|Ausrüstungsqualität
+332|Die Ausrüstungsqualität multipliziert die Qualität deiner Herstellung und senkt die Fehlschlagchance
+333|Jeden Tag {}
+334|Jeder Gegenstand im Spiel. ◆ ist in Behältern oder Läden zu finden · ⚒ ist herstellbar. Nutze „Beliebiger Effekt“, um Essen, Getränke und Medizin danach zu finden, was sie mit Depression, Nährwert, Durst und mehr tun.
+335|Jedes Möbelstück, das du aus einem Bauplan herstellen kannst: was es kostet, wo man die Materialien kauft und wie lange es dauert. Wähle die Zahl der Herstellungen, um den ganzen Einkaufsweg zu sehen.
+336|Jedes Möbelstück, sein Preis, die Läden, die es verkaufen und kaufen, und was man damit herstellen kann.
+337|Jedes Rezept mit Zutaten, Werkbank, Fertigkeit und Zeit.
+338|Alle Wege, das zu bekommen
+339|Jede Werkbank, an der du herstellen kannst. Suche nach Name oder Rezepttyp und filtere nach Typ, Preis, Ausrüstungsqualität, ob Läden sie verkaufen und ob sie Strom braucht. 1 RM = 10 OC.
+340|Alles
+341|Alles Baubare
+342|Alles, was du im Mietshaus bauen kannst: eine Stufenleiter pro Kategorie, mit Geld, Materialien, Bauzeit, Voraussetzungen und den Handwerkern, die es bauen können.
+343|Außer:
+344|Teure Einzelgegenstände dauern lange und scheitern oft. Steigere zuerst Reinigen oder nutze den Geschirrspüler mit der niedrigeren Fehlschlagrate.
+345|Einrichtungen
+346|Fehlschlagchance
+347|Fehlgeschlagene Herstellung
+348|Fehlschlag-Multiplikator
+349|Fehlschlaganteil
+350|Am schnellsten herzustellen
+351|Am schnellsten zur nächsten Stufe
+352|Nährt die Alkoholsucht
+353|Nährt die Pilzsucht
+354|Nährt die Rauchsucht
+355|Weniger Läden (etwas teurer)
+356|Weniger Stopps: {} Laden{} statt {}{}.
+357|Macht satt
+358|Nach Fertigkeit filtern
+359|Nach der vom Rezept verlangten Fertigkeitsstufe filtern
+360|Mieter filtern
+361|Händler filtern
+362|Filter: {}
+363|Gegenstand oder Behälter suchen… z. B. Panzertape, Spind
+364|Stattdessen finden
+365|Auf der Karte finden
+366|Auf der Karte finden: {}
+367|Stattdessen finden oder kaufen
+368|Finden oder kaufen statt herzustellen
+369|Die Zutaten auf der Karte finden
+370|Den Laden finden
+371|{} auf der Karte finden
+372|Einen Möbelbauplan fertigstellen
+373|Erste Seite
+374|Karte an Ansicht anpassen
+375|An Ansicht anpassen
+376|Feste Gegenstände
+377|Stockwerk
+378|Grundriss
+379|Stockwerk {}
+380|Meinem Bereich folgen
+381|Dir im Spiel folgen (braucht die Mod Loot Map)
+382|Essensplaner
+383|Abwechselnde Speisen · {} von etwa {}
+384|Vergessen
+385|Spielstand vergessen
+386|Zu finden bei
+387|Zu finden in
+388|In Behältern zu finden · {}
+389|Frei ab {}
+390|Frei zum Mitnehmen
+391|Frei benutzbar
+392|Frisch für
+393|Aus dem geladenen Inventar {}.
+394|Voller Stapel
+395|Möbel
+396|Möbel Nr. {}
+397|Möbelherstellung
+398|Möbelherstellung{}{}
+399|Möbel im Angebot
