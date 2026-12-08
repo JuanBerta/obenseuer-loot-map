@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=42">
-<link rel="stylesheet" href="v3.css?v=13">
+<link rel="stylesheet" href="v3.css?v=14">
 <meta name="theme-color" content="#101216">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -28,6 +28,7 @@
     <input id="q" type="search" placeholder="Find an item or container… e.g. duct tape, Locker" autocomplete="off" aria-label="Search">
     <span id="catChip" class="chip hidden"></span>
   </div>
+  <button id="langBtn" class="icon-btn" type="button" title="Cambiar a español (traducción parcial)" aria-label="Cambiar a español (traducción parcial)">ES</button>
   <button id="infoBtn" class="icon-btn" aria-label="Show details" title="Details">ⓘ</button>
 </header>
 <main>
@@ -103,6 +104,8 @@
 <script src="tenement_save.js?v=2"></script>
 <script src="dbview.js?v=105"></script>
 <script src="vivid.js?v=2"></script>
+<script src="data/i18n-es.js?v=1"></script>
+<script src="i18n.js?v=1"></script>
 <script>if('serviceWorker' in navigator && location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
 </body>
 </html>

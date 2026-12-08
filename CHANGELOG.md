@@ -1,6 +1,10 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Website: optional "Sync from the game" for What can I craft now and Your skills (needs Loot Map 0.8.7 or newer with the Live link).
+- Website: the shopping list can subtract what you carry, and the trade run starts from where you stand while Live is on.
+- Website: Print and Copy as text on lists, recipes and tables; mobile layout fixes; a Spanish switch (ES) for headings, buttons and labels.
+- Mod 0.8.7: the Live link also serves /state (what you carry and your skill levels), only while the website asks for it.
 
 - **Loot Map 0.8.6, markets**: Empty Syringe now shows at Skeida Pharmacy. The pharmacy sells Syringe Packs and you take the syringes out of the pack, so a single item taken from a pack is listed at the pack's price divided by how many it holds, marked "from a pack" (also Facemask Pack, Egg Carton, Toilet Paper 6 Pack, Osmo cases). Markets no longer list the loot of their trash bins, dumpsters and bottle bins as for sale.
 - Website: a recipe that hands an ingredient back (the Empty Syringe in the mushroom extract recipes, Poisoned Socca, Glowing Rat and others) now says so: the item is tagged "comes back" in the recipe card, it is no longer listed under "Sell what it makes", and under "Buy the ingredients" it says to buy it once. The profit no longer counts buying and selling it every craft. Where a syringe can be taken from a Syringe Pack, that option is listed with its price too.
