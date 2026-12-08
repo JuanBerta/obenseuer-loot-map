@@ -226,3 +226,5 @@ table.dbt,table.tbl{border-radius:var(--r2)}
 
 .xsgrp{margin:8px 0;border:1px solid var(--bd,#333);border-radius:10px;padding:2px 12px}.xsgrp summary{cursor:pointer;padding:8px 0;font-weight:600}.xsgrp summary b{color:var(--ac,#f5a623);font-weight:600;margin-left:8px;font-size:.8em}
 .xsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 24px;padding-bottom:10px}.xsrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}.xsrow.chg{box-shadow:inset 3px 0 0 var(--ac,#f5a623);padding-left:8px}.xsrow span:last-child{text-align:right;white-space:nowrap}
+
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}.pager .dbmore{margin:0}.pager .dbmore:disabled{opacity:.4;cursor:default}.pgin{width:4.5em;background:var(--s2);color:var(--tx);border:1px solid var(--bd2);border-radius:var(--r1);padding:5px 6px;font:inherit}.pgsize{margin-left:auto}

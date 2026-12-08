@@ -1330,13 +1330,14 @@ function tableCard() {
   const c = COLS.find(c => c[0] === V.col);
   if (c) ids.sort((x, y) => { const a = c[2](x), b = c[2](y); if (a == null && b == null) return 0; if (a == null) return 1; if (b == null) return -1; return (typeof a === 'string' ? a.localeCompare(b) : a - b) * V.dir; });
   const head = COLS.map(([k, t]) => `<th scope="col"><button type="button" class="sortb${V.col === k ? ' on' : ''}" data-col="${k}">${t}${V.col === k ? (V.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('');
-  const body = ids.slice(0, V.lim).map(id => `<tr data-go="${id}"><td>${iIco(id)}${link('items', id, iname(id))}</td>${COLS.slice(1).map(([k, , g]) => {
+  const pg = pager('tbl', ids.length, JSON.stringify([V.q, V.f, V.e, V.e2, V.min, V.w, V.sk, V.lv, V.col, V.dir]));
+  const body = ids.slice(pg.a, pg.b).map(id => `<tr data-go="${id}"><td>${iIco(id)}${link('items', id, iname(id))}</td>${COLS.slice(1).map(([k, , g]) => {
     const v = g(id); if (v == null) return '<td class="muted">–</td>';
     if (STATCOL.has(k)) { const good = goodStat(k, v); return `<td class="${good == null ? '' : good ? 'good' : 'bad'}">${sgn(v)}</td>`; }
     return `<td>${fmt(v)}</td>`; }).join('')}</tr>`).join('');
   return `<div class="card wide"><div class="dbhead"><div><h2>Items</h2><div class="sub">${ids.length} match · click a column to sort, a row to open it</div></div></div>
-    <div class="tblwrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
-    ${ids.length > V.lim ? `<button type="button" class="dbmore" id="tblMore">Show ${Math.min(600, ids.length - V.lim)} more</button>` : ''}
+    ${pg.bar}<div class="tblwrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    ${pg.bar}
     <p class="muted">Base values. Nutrition, thirst, depression and health are what the item does when used.</p></div>`;
 }
 function whereIs(id) {
@@ -1481,7 +1482,6 @@ function renderDetailBase() {
   if (k != null || bare) el.insertAdjacentHTML('afterbegin', back);
   if (k != null && !bare) { recentAdd(V.sec, k); const c = el.querySelector('.card .dbhead, .card h2'); if (c) c.insertAdjacentHTML('beforeend', '<button type="button" class="copypage" data-copypage title="Copy a link to this page">Copy link</button>'); }
   else if (k == null && !bare && (V.sec === 'items' || V.sec === 'recipes')) { const rc = recentRows(); if (rc) el.insertAdjacentHTML('afterbegin', rc); }
-  const more = $('#tblMore'); if (more) more.onclick = () => { V.lim += 600; renderDetail(); };
   el.scrollTop = 0;
 }
 // Print and copy as text, for lists, recipes and items
@@ -1513,6 +1513,28 @@ const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); r
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 const skillNames = () => [...new Set(DB.recipes.map(r => r[3]).filter(x => x && x !== 'None'))].sort();
 
+// --- Pages for the long tables (Items, Recipe table, Crime): one shared "per page" setting, kept in the browser ---
+const PG = { size: Math.max(5, Math.min(1000, Math.round(+lsGet('obs-pgsize', 50)) || 50)), p: {}, sig: {} };
+function pager(key, total, sig) {
+  if (PG.sig[key] !== sig) { PG.sig[key] = sig; PG.p[key] = 0; }   // new filter or sort: back to page 1
+  const pages = Math.max(1, Math.ceil(total / PG.size)), p = Math.min(Math.max(0, PG.p[key] || 0), pages - 1); PG.p[key] = p;
+  const a = p * PG.size, b = Math.min(total, a + PG.size), go = n => `data-pg="${key}:${n}"`;
+  const bar = total ? `<nav class="pager" aria-label="Pages"><button type="button" class="dbmore" ${go(0)} ${p ? '' : 'disabled'} aria-label="First page">«</button><button type="button" class="dbmore" ${go(p - 1)} ${p ? '' : 'disabled'}>‹ Previous</button>
+    <span>Page <input type="number" class="pgin" data-pgin="${key}" value="${p + 1}" min="1" max="${pages}" aria-label="Page number"> of ${pages}</span>
+    <button type="button" class="dbmore" ${go(p + 1)} ${p < pages - 1 ? '' : 'disabled'}>Next ›</button><button type="button" class="dbmore" ${go(pages - 1)} ${p < pages - 1 ? '' : 'disabled'} aria-label="Last page">»</button>
+    <small class="muted">${a + 1}–${b} of ${total}</small><label class="pgsize">Per page <input type="number" class="pgin" data-pgsize value="${PG.size}" min="5" max="1000" step="5" aria-label="Rows per page"></label></nav>` : '';
+  return { a, b, bar };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pg]'); if (!b) return;
+  const [k, n] = b.dataset.pg.split(':'); PG.p[k] = +n; renderDetail();
+  const w = $('.tblwrap'); if (w) w.scrollIntoView({ block: 'start' });
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.pgin) { PG.p[t.dataset.pgin] = Math.max(1, Math.round(+t.value || 1)) - 1; renderDetail(); return; }
+  if (t.dataset && 'pgsize' in t.dataset) { PG.size = Math.max(5, Math.min(1000, Math.round(+t.value) || PG.size)); lsSet('obs-pgsize', PG.size); PG.p = {}; renderDetail(); }
+});
 // --- Recipe table: every recipe in one sortable table (profit, fail chance, time), with a workstation picker per row ---
 let RTB = Object.assign({ col: 'hour', dir: -1, sk: '', q: '', can: false, sellOnly: true, own: null, lim: 150 }, lsGet('obs-rt', {}));
 const rtSave = () => lsSet('obs-rt', { col: RTB.col, dir: RTB.dir, sk: RTB.sk, can: RTB.can, sellOnly: RTB.sellOnly, own: RTB.own });
@@ -1525,21 +1547,20 @@ EXTRA.rtable = function () {
   const c = RTB.col; rows.sort((a, b) => { const x = a.v[c], y = b.v[c]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * RTB.dir || a.r[1].localeCompare(b.r[1]); });
   const head = RTCOLS.map(([k, t, al]) => `<th scope="col" class="${al === 'r' ? 'num' : ''}"><button type="button" class="sortb${RTB.col === k ? ' on' : ''}" data-rtcol="${k}">${t}${RTB.col === k ? (RTB.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('') + '<th scope="col">Workstation</th>';
   const sg = n => `<span class="${n >= 0 ? 'good' : 'bad'}">${n >= 0 ? '+' : '−'}${fmt(Math.abs(n))}</span>`;
-  const body = rows.slice(0, RTB.lim).map(({ r, p, v }) => `<tr><td>${rl(r[0])}${r[8].some(o => buyersOf(o[0]).some(b => b.v.ct)) ? ' <small class="muted" title="A shop that buys this wants a Certificate of Authenticity">cert</small>' : ''}</td><td>${esc(v.sk.trim())}</td><td class="num">${Math.round(v.f * 100)}%</td><td class="num">${tmTxt(v.t)}</td><td class="num">${p.sellable ? fmt(p.cost) : '–'}</td><td class="num">${p.sellable ? fmt(p.rev) : '–'}</td><td class="num">${p.sellable ? sg(p.profit) : '–'}</td><td class="num">${p.hour != null && p.sellable ? sg(p.hour) : '–'}</td><td>${stationSelect(r) || esc(r[2])}</td></tr>`).join('');
+  const pg = pager('rt', rows.length, JSON.stringify([RTB.col, RTB.dir, RTB.sk, RTB.q, RTB.can, RTB.sellOnly, RTB.own]));
+  const body = rows.slice(pg.a, pg.b).map(({ r, p, v }) => `<tr><td>${rl(r[0])}${r[8].some(o => buyersOf(o[0]).some(b => b.v.ct)) ? ' <small class="muted" title="A shop that buys this wants a Certificate of Authenticity">cert</small>' : ''}</td><td>${esc(v.sk.trim())}</td><td class="num">${Math.round(v.f * 100)}%</td><td class="num">${tmTxt(v.t)}</td><td class="num">${p.sellable ? fmt(p.cost) : '–'}</td><td class="num">${p.sellable ? fmt(p.rev) : '–'}</td><td class="num">${p.sellable ? sg(p.profit) : '–'}</td><td class="num">${p.hour != null && p.sellable ? sg(p.hour) : '–'}</td><td>${stationSelect(r) || esc(r[2])}</td></tr>`).join('');
   return `<div class="card wide"><div class="dbhead"><div><h2>Recipe table</h2><div class="sub">${rows.length} recipes · click a column to sort · prices in OC at real shop prices and your skill levels</div></div></div>
     <p><input type="search" id="rtQ" value="${esc(RTB.q)}" placeholder="Search recipes or products" aria-label="Search recipes"> <select id="rtSk" aria-label="Skill"><option value="">All skills</option>${skills.map(n => `<option ${n === RTB.sk ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
       <label><input type="checkbox" data-rtopt="can" ${RTB.can ? 'checked' : ''}> only what my levels allow</label> <label><input type="checkbox" data-rtopt="sellOnly" ${RTB.sellOnly ? 'checked' : ''}> only what shops buy</label></p>
     <details ${own ? 'open' : ''}><summary>Only workstations I own${own ? ' · ' + own.size + ' picked' : ''}</summary><p class="facts">${types.map(t => `<label><input type="checkbox" data-rtown="${esc(t)}" ${own && own.has(t) ? 'checked' : ''}> ${esc(t)}</label>`).join(' ')}</p><button type="button" class="dbmore" data-rtownclear>Show every workstation</button></details>
-    <div class="tblwrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
-    ${rows.length > RTB.lim ? `<button type="button" class="dbmore" data-rtmore>Show ${Math.min(150, rows.length - RTB.lim)} more</button>` : ''}
+    ${pg.bar}<div class="tblwrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    ${pg.bar}
     <p class="muted">Change your skill levels under <a href="#/db/skills">Your skills</a>. The workstation picker in each row changes that recipe's quality and fail chance. Fail is your chance of losing the craft at your level.</p></div>`;
 };
 document.addEventListener('click', e => {
   if (e.target.closest('[data-xsreset]')) { XS = {}; xsSave(); xpPools = null; XM = 'Back to the defaults.'; renderDetail(); return; }
   const cc = e.target.closest('[data-crcol]'); if (cc) { const k = cc.dataset.crcol; if (CR.sort === k) { CR.dir = -CR.dir; CR.dirSet = 1; } else { CR.sort = k; CR.dir = k === 'name' ? 1 : -1; CR.dirSet = 0; } crSave(); renderDetail(); return; }
-  if (e.target.closest('[data-crmore]')) { CR.lim += 80; renderDetail(); return; }
   const c = e.target.closest('[data-rtcol]'); if (c) { const k = c.dataset.rtcol; if (RTB.col === k) RTB.dir = -RTB.dir; else { RTB.col = k; RTB.dir = k === 'n' || k === 'sk' || k === 'f' || k === 't' || k === 'cost' ? 1 : -1; } rtSave(); renderDetail(); return; }
-  if (e.target.closest('[data-rtmore]')) { RTB.lim += 150; renderDetail(); return; }
   if (e.target.closest('[data-rtownclear]')) { RTB.own = null; rtSave(); renderDetail(); }
 });
 document.addEventListener('change', e => {
@@ -1838,7 +1859,9 @@ EXTRA.crime = function () {
   const hourOf = x => x.worth * (1 - x.fail) / x.time;
   const cols = { name: ['Item', x => x.it[0].toLowerCase()], v: ['Value', x => x.v], stk: ['Stack', x => x.stk], time: ['Time', x => x.time], fail: ['Fail', x => x.fail], worth: ['Full stack', x => x.worth], hour: ['Per hour', hourOf] };
   const col = cols[CR.sort] || cols.worth, dir = CR.sort === 'name' && CR.dirSet !== 1 ? 1 : CR.dir;
-  const rows = pool.slice().sort((a, b) => { const x = col[1](a), y = col[1](b); return (x < y ? -1 : x > y ? 1 : 0) * dir || b.worth - a.worth; }).slice(0, CR.lim);
+  const sorted = pool.slice().sort((a, b) => { const x = col[1](a), y = col[1](b); return (x < y ? -1 : x > y ? 1 : 0) * dir || b.worth - a.worth; });
+  const pg = pager('cr', sorted.length, JSON.stringify([CR.sort, dir, CR.q, CR.dw]));
+  const rows = sorted.slice(pg.a, pg.b);
   const pick = CR.n ? all.find(x => x.id === String(CR.n)) : null;
   const cmp = ws.map(([id, f]) => `<span>${link('stations', id, f[0])}</span><span>fails ${+(f[10].d[1] * 100).toFixed(3)}% per OC of item value${id === cur[0] ? ' · <b>picked</b>' : ''}</span>`).join('');
   const calc = `<h3>Wash calculator</h3><p><select id="crItem" aria-label="Item to wash"><option value="">Pick an item…</option>${all.slice().sort((a, b) => a.it[0].localeCompare(b.it[0])).map(x => `<option value="${x.id}" ${pick && pick.id === x.id ? 'selected' : ''}>${esc(x.it[0])}</option>`).join('')}</select></p>${pick ? (() => { const a = pick, w = crWash(a.it, d, 1);
@@ -1854,8 +1877,8 @@ EXTRA.crime = function () {
     ${calc}
     <h3>Which items to wash</h3>
     <p><input id="crQ" type="search" placeholder="Search items…" value="${esc(CR.q)}" autocomplete="off" aria-label="Search items"> <small class="muted">Click a column title to sort. Click it again to flip the order.</small></p>
-    <div class="tblwrap"><table class="tbl"><thead><tr>${Object.entries(cols).map(([k, c]) => `<th scope="col" class="${k === 'name' ? '' : 'num'}"><button type="button" class="sortb${CR.sort === k ? ' on' : ''}" data-crcol="${k}">${c[0]}${CR.sort === k ? (dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(x => `<tr><td>${il(x.id)}</td><td class="num">${num(x.v)}</td><td class="num">${num(x.stk)}</td><td class="num">${hrs(x.time)}</td><td class="num">${Math.round(x.fail * 100)}%</td><td class="num">${num(x.worth)}</td><td class="num">${num(Math.round(x.worth * (1 - x.fail) / x.time * 3600))}</td></tr>`).join('')}</tbody></table></div>
-    ${pool.length > rows.length ? `<p><button type="button" class="dbmore" data-crmore>Show 80 more</button></p>` : ''}<p class="muted">Showing ${rows.length} of ${pool.length} items. Values are the items' base values in OC, which is what the washing time and fail chance use; what a shop pays differs. Worth = value times the biggest stack. Per hour = what a full stack is worth for each hour of washing, counting the washes that fail and have to be repeated. Fail chance uses your Cleaning level and no workstation quality (dishwashers have none).</p>
+    ${pg.bar}<div class="tblwrap"><table class="tbl"><thead><tr>${Object.entries(cols).map(([k, c]) => `<th scope="col" class="${k === 'name' ? '' : 'num'}"><button type="button" class="sortb${CR.sort === k ? ' on' : ''}" data-crcol="${k}">${c[0]}${CR.sort === k ? (dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(x => `<tr><td>${il(x.id)}</td><td class="num">${num(x.v)}</td><td class="num">${num(x.stk)}</td><td class="num">${hrs(x.time)}</td><td class="num">${Math.round(x.fail * 100)}%</td><td class="num">${num(x.worth)}</td><td class="num">${num(Math.round(x.worth * (1 - x.fail) / x.time * 3600))}</td></tr>`).join('')}</tbody></table></div>
+    ${pg.bar}<p class="muted">Values are the items' base values in OC, which is what the washing time and fail chance use; what a shop pays differs. Worth = value times the biggest stack. Per hour = what a full stack is worth for each hour of washing, counting the washes that fail and have to be repeated. Fail chance uses your Cleaning level and no workstation quality (dishwashers have none).</p>
     <h3>Tips</h3><p>Wash big stacks of cheap items: the time and fail chance follow the price of one item, so 99 cheap items cost the same time and powder as 1.</p><p>Expensive single items take long and fail often. Raise Cleaning first, or use the dishwasher with the lower fail rate.</p><p>Load the washer with several different stolen items: it makes one wash for each, and each needs its own powder.</p><p>A washer is a crafting station, so it also needs the power and space the Workstations page lists for it.</li></p></div>`;
 };
 EXTRA.power = function () {

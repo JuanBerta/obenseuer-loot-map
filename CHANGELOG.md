@@ -1,5 +1,8 @@
 # Changelog - Loot Map (in-game mod)
 
+## Unreleased
+- Website: the Items table, Recipe table and Crime page now use **pages** instead of "Show more". Pick the page with Previous/Next, the page box or First/Last, and set how many rows go on a page (5 to 1000, default 50). The setting is shared by the three tables and kept in your browser.
+
 ## 0.8.8
 - Website: new **Skill XP** page. Every XP setting of the Skills Pack and the skill mods (XP Tiers, Haggling, Stealth, Scavenging, Bribery+, Lockpick Learning, Woodcutting) with its default, editable, loadable from the mods' .cfg files or from the running game (Live), and what they mean: XP per action and actions per level for the skills that level by XP, hits per level for mining, and the activity multipliers. The recipe XP (Skills Pack: XP Tiers) now uses your tier multipliers, cutoffs, overrides, success/fail multipliers and global multiplier.
 - Mod 0.8.8: the Live link also sends those config files (only while the website asks, and only the skill mods' files) so the Skill XP page can read your settings. Settings are not in saves, so this and the .cfg upload are the ways to load them.
