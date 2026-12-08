@@ -1,6 +1,8 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Website: new **Skill XP** page. Every XP setting of the Skills Pack and the skill mods (XP Tiers, Haggling, Stealth, Scavenging, Bribery+, Lockpick Learning, Woodcutting) with its default, editable, loadable from the mods' .cfg files or from the running game (Live), and what they mean: XP per action and actions per level for the skills that level by XP, hits per level for mining, and the activity multipliers. The recipe XP (Skills Pack: XP Tiers) now uses your tier multipliers, cutoffs, overrides, success/fail multipliers and global multiplier.
+- Mod 0.8.8: the Live link also sends those config files (only while the website asks, and only the skill mods' files) so the Skill XP page can read your settings. Settings are not in saves, so this and the .cfg upload are the ways to load them.
 - Workstation pages now show **Capacity**: liters of liquid per batch (mashing, fermenting and distilling stations: Fermenting Container 50 L, Barrel 100 L, Bucket 10 L, Mashing Kettle 30 L, Copper Still 70 L), item slots and growing spots, read from the game's files.
 - Dishwashers (Dishwasher, Commercial Dishwasher) are now workstations, with how washing works (powder, Cleaning skill, time and fail chance per OC of item value).
 - New **Crime** page: the dishwashers compared, a wash calculator (time, fail chance at your Cleaning level) and a table of which items are worth washing, sortable by any column (biggest first).

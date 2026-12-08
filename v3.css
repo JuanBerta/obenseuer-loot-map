@@ -152,7 +152,7 @@ table.dbt,table.tbl{border-radius:var(--r2)}
   .dbnav a[data-sec=furniture]{order:4}.dbnav a[data-sec=stations]{order:5}.dbnav a[data-sec=tenants]{order:6}
   .dbnav a[data-sec=now]{order:11;margin-top:30px}.dbnav a[data-sec=best]{order:12}.dbnav a[data-sec=tcalc]{order:13}
   .dbnav a[data-sec=tenement]{order:14}.dbnav a[data-sec=upgrades]{order:15}.dbnav a[data-sec=power]{order:16}
-  .dbnav a[data-sec=level]{order:17}.dbnav a[data-sec=fcraft]{order:18}.dbnav a[data-sec=food]{order:19}.dbnav a[data-sec=list]{order:20}
+  .dbnav a[data-sec=level]{order:17}.dbnav a[data-sec=xp]{order:17}.dbnav a[data-sec=fcraft]{order:18}.dbnav a[data-sec=food]{order:19}.dbnav a[data-sec=list]{order:20}
   .dbnav a[data-sec=loot]{order:21;margin-top:30px}.dbnav a[data-sec=crime]{order:22}.dbnav a[data-sec=skills]{order:23}.dbnav a[data-sec=diff]{order:24}.dbnav a[data-sec=notes]{order:25}
   .dbnav a[data-sec=items]::before,.dbnav a[data-sec=now]::before,.dbnav a[data-sec=loot]::before{position:absolute;left:12px;top:-20px;font:600 .75rem var(--sans);color:var(--tx2);opacity:.75}
   .dbnav a[data-sec=items]::before{content:"Browse"}
@@ -223,3 +223,6 @@ table.dbt,table.tbl{border-radius:var(--r2)}
   #dbDetail .tblwrap::before{content:"Swipe sideways for more columns";display:block;position:sticky;left:0;font-size:.75rem;color:var(--muted,#8a8f98);padding:2px 0 6px}
 }
 #langBtn{display:inline-flex;align-items:center;justify-content:center;font:600 .75rem var(--sans);color:var(--tx);cursor:pointer;flex:none}
+
+.xsgrp{margin:8px 0;border:1px solid var(--bd,#333);border-radius:10px;padding:2px 12px}.xsgrp summary{cursor:pointer;padding:8px 0;font-weight:600}.xsgrp summary b{color:var(--ac,#f5a623);font-weight:600;margin-left:8px;font-size:.8em}
+.xsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 24px;padding-bottom:10px}.xsrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}.xsrow.chg{box-shadow:inset 3px 0 0 var(--ac,#f5a623);padding-left:8px}.xsrow span:last-child{text-align:right;white-space:nowrap}

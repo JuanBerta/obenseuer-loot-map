@@ -8,7 +8,7 @@ const IDX = window.OBS_INDEX;
 const SCN = Object.fromEntries(IDX.scenes.map(s => [s.slug, s]));
 const SECTIONS = [
   ['items', 'Items'], ['recipes', 'Recipes'], ['vendors', 'Vendors'], ['tenement', 'Tenement'], ['upgrades', 'Upgrades'],
-  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['rtable', 'Recipe table'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['crime', 'Crime'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
+  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['rtable', 'Recipe table'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['xp', 'Skill XP'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['crime', 'Crime'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
 ];
 let DB = null, X = null;                       // raw data, derived indexes
 const V = { sec: 'items', key: null, q: '', f: '', e: '', e2: '', min: '', w: '', sk: '', lv: '', view: 'list', col: '', dir: 1, sort: 'name', lim: 300, init: false };
@@ -306,14 +306,63 @@ async function loadSaves(files) {
   saveMsg = (n ? n + ' crafting skill levels loaded from your save. ' : '') + notes.join(' ');
   renderDetail();
 }
+// --- Skill XP settings: the Skills Pack and skill mods' XP numbers (defaults from their code). Editable, or loaded from the game (Live link) or from their .cfg files. ---
+// [id, default, label, hint]; id = Section.Key of the mod's config file.
+const XSET = [
+  { g: 'xt', title: 'XP Tiers (Skills Pack)', file: 'JuanBerta.Obenseuer.XPTiers', rows: [
+    ['General.GlobalMultiplier', 1, 'Global multiplier', 'Multiplies every skill gain'],
+    ['Recipes.TierRecipes', true, 'Tiers for recipes', 'Off = the game’s own recipe XP'],
+    ['Recipes.Tier1Multiplier', 1, 'Tier 1 multiplier', 'Cheapest recipes of a skill'], ['Recipes.Tier2Multiplier', 1.5, 'Tier 2 multiplier', ''], ['Recipes.Tier3Multiplier', 2.5, 'Tier 3 multiplier', ''], ['Recipes.Tier4Multiplier', 4, 'Tier 4 multiplier', 'Most valuable recipes'],
+    ['Recipes.TierCutoffs', '0.4,0.7,0.9', 'Tier cutoffs', 'Where tiers 2, 3 and 4 start, as a share of the skill’s recipes by value'],
+    ['Recipes.Overrides', '', 'Tier overrides', 'Recipe name=tier, separated by ; (Gin=4;Boiled egg=1)'],
+    ['Recipes.OutcomeXP', true, 'XP depends on the outcome', 'Success and fail pay different amounts'],
+    ['Recipes.SuccessMultiplier', 3, 'Success multiplier', 'A craft that succeeds'], ['Recipes.FailedMultiplier', 1.8, 'Failed multiplier', 'A craft that fails'],
+    ['Activities.Mining', 8, 'Mining and chopping', 'The game gives 0.005 per hit'], ['Activities.Jobs', 3, 'Jobs', 'Timed jobs'], ['Activities.Sauna', 6, 'Sauna', 'While in a hot sauna'], ['Activities.Drinking', 1, 'Drinking', 'Drinks with alcohol'], ['Activities.Building', 2, 'Building', 'Finishing a furniture blueprint'] ] },
+  { g: 'hg', title: 'Haggling', file: 'JuanBerta.Obenseuer.Haggling', rows: [
+    ['Skill.XpMultiplier', 1, 'XP multiplier', ''], ['Skill.XpPerTrade', 12, 'XP per trade', 'Bigger trades pay up to 3 times this'], ['Skill.DailyDiminishing', 0.04, 'Daily diminishing', 'Each trade of the day pays a bit less (0 = off)'], ['State.MaxDrunkXpBonus', 1, 'Drunk XP bonus', '1 = up to +100%'] ] },
+  { g: 'sl', title: 'Stealth', file: 'JuanBerta.Obenseuer.Stealth', rows: [
+    ['Skill.XpMultiplier', 1, 'XP multiplier', ''], ['Skill.XpPerTheft', 13, 'XP per theft', 'Valuable things pay up to 3 times this'], ['Skill.XpPerLockpick', 20, 'XP per lockpick', 'Harder locks pay more'], ['Skill.XpWhenSeenShare', 0.3, 'Share when seen', '0 = nothing'],
+    ['Skill.XpPerTrespassMinute', 6, 'XP per trespass minute', 'Unseen in a place you are not allowed in'], ['Skill.MaxTrespassXpPerArea', 30, 'Trespass XP cap per area', 'Per in-game day'], ['Skill.DailyDiminishing', 0.03, 'Daily diminishing', 'Each theft of the day pays a bit less'], ['State.MaxDrunkXpBonus', 1, 'Drunk XP bonus', ''] ] },
+  { g: 'sv', title: 'Scavenging', file: 'JuanBerta.Obenseuer.Scavenger', rows: [
+    ['Skill.XpPerTrashContainer', 20, 'XP per trash container', 'The first time you open it each day'], ['Skill.XpMultiplier', 1, 'XP multiplier', ''], ['State.MaxDrunkXpBonus', 1, 'Drunk XP bonus', ''] ] },
+  { g: 'br', title: 'Bribery+', file: 'JuanBerta.Obenseuer.BriberyPlus', rows: [
+    ['Rewards.XpFactor', 1, 'XP factor', 'Multiplies the game’s Bribery XP for each try'], ['Rewards.FailureXpFactor', 2.5, 'Refusal XP factor', 'A refusal pays this many times the game’s failure XP'], ['Rewards.MaxDrunkXpBonus', 1, 'Drunk XP bonus', ''] ] },
+  { g: 'lp', title: 'Lockpick Learning', file: 'JuanBerta.Obenseuer.LockpickLearning', rows: [
+    ['Learning.FailureShare', 0.5, 'Failure share', 'What a broken pick teaches, as a share of a success (the game uses 0.2)'], ['Learning.SuccessMultiplier', 1.5, 'Success multiplier', 'On top of the game’s amount'], ['Learning.ImpairedBonus', 1, 'Impaired bonus', 'Drunk or high: up to double at 1'] ] },
+  { g: 'wc', title: 'Woodcutting', file: 'com.juanberta.obenseuer.woodcutting', rows: [
+    ['Skill.MaxLevel', 10, 'Highest level', ''], ['Skill.XpPerLevel', 1000, 'XP per level', ''], ['Skill.XpPerHit', 10, 'XP per axe hit', 'On a tree or log that still has wood'], ['Skill.XpPerWood', 40, 'XP per wood given', 'Each time a tree or log gives wood'], ['State.DrunkMissXp', 0.5, 'Drunk miss XP share', 'A clumsy miss pays this share'] ] },
+];
+const XDEF = {}; for (const g of XSET) for (const r of g.rows) XDEF[g.g + '/' + r[0]] = r[1];
+let XS = {}; try { XS = JSON.parse(localStorage.getItem('obs-xs')) || {}; } catch (e) { XS = {}; } if (typeof XS !== 'object') XS = {};
+const xsSave = () => lsSet('obs-xs', XS);
+const xv = id => (id in XS ? XS[id] : XDEF[id]);
+const xn = id => { const v = +xv(id); return isFinite(v) ? v : +XDEF[id]; };
+const xb = id => { const v = xv(id); return v === true || String(v).toLowerCase() === 'true'; };
+const xChanged = () => Object.keys(XS).filter(k => String(XS[k]) !== String(XDEF[k])).length;
+// A BepInEx .cfg file: [Section] lines and Key = value lines; comments start with #.
+function parseCfg(text) { const o = {}; let sec = ''; for (const raw of String(text).split(/\r?\n/)) { const l = raw.trim(); if (!l || l[0] === '#') continue; const m = l.match(/^\[(.+)\]$/); if (m) { sec = m[1]; continue; } const i = l.indexOf('='); if (i > 0 && sec) o[sec + '.' + l.slice(0, i).trim()] = l.slice(i + 1).trim(); } return o; }
+// Put the values of one config file into the settings of the mod it belongs to; returns how many were read.
+function xsFromFile(name, text) {
+  const key = String(name).toLowerCase().replace(/\.cfg$/, ''), g = XSET.find(x => key === x.file.toLowerCase() || key.endsWith('.' + x.file.split('.').pop().toLowerCase()) || key.includes(x.file.toLowerCase()));
+  if (!g) return 0; const map = parseCfg(text); let n = 0;
+  for (const r of g.rows) { const v = map[r[0]]; if (v == null) continue; const d = r[1]; XS[g.g + '/' + r[0]] = typeof d === 'boolean' ? v.toLowerCase() === 'true' : typeof d === 'number' ? (isFinite(+v) ? +v : d) : v; n++; }
+  if (n) xsSave(); return n;
+}
+const xsFromLive = cfg => { let n = 0; for (const [k, t] of Object.entries(cfg || {})) if (typeof t === 'string') n += xsFromFile(k, t); return n; };
 // --- Skills Pack "XP Tiers" (optional): recipe XP by the value of the result ---
 let xpOn = false; try { xpOn = localStorage.getItem('obs-xptiers') === '1'; } catch (e) {}
-const XPT = { mult: [1, 1.5, 2.5, 4], cut: [0.4, 0.7, 0.9], ok: 3, bad: 1.8 };   // the mod's default settings
+const XPT = {   // the mod's settings (the defaults until you change them on the Skill XP page)
+  get mult() { return [1, 2, 3, 4].map(i => xb('xt/Recipes.TierRecipes') ? xn(`xt/Recipes.Tier${i}Multiplier`) : 1); },
+  get cut() { const p = String(xv('xt/Recipes.TierCutoffs')).split(',').map(x => parseFloat(x)); return p.length === 3 && p.every(isFinite) ? p : [0.4, 0.7, 0.9]; },
+  get ok() { return xb('xt/Recipes.OutcomeXP') ? xn('xt/Recipes.SuccessMultiplier') : 1; }, get bad() { return xb('xt/Recipes.OutcomeXP') ? xn('xt/Recipes.FailedMultiplier') : 1; },
+  get glob() { return xn('xt/General.GlobalMultiplier'); },
+  over(name) { const t = String(xv('xt/Recipes.Overrides') || ''); for (const part of t.split(';')) { const i = part.lastIndexOf('='); if (i > 0 && part.slice(0, i).trim().toLowerCase() === String(name).toLowerCase()) { const k = parseInt(part.slice(i + 1), 10); if (k >= 1 && k <= 4) return k; } } return 0; } };
 let xpPools = null;
 const xpMain = r => { const val = o => (o && DB.items[o[0]] ? DB.items[o[0]][1] : 0) || 0; const v = val((r[8] || [])[0]); if (v > 0) return v; let b = 0; for (const o of r[8] || []) b = Math.max(b, val(o)); return b; };
 // Rank the recipes of each skill by the value of their main output: the cheapest 40% are tier 1, the next 30% tier 2, the next 20% tier 3, the top 10% tier 4 (a skill with fewer than 8 recipes is compared with all of them).
 function xpTier(r) {
   if (!r[3] || r[3] === 'None') return 1;
+  const ov = XPT.over(r[1]); if (ov) return ov;
   if (!xpPools) { xpPools = { all: [] }; for (const q of DB.recipes) { if (!q[3] || q[3] === 'None') continue; const v = xpMain(q); if (v <= 0) continue; (xpPools[q[3]] || (xpPools[q[3]] = [])).push(v); xpPools.all.push(v); } for (const k in xpPools) xpPools[k].sort((a, b) => a - b); }
   const v = xpMain(r); if (v <= 0) return 1;
   const pool = (xpPools[r[3]] && xpPools[r[3]].length >= 8) ? xpPools[r[3]] : xpPools.all; if (!pool.length) return 1;
@@ -325,7 +374,7 @@ function xpCraft(r, withMod) {
   const f = failNow(r), sg = (r[15] == null ? 1 : r[15]), v = Math.max(0.05, Math.min(5, (r[6] || 0) / 1800)), F = Math.max(f, 0.01);
   if (!withMod) return sg * F * (0.1 + v * ((1 - f) * 0.1 + f * 0.05));
   const t = XPT.mult[xpTier(r) - 1];
-  return t * sg * F * (0.1 * ((1 - f) * XPT.ok + f * XPT.bad) + v * ((1 - f) * 0.1 * XPT.ok + f * 0.05 * XPT.bad));
+  return XPT.glob * t * sg * F * (0.1 * ((1 - f) * XPT.ok + f * XPT.bad) + v * ((1 - f) * 0.1 * XPT.ok + f * 0.05 * XPT.bad));
 }
 const xpLine = r => { const g = xpCraft(r, xpOn); let t = '≈ ' + (g < 0.01 ? g.toFixed(4) : g.toFixed(3)) + ' levels' + (g > 0 ? ' (' + fmt(Math.round(1 / g)) + ' crafts per level)' : ''); if (xpOn) { const k = xpTier(r); t += ` · XP tier ${k} (×${XPT.mult[k - 1]}) <small class="muted">vs ${xpCraft(r, false).toFixed(3)} in the game</small>`; } return t; };
 function setXpOn(on) { xpOn = on; try { localStorage.setItem('obs-xptiers', on ? '1' : '0'); } catch (e) {} if (V.sec === 'recipes' || V.sec === 'items' || V.sec === 'rtable') renderList(); renderDetail(); }
@@ -842,12 +891,13 @@ const sort = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</
   if (V.sec === 'vendors') return `<select id="dbF" aria-label="Filter vendors"><option value="">All vendors</option>${[['items', 'Sell items'], ['buys', 'Buy from you'], ['furniture', 'Furniture'], ['vending', 'Vending machines']].map(([k, t]) => `<option value="${k}" ${V.f === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return '';
 }
-const BARE = new Set(['rtable', 'notes', 'list', 'food', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'crime', 'power', 'diff']);
+const BARE = new Set(['rtable', 'notes', 'list', 'food', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'crime', 'xp', 'power', 'diff']);
 const INTRO = {
   now: 'Paste your inventory from the mod and see which recipes you can make right now, and which are one ingredient away.',
   level: 'The fastest and cheapest recipes to raise each crafting skill.',
   tcalc: 'Pick the tenement upgrades you want and see the money, materials and build time they cost.',
   loot: 'Which places hold the most loot, and what a place holds.',
+  xp: 'How fast your skills level with the Skills Pack and the skill mods: set their XP numbers (or load them from the game or the config files) and see how many actions make a level.',
   crime: 'Washing stolen items: how the dishwashers work, how long a wash takes, the chance it fails, and which items are worth washing.',
   power: 'Add the machines you plan to run and see their electricity draw and how many generators you need.',
   diff: 'What changed in the last game update: items, recipes, furniture and shops.',
@@ -1485,6 +1535,7 @@ EXTRA.rtable = function () {
     <p class="muted">Change your skill levels under <a href="#/db/skills">Your skills</a>. The workstation picker in each row changes that recipe's quality and fail chance. Fail is your chance of losing the craft at your level.</p></div>`;
 };
 document.addEventListener('click', e => {
+  if (e.target.closest('[data-xsreset]')) { XS = {}; xsSave(); xpPools = null; XM = 'Back to the defaults.'; renderDetail(); return; }
   const cc = e.target.closest('[data-crcol]'); if (cc) { const k = cc.dataset.crcol; if (CR.sort === k) { CR.dir = -CR.dir; CR.dirSet = 1; } else { CR.sort = k; CR.dir = k === 'name' ? 1 : -1; CR.dirSet = 0; } crSave(); renderDetail(); return; }
   if (e.target.closest('[data-crmore]')) { CR.lim += 80; renderDetail(); return; }
   const c = e.target.closest('[data-rtcol]'); if (c) { const k = c.dataset.rtcol; if (RTB.col === k) RTB.dir = -RTB.dir; else { RTB.col = k; RTB.dir = k === 'n' || k === 'sk' || k === 'f' || k === 't' || k === 'cost' ? 1 : -1; } rtSave(); renderDetail(); return; }
@@ -1499,7 +1550,7 @@ document.addEventListener('change', e => {
 let rtTimer = 0;
 document.addEventListener('input', e => { if (e.target.id !== 'rtQ') return; RTB.q = e.target.value; clearTimeout(rtTimer); rtTimer = setTimeout(() => { RTB.lim = 150; renderDetail(); const i = $('#rtQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); });
 // --- Game sync (optional): with the Live link running, take what you carry and your skill levels straight from the game ---
-const GS = { on: !!lsGet('obs-gsync', false), ok: false, tries: 0, at: 0, timer: 0, sig: '' };
+const GS = { on: !!lsGet('obs-gsync', false), ok: false, tries: 0, at: 0, timer: 0, sig: '', cfgSig: '' };
 function gsApply(j) {
   if (typeof DB === 'undefined' || !DB || !DB.recipes) return;
   let inv = false, sk = false;
@@ -1509,11 +1560,14 @@ function gsApply(j) {
     for (const [k, v] of Object.entries(j.skills)) if (used.has(k) && typeof v === 'number') { const lv = Math.max(0, Math.min(10, Math.floor(v + 1e-6))); if (skillLv[k] !== lv) { skillLv[k] = lv; sk = true; } }
     if (sk) lsSet('obs-skills', skillLv);
   }
-  if (!inv && !sk) return;
+  let cf = false;
+  if (j.cfg && typeof j.cfg === 'object') { const sig = JSON.stringify(j.cfg); if (sig !== GS.cfgSig) { GS.cfgSig = sig; cf = xsFromLive(j.cfg) > 0; if (cf) xpPools = null; } }
+  if (!inv && !sk && !cf) return;
   clearRP();
   const keep = $('#dbDetail'), top = keep ? keep.scrollTop : 0, wy = window.scrollY;
   if (sk && (V.sec === 'recipes' || V.sec === 'items' || V.sec === 'rtable')) renderList();
-  if ((sk && ['recipes', 'items', 'rtable', 'skills', 'best', 'list', 'level', 'now'].includes(V.sec)) || (inv && ['now', 'list'].includes(V.sec))) { renderDetail(); const k2 = $('#dbDetail'); if (k2) k2.scrollTop = top; window.scrollTo(0, wy); }
+  if ((sk || cf) && ['recipes', 'items', 'rtable'].includes(V.sec)) renderList();
+  if ((cf && ['xp', 'recipes', 'items', 'rtable', 'level'].includes(V.sec)) || (sk && ['recipes', 'items', 'rtable', 'skills', 'best', 'list', 'level', 'now'].includes(V.sec)) || (inv && ['now', 'list'].includes(V.sec))) { renderDetail(); const k2 = $('#dbDetail'); if (k2) k2.scrollTop = top; window.scrollTo(0, wy); }
 }
 async function gsPoll() {
   clearTimeout(GS.timer); if (!GS.on) return;
@@ -1721,6 +1775,50 @@ EXTRA.loot = function () {
 let pwRows = lsGet('obs-power', []);
 const wTxt = n => n >= 1000 ? +(n / 1000).toFixed(2) + ' kW' : Math.round(n) + ' W';
 const powerOf = f => (f[5] || []).filter(e => e[1] > 0 && e[6] <= 0 && !(e[1] === 30 && e[2] < 0));   // exactly 30 W with no idle value is the game's default, not a real figure
+// --- Skill XP page: the settings and what they mean for levelling ---
+let XM = '';   // message after loading config files
+const xsField = (g, r) => { const id = g.g + '/' + r[0], d = r[1], v = xv(id), ch = String(v) !== String(d);
+  const inp = typeof d === 'boolean' ? `<input type="checkbox" data-xs="${id}" ${xb(id) ? 'checked' : ''}>` : typeof d === 'number' ? `<input type="number" step="any" data-xs="${id}" value="${esc(v)}" style="width:6.5em">` : `<input type="text" data-xs="${id}" value="${esc(v)}" style="width:12em">`;
+  return `<label class="xsrow${ch ? ' chg' : ''}"><span>${esc(r[2])}${r[3] ? `<br><small class="muted">${esc(r[3])}</small>` : ''}</span><span>${inp}<br><small class="muted">default ${esc(d === '' ? 'empty' : d)}</small></span></label>`; };
+const xsGroup = g => { const n = g.rows.filter(r => String(xv(g.g + '/' + r[0])) !== String(r[1])).length; return `<details class="xsgrp"${n ? ' open' : ''}><summary>${esc(g.title)}${n ? ` <b>${n} changed</b>` : ''}</summary><div class="xsgrid">${g.rows.map(r => xsField(g, r)).join('')}</div></details>`; };
+const xlv = n => n >= 100 ? Math.round(n).toLocaleString() : n >= 10 ? (+n.toFixed(1)).toString() : (+n.toFixed(2)).toString();
+const xCnt = (xp, per) => xp > 0 ? xlv(per / xp) : '-';
+// XP of the n-th action of the day when each one pays a bit less than the one before
+const xNth = (xp, d, n) => xp / (1 + d * (n - 1));
+EXTRA.xp = function () {
+  const N = xn, glob = XPT.glob, miss = [];
+  const rowA = (what, xp, per, d, note) => `<tr><td>${what}${note ? `<br><small class="muted">${note}</small>` : ''}</td><td class="num">${xlv(xp)}</td><td class="num">${xCnt(xp, per)}</td>${d != null ? `<td class="num">${d > 0 ? xlv(xNth(xp, d, 10)) + ' / ' + xlv(xNth(xp, d, 25)) : 'same'}</td>` : '<td class="num">-</td>'}</tr>`;
+  const head = '<thead><tr><th>Action</th><th class="num">XP</th><th class="num">Actions per level</th><th class="num">10th / 25th of the day</th></tr></thead>';
+  // custom skills: level = 1 + XP / 1000, up to level 10
+  const hm = N('hg/Skill.XpMultiplier'), hp = N('hg/Skill.XpPerTrade') * hm, hd = N('hg/Skill.DailyDiminishing');
+  const sm = N('sl/Skill.XpMultiplier'), sT = N('sl/Skill.XpPerTheft') * sm, sL = N('sl/Skill.XpPerLockpick') * sm, ss = N('sl/Skill.XpWhenSeenShare'), sd = N('sl/Skill.DailyDiminishing'), sTr = N('sl/Skill.XpPerTrespassMinute') * sm;
+  const cm = N('sv/Skill.XpMultiplier'), cp = N('sv/Skill.XpPerTrashContainer') * cm;
+  const wH = N('wc/Skill.XpPerHit'), wW = N('wc/Skill.XpPerWood'), wL = N('wc/Skill.XpPerLevel'), wM = N('wc/Skill.MaxLevel');
+  const bf = N('br/Rewards.XpFactor'), bff = N('br/Rewards.FailureXpFactor'), bFail = 0.65;
+  const bOk = bf * 0.1 * bFail * glob, bNo = bf * 0.05 * bFail * bff * glob;
+  const lpS = N('lp/Learning.SuccessMultiplier'), lpF = N('lp/Learning.FailureShare');
+  const mine = 0.005 * N('xt/Activities.Mining') * glob;
+  const act = [['Mining and chopping', 'xt/Activities.Mining', 'the game gives 0.005 levels per hit'], ['Jobs', 'xt/Activities.Jobs', 'more on top for jobs that need a higher skill'], ['Sauna', 'xt/Activities.Sauna', 'while you are in a hot sauna'], ['Drinking', 'xt/Activities.Drinking', 'drinks with alcohol'], ['Building', 'xt/Activities.Building', 'finishing a furniture blueprint']];
+  const changed = xChanged(), live = GS.on && GS.ok;
+  return `<div class="card wide"><h2>Skill XP</h2><div class="sub">XP settings of the Skills Pack and the skill mods, and what they mean for levelling</div>
+    <p class="muted">These numbers are in the mods' config files (BepInEx\\config), not in your save, so a save cannot give them. Load them from the game while it runs, from the .cfg files, or type them in. They also drive the XP shown on recipe pages once <b>Skills Pack: XP Tiers</b> is switched on.</p>
+    ${gsBar('XP settings')}
+    <p><label class="dbmore" style="cursor:pointer">Load config files… <input type="file" id="xsFile" accept=".cfg,text/plain" multiple hidden></label> <button type="button" class="dbmore" data-xsreset ${changed ? '' : 'disabled'}>Reset all to defaults${changed ? ' (' + changed + ' changed)' : ''}</button> ${xpToggle()}</p>
+    ${XM ? `<p class="muted" role="status">${esc(XM)}</p>` : ''}
+    <p class="muted">Config files are in <code>Obenseuer\\BepInEx\\config</code>: JuanBerta.Obenseuer.XPTiers.cfg, Haggling, Stealth, Scavenger, BriberyPlus, LockpickLearning and com.juanberta.obenseuer.woodcutting.cfg. Pick all you have at once.</p>
+    ${XSET.map(xsGroup).join('')}
+    <h3>Skills with their own XP</h3>
+    <p class="muted">Haggling, Stealth and Scavenging level by XP: 1000 XP is a level, from level 1 to level 10 (9000 XP). Fresh numbers: the first action of an in-game day, not drunk. Valuable or hard things pay up to 3 times the base.</p>
+    <h4>Haggling</h4><div class="tblwrap"><table class="tbl">${head}<tbody>${rowA('A trade, smallest', hp, 1000, hd)}${rowA('A trade, biggest', hp * 3, 1000, hd)}</tbody></table></div>
+    <h4>Stealth</h4><div class="tblwrap"><table class="tbl">${head}<tbody>${rowA('Theft, unseen, cheap item', sT * 0.5, 1000, sd)}${rowA('Theft, unseen, valuable item', sT * 3, 1000, sd)}${rowA('Theft, seen', sT * ss, 1000, sd, 'cheap item')}${rowA('Lockpick, unseen, easy lock', sL * 0.5, 1000, null)}${rowA('Lockpick, unseen, hard lock', sL * 3, 1000, null)}${rowA('Lockpick, seen', sL * 0.5 * ss, 1000, null, 'easy lock')}${rowA('A minute of trespassing unseen', sTr, 1000, null, `up to ${xlv(N('sl/Skill.MaxTrespassXpPerArea') * sm)} XP per area each day`)}</tbody></table></div>
+    <h4>Scavenging</h4><div class="tblwrap"><table class="tbl">${head}<tbody>${rowA('A trash container, easy (trash can)', cp * 0.75, 1000, null, 'first time you open it that day')}${rowA('A trash container, hard (dumpster)', cp * 1.25, 1000, null)}</tbody></table></div>
+    <h4>Woodcutting</h4><p>${xlv(wH)} XP for each hit and ${xlv(wW)} XP each time a tree or log gives wood. A level is ${xlv(wL)} XP, up to level ${wM}. That is ${xCnt(wH, wL)} hits per level when you only count hits, and about ${xlv((wM - 1) * wL / wH)} hits to reach level ${wM}.</p>
+    <h3>The game's own skills, changed by the mods</h3>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Activity</th><th class="num">Times the game's XP</th><th>Note</th></tr></thead><tbody>${act.map(([n, id, note]) => `<tr><td>${n}</td><td class="num">${xlv(N('xt/' + id.split('/').pop()) * glob)}</td><td><small class="muted">${note}</small></td></tr>`).join('')}</tbody></table></div>
+    <p>Mining and chopping: ${xlv(mine)} levels per hit, so about <b>${xCnt(mine, 1)} hits</b> raise the skill by a level.${glob !== 1 ? ` (Includes the global multiplier ${xlv(glob)}.)` : ''}</p>
+    <p><b>Bribery:</b> at a 65% fail chance a success gives about ${xlv(bOk)} levels (${xCnt(bOk, 1)} tries per level) and a refusal ${xlv(bNo)} (${xCnt(bNo, 1)}). <b>Lockpicking:</b> opening a lock pays ${xlv(lpS)} times the game's XP, and every broken pick pays ${xlv(lpF)} of what a success pays (the game alone: 0.2).</p>
+    <p class="muted">Crafting XP per recipe is on each recipe page and in the Levelling guide (switch on Skills Pack: XP Tiers).</p></div>`;
+};
 // --- Crime: washing stolen items (what the dishwashers do, per Dishwasher.cs) ---
 let CR = lsGet('obs-crime', null) || {}; CR = { dw: CR.dw || '', sort: CR.sort || 'worth', dir: CR.dir === 1 ? 1 : -1, q: CR.q || '', n: +CR.n || 0, lim: 80 };
 const crSave = () => lsSet('obs-crime', CR);
@@ -1817,6 +1915,8 @@ document.addEventListener('change', e => {
   }
   else if (t.id === 'lootSc') { lootSc = t.value; lsSet('obs-lootsc', lootSc); renderDetail(); }
   else if (t.id === 'lootBy') { lootBy = t.value; renderDetail(); }
+  else if (t.dataset && t.dataset.xs) { const id = t.dataset.xs, d = XDEF[id]; XS[id] = typeof d === 'boolean' ? t.checked : typeof d === 'number' ? (isFinite(+t.value) && t.value.trim() !== '' ? +t.value : d) : t.value; xsSave(); xpPools = null; XM = ''; renderDetail(); }
+  else if (t.id === 'xsFile') { const fs = Array.from(t.files || []); Promise.all(fs.map(f => f.text().then(x => [f.name, xsFromFile(f.name, x)]))).then(rs => { const ok = rs.filter(r => r[1]), bad = rs.filter(r => !r[1]); xpPools = null; XM = (ok.length ? `Read ${ok.reduce((a, r) => a + r[1], 0)} settings from ${ok.length} file${ok.length > 1 ? 's' : ''}. ` : '') + (bad.length ? `Not recognised: ${bad.map(r => r[0]).join(', ')}.` : ''); renderDetail(); }); }
   else if (t.id === 'crDw') { CR.dw = t.value; crSave(); renderDetail(); }
   else if (t.id === 'crItem') { CR.n = +t.value || 0; crSave(); renderDetail(); }
   else if (t.id === 'crQ') { CR.q = t.value; crSave(); renderDetail(); }

@@ -272,7 +272,29 @@ namespace ObenseuerLootMap
                 }
                 sb.Append('}');
             }
+            try { sb.Append(",\"cfg\":{").Append(LiveCfg()).Append('}'); } catch { }
             return sb.Append('}').ToString();
+        }
+        // The Skills Pack and skill mods' config files (XP settings), sent as text for the website's Skill XP page. Re-read only when a file changes.
+        static readonly string[] CfgNames = { "JuanBerta.Obenseuer.XPTiers", "JuanBerta.Obenseuer.Haggling", "JuanBerta.Obenseuer.Stealth", "JuanBerta.Obenseuer.Scavenger", "JuanBerta.Obenseuer.BriberyPlus", "JuanBerta.Obenseuer.LockpickLearning", "com.juanberta.obenseuer.woodcutting" };
+        static readonly Dictionary<string, KeyValuePair<DateTime, string>> cfgCache = new Dictionary<string, KeyValuePair<DateTime, string>>();
+        static string LiveCfg()
+        {
+            var sb = new System.Text.StringBuilder(); int q = 0;
+            foreach (var n in CfgNames)
+            {
+                var f = Path.Combine(Paths.ConfigPath, n + ".cfg"); if (!File.Exists(f)) continue;
+                var t = File.GetLastWriteTimeUtc(f);
+                if (!cfgCache.TryGetValue(n, out var c) || c.Key != t)
+                {
+                    var body = new System.Text.StringBuilder(); bool skip = false;
+                    foreach (var line in File.ReadAllLines(f)) { var l = line.Trim(); if (l.Length == 0 || l.StartsWith("#")) continue; body.Append(l).Append('\n'); }
+                    c = new KeyValuePair<DateTime, string>(t, JsonConvert.ToString(body.ToString())); cfgCache[n] = c; if (skip) continue;
+                }
+                if (q++ > 0) sb.Append(',');
+                sb.Append(JsonConvert.ToString(n)).Append(':').Append(c.Value);
+            }
+            return sb.ToString();
         }
         void PasteShopList()
         {
