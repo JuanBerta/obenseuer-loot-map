@@ -1485,6 +1485,8 @@ EXTRA.rtable = function () {
     <p class="muted">Change your skill levels under <a href="#/db/skills">Your skills</a>. The workstation picker in each row changes that recipe's quality and fail chance. Fail is your chance of losing the craft at your level.</p></div>`;
 };
 document.addEventListener('click', e => {
+  const cc = e.target.closest('[data-crcol]'); if (cc) { const k = cc.dataset.crcol; if (CR.sort === k) { CR.dir = -CR.dir; CR.dirSet = 1; } else { CR.sort = k; CR.dir = k === 'name' ? 1 : -1; CR.dirSet = 0; } crSave(); renderDetail(); return; }
+  if (e.target.closest('[data-crmore]')) { CR.lim += 80; renderDetail(); return; }
   const c = e.target.closest('[data-rtcol]'); if (c) { const k = c.dataset.rtcol; if (RTB.col === k) RTB.dir = -RTB.dir; else { RTB.col = k; RTB.dir = k === 'n' || k === 'sk' || k === 'f' || k === 't' || k === 'cost' ? 1 : -1; } rtSave(); renderDetail(); return; }
   if (e.target.closest('[data-rtmore]')) { RTB.lim += 150; renderDetail(); return; }
   if (e.target.closest('[data-rtownclear]')) { RTB.own = null; rtSave(); renderDetail(); }
@@ -1720,7 +1722,7 @@ let pwRows = lsGet('obs-power', []);
 const wTxt = n => n >= 1000 ? +(n / 1000).toFixed(2) + ' kW' : Math.round(n) + ' W';
 const powerOf = f => (f[5] || []).filter(e => e[1] > 0 && e[6] <= 0 && !(e[1] === 30 && e[2] < 0));   // exactly 30 W with no idle value is the game's default, not a real figure
 // --- Crime: washing stolen items (what the dishwashers do, per Dishwasher.cs) ---
-let CR = lsGet('obs-crime', null) || {}; CR = { dw: CR.dw || '', sort: CR.sort || 'stack', q: CR.q || '', n: +CR.n || 0 };
+let CR = lsGet('obs-crime', null) || {}; CR = { dw: CR.dw || '', sort: CR.sort || 'worth', dir: CR.dir === 1 ? 1 : -1, q: CR.q || '', n: +CR.n || 0, lim: 80 };
 const crSave = () => lsSet('obs-crime', CR);
 const crWashers = () => Object.entries(DB.furniture).filter(([, f]) => f[10] && f[10].d).sort((a, b) => a[1][10].d[1] - b[1][10].d[1]);
 const crWash = (item, d, stk) => {
@@ -1735,8 +1737,10 @@ EXTRA.crime = function () {
   const ok = it => it[1] > 0 && !it[2].some(c => bl.includes(c)) && (!wl.length || it[2].some(c => wl.includes(c))) && !it[2].includes('Money');
   const all = Object.entries(DB.items).filter(([, it]) => ok(it)).map(([id, it]) => Object.assign({ id, it }, crWash(it, d, Math.max(1, it[4] || 1))));
   const q = CR.q.trim().toLowerCase(), pool = q ? all.filter(x => x.it[0].toLowerCase().includes(q)) : all;
-  const sorts = { stack: ['Worth of a full stack', (a, b) => b.worth - a.worth], hour: ['Worth per hour of washing', (a, b) => b.worth * (1 - b.fail) / b.time - a.worth * (1 - a.fail) / a.time], fail: ['Lowest fail chance', (a, b) => a.fail - b.fail || b.worth - a.worth], value: ['Value of one item', (a, b) => b.v - a.v], name: ['Name', (a, b) => a.it[0].localeCompare(b.it[0])] };
-  const so = sorts[CR.sort] || sorts.stack, rows = pool.slice().sort(so[1]).slice(0, 80);
+  const hourOf = x => x.worth * (1 - x.fail) / x.time;
+  const cols = { name: ['Item', x => x.it[0].toLowerCase()], v: ['Value', x => x.v], stk: ['Stack', x => x.stk], time: ['Time', x => x.time], fail: ['Fail', x => x.fail], worth: ['Full stack', x => x.worth], hour: ['Per hour', hourOf] };
+  const col = cols[CR.sort] || cols.worth, dir = CR.sort === 'name' && CR.dirSet !== 1 ? 1 : CR.dir;
+  const rows = pool.slice().sort((a, b) => { const x = col[1](a), y = col[1](b); return (x < y ? -1 : x > y ? 1 : 0) * dir || b.worth - a.worth; }).slice(0, CR.lim);
   const pick = CR.n ? all.find(x => x.id === String(CR.n)) : null;
   const cmp = ws.map(([id, f]) => `<span>${link('stations', id, f[0])}</span><span>fails ${+(f[10].d[1] * 100).toFixed(3)}% per OC of item value${id === cur[0] ? ' · <b>picked</b>' : ''}</span>`).join('');
   const calc = `<h3>Wash calculator</h3><p><select id="crItem" aria-label="Item to wash"><option value="">Pick an item…</option>${all.slice().sort((a, b) => a.it[0].localeCompare(b.it[0])).map(x => `<option value="${x.id}" ${pick && pick.id === x.id ? 'selected' : ''}>${esc(x.it[0])}</option>`).join('')}</select></p>${pick ? (() => { const a = pick, w = crWash(a.it, d, 1);
@@ -1751,9 +1755,9 @@ EXTRA.crime = function () {
     <p>Calculate for: <select id="crDw" aria-label="Dishwasher">${ws.map(([id, f]) => `<option value="${id}" ${id === cur[0] ? 'selected' : ''}>${esc(f[0])}</option>`).join('')}</select> · Your Cleaning: ${skillSelect('Cleaning')}</p>
     ${calc}
     <h3>Which items to wash</h3>
-    <p><input id="crQ" type="search" placeholder="Search items…" value="${esc(CR.q)}" autocomplete="off" aria-label="Search items"> Sort by <select id="crSort" aria-label="Sort">${Object.entries(sorts).map(([k, v]) => `<option value="${k}" ${k === CR.sort ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></p>
-    <div class="tblwrap"><table class="tbl"><thead><tr><th>Item</th><th class="num">Value</th><th class="num">Stack</th><th class="num">Time</th><th class="num">Fail</th><th class="num">Full stack</th><th class="num">Per hour</th></tr></thead><tbody>${rows.map(x => `<tr><td>${il(x.id)}</td><td class="num">${num(x.v)}</td><td class="num">${num(x.stk)}</td><td class="num">${hrs(x.time)}</td><td class="num">${Math.round(x.fail * 100)}%</td><td class="num">${num(x.worth)}</td><td class="num">${num(Math.round(x.worth * (1 - x.fail) / x.time * 3600))}</td></tr>`).join('')}</tbody></table></div>
-    <p class="muted">Top ${rows.length} of ${pool.length} items. Values are the items' base values in OC, which is what the washing time and fail chance use; what a shop pays differs. Worth = value times the biggest stack. Per hour = what a full stack is worth for each hour of washing, counting the washes that fail and have to be repeated. Fail chance uses your Cleaning level and no workstation quality (dishwashers have none).</p>
+    <p><input id="crQ" type="search" placeholder="Search items…" value="${esc(CR.q)}" autocomplete="off" aria-label="Search items"> <small class="muted">Click a column title to sort. Click it again to flip the order.</small></p>
+    <div class="tblwrap"><table class="tbl"><thead><tr>${Object.entries(cols).map(([k, c]) => `<th scope="col" class="${k === 'name' ? '' : 'num'}"><button type="button" class="sortb${CR.sort === k ? ' on' : ''}" data-crcol="${k}">${c[0]}${CR.sort === k ? (dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(x => `<tr><td>${il(x.id)}</td><td class="num">${num(x.v)}</td><td class="num">${num(x.stk)}</td><td class="num">${hrs(x.time)}</td><td class="num">${Math.round(x.fail * 100)}%</td><td class="num">${num(x.worth)}</td><td class="num">${num(Math.round(x.worth * (1 - x.fail) / x.time * 3600))}</td></tr>`).join('')}</tbody></table></div>
+    ${pool.length > rows.length ? `<p><button type="button" class="dbmore" data-crmore>Show 80 more</button></p>` : ''}<p class="muted">Showing ${rows.length} of ${pool.length} items. Values are the items' base values in OC, which is what the washing time and fail chance use; what a shop pays differs. Worth = value times the biggest stack. Per hour = what a full stack is worth for each hour of washing, counting the washes that fail and have to be repeated. Fail chance uses your Cleaning level and no workstation quality (dishwashers have none).</p>
     <h3>Tips</h3><p>Wash big stacks of cheap items: the time and fail chance follow the price of one item, so 99 cheap items cost the same time and powder as 1.</p><p>Expensive single items take long and fail often. Raise Cleaning first, or use the dishwasher with the lower fail rate.</p><p>Load the washer with several different stolen items: it makes one wash for each, and each needs its own powder.</p><p>A washer is a crafting station, so it also needs the power and space the Workstations page lists for it.</li></p></div>`;
 };
 EXTRA.power = function () {
@@ -1814,7 +1818,6 @@ document.addEventListener('change', e => {
   else if (t.id === 'lootSc') { lootSc = t.value; lsSet('obs-lootsc', lootSc); renderDetail(); }
   else if (t.id === 'lootBy') { lootBy = t.value; renderDetail(); }
   else if (t.id === 'crDw') { CR.dw = t.value; crSave(); renderDetail(); }
-  else if (t.id === 'crSort') { CR.sort = t.value; crSave(); renderDetail(); }
   else if (t.id === 'crItem') { CR.n = +t.value || 0; crSave(); renderDetail(); }
   else if (t.id === 'crQ') { CR.q = t.value; crSave(); renderDetail(); }
   else if (t.id === 'pwAdd') { if (t.value) { pwRows.push({ id: t.value, q: 1, h: 8 }); lsSet('obs-power', pwRows); renderDetail(); } }

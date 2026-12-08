@@ -3,7 +3,7 @@
 ## Unreleased
 - Workstation pages now show **Capacity**: liters of liquid per batch (mashing, fermenting and distilling stations: Fermenting Container 50 L, Barrel 100 L, Bucket 10 L, Mashing Kettle 30 L, Copper Still 70 L), item slots and growing spots, read from the game's files.
 - Dishwashers (Dishwasher, Commercial Dishwasher) are now workstations, with how washing works (powder, Cleaning skill, time and fail chance per OC of item value).
-- New **Crime** page: the dishwashers compared, a wash calculator (time, fail chance at your Cleaning level) and a table of which items are worth washing.
+- New **Crime** page: the dishwashers compared, a wash calculator (time, fail chance at your Cleaning level) and a table of which items are worth washing, sortable by any column (biggest first).
 - Website: a "Quality of the ingredients" setting (recipe pages and Your skills). The game multiplies what a craft makes by the average quality of the ingredients that have one (crops, mash, wine), and the profit and price-by-quality figures now follow it. Planting is not affected: the game sets a harvest's quality from your skill and the planter.
 - Website: growing recipes that plant the crop itself (carrot, tomato, mushrooms, fish eggs and so on) now count in the shopping list and the crafting plans, and are the default over planting seeds. The Recipe picker on each step switches between the crop and the seeds.
 - Website: optional "Sync from the game" for What can I craft now and Your skills (needs Loot Map 0.8.7 or newer with the Live link).
