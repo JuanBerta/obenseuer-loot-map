@@ -650,19 +650,23 @@ const altSel = o => `<label class="shopopt">Places per item <select data-shopalt
 const optSave = () => { try { localStorage.setItem('obs-shop-opt', JSON.stringify(optMem)); } catch (e) {} };
 // The cheapest recipe that makes an item (by its ingredients' base value), ignoring recipes that need the item itself.
 const bestMemo = {};
+// A recipe that takes the item itself (planting a carrot to grow more carrots) only counts when it makes more than it uses: the net yield is what it adds.
+const netOut = (r, id) => { const o = r[8].find(x => x[0] === +id), i = r[7].find(x => x[0] === +id); return (o ? o[1] : 0) - (i ? i[1] : 0); };
+const selfOk = (rid, id) => { const r = X.R[rid]; return !r[7].some(x => x[0] === +id) || netOut(r, id) > 0; };
 function bestRecipe(id) {
   if (id in bestMemo) return bestMemo[id];
   let best = null, bc = Infinity;
   for (const rid of X.makes[id] || []) {
-    const r = X.R[rid]; if (r[7].some(x => x[0] === +id)) continue;
-    const out = r[8].find(x => x[0] === +id), c = X.RC[rid].cost / Math.max(out[1], 1);
-    if (c < bc) { bc = c; best = rid; }
+    const r = X.R[rid]; if (!selfOk(rid, id)) continue;
+    const c = X.RC[rid].cost / Math.max(netOut(r, id), 0.0001);
+    const sf = r[7].some(x => x[0] === +id) ? 1 : 0;
+    if (c - sf * 1e9 < bc) { bc = c - sf * 1e9; best = rid; }   // replanting the crop comes before planting seeds
   }
   return bestMemo[id] = best;
 }
-// Every recipe that makes an item (not counting ones that need the item itself), cheapest first, and the one the shopping list uses: your pick, else the cheapest.
-const recipeOpts = id => [...(X.makes[id] || [])].filter(rid => !X.R[rid][7].some(x => x[0] === +id))
-  .sort((a, b) => X.RC[a].cost / Math.max(X.R[a][8].find(x => x[0] === +id)[1], 1) - X.RC[b].cost / Math.max(X.R[b][8].find(x => x[0] === +id)[1], 1));
+// Every recipe that makes an item (a recipe that needs the item itself only counts when it makes more than it uses), cheapest first, and the one the shopping list uses: your pick, else the cheapest.
+const recipeOpts = id => [...(X.makes[id] || [])].filter(rid => selfOk(rid, id))
+  .sort((a, b) => (X.R[b][7].some(x => x[0] === +id) - X.R[a][7].some(x => x[0] === +id)) || X.RC[a].cost / Math.max(netOut(X.R[a], id), 0.0001) - X.RC[b].cost / Math.max(netOut(X.R[b], id), 0.0001));
 // The cheapest way to get ONE of an item, at real shop prices: buy it, or craft it from parts that are themselves got the cheapest way (buy or craft, down the chain).
 // A craft counts its fail chance at your skill (a failed craft still eats the parts), and a group ingredient (any silver item) counts as its cheapest member.
 // Nothing sells it and nothing crafts it: its base value, as an estimate, and any way that needs such a part only wins when there is no other way. Result: { cost, how: 'buy' | 'craft' | 'found', rid (when crafting), craft: { cost, rid } (the best craft, even if buying is cheaper), buy: shop price or null }
@@ -670,13 +674,13 @@ function way(id, stack) {
   id = +id; if (id in WAY) return WAY[id];
   const it = DB.items[id], b = buyCost(id, false, 'cheap'); stack = stack || [];
   let res = b.shop ? { cost: b.p, how: 'buy', found: false } : { cost: X.unit(id), how: 'found', found: true }; res.buy = b.shop ? b.p : null;
-  const better = (x, y) => x.found !== y.found ? !x.found : x.cost < y.cost - 1e-9;   // a way that needs a part you can only find (no shop sells it) only wins when no way without one exists
+  const better = (x, y) => x.found !== y.found ? !x.found : (!!x.self !== !!y.self ? !!x.self : x.cost < y.cost - 1e-9);   // replanting the crop beats planting seeds by default; the Recipe picker switches it   // a way that needs a part you can only find (no shop sells it) only wins when no way without one exists
   if (it && !it[6].length && stack.length < 7 && !stack.includes(id)) {
     for (const rid of recipeOpts(id)) {
       const r = X.R[rid], out = r[8].find(x => x[0] === id); if (!out) continue;
       const f = Math.min(failNow(r), 0.9); let c = 0, fd = false;
       for (const x of r[7]) { const w = way(x[0], stack.concat(id)); c += w.cost * x[1] / X.div(r, x[0]); if (w.found) fd = true; }
-      const cand = { cost: c / Math.max(out[1], 1) / (1 - f), rid, found: fd };
+      const cand = { cost: c / Math.max(netOut(r, id), 0.0001) / (1 - f), rid, found: fd, self: r[7].some(x => x[0] === id) };   // planting a crop to grow more of it: the crop you plant is a cost, only the extra counts
       if (!res.craft || better(cand, res.craft)) res.craft = cand;
     }
     if (res.craft && better(res.craft, res)) { res.cost = res.craft.cost; res.how = 'craft'; res.rid = res.craft.rid; res.found = res.craft.found; }
@@ -694,7 +698,7 @@ function expandNeeds(base, opt) {
     id = +id; const it = DB.items[id]; visits++;   // visit limit: a chain of forced "craft" choices could otherwise branch into millions of steps and freeze the page
     const rid = visits < 2500 && wantCraft(id, opt) && !(it && it[6].length) && stack.length < 8 && !stack.includes(id) ? pickRecipe(id, opt) : null;
     if (rid == null) { raw[id] = (raw[id] || 0) + n; return; }
-    const r = X.R[rid], per = r[8].find(x => x[0] === id)[1], f = opt.mode === 'cheapest' ? Math.min(failNow(r), 0.9) : 0, b = n / per / (1 - f); fails[rid] = f;
+    const r = X.R[rid], per = Math.max(netOut(r, id), 0.0001), f = opt.mode === 'cheapest' ? Math.min(failNow(r), 0.9) : 0, b = n / per / (1 - f); fails[rid] = f;
     r[7].forEach(x => visit(x[0], x[1] * b / X.div(r, x[0]), stack.concat(id)));
     if (!(rid in steps)) { order.push(rid); outs[rid] = id; }
     steps[rid] = (steps[rid] || 0) + b;
