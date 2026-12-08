@@ -1,0 +1,400 @@
+0|(1 RM = 10 OC)
+1|(Inclut le multiplicateur global {}.)
+2|(version Steam {}{})
+3|(et le prix de revente d’une fabrication ratée)
+4|(appartement{}{})
+5|(avant votre compétence Nettoyage)
+6|(bloqué)
+7|(fermé)
+8|(temps de fabrication seulement : sans marche ni attente{})
+9|(réglages par défaut)
+10|(extrait {})
+11|(depuis votre sauvegarde)
+12|(temps de jeu)
+13|(jeu {})
+14|(en valeur OC : {})
+15|(ingrédients et produits les partagent)
+16|(clé)
+17|(liquide)
+18|(verrouillé)
+19|(crochet)
+20|(surtout dans {})
+21|(partie {})
+22|(ordinaire)
+23|(rapporté en jouant, absent des fichiers du jeu)
+24|(servi dans une tasse, un verre ou une bouteille)
+25|(certains apparaissent après un événement)
+26|(se gâte à {} % de cette vitesse)
+27|(locataire)
+28|(la liste de courses en mode « Moins cher » détaille chaque étape)
+29|(ce que propose son poste de travail ; les recettes qui exigent l’un de ces postes en ont besoin)
+30|(vaut {} OC)
+31|(il faut se faire arrêter pour y accéder)
+32|(le vôtre : {})
+33|(le vôtre)
+34|({} cartes)
+35|({} modifiés)
+36|({} fabrications par niveau)
+37|({} chacun, temps de jeu)
+38|({} nœuds)
+39|({} non vendus en boutique)
+40|({} qu’aucun entrepreneur ne construit)
+41|({} % des fabrications échouent, comptées)
+42|({}{} % contre {}, qui n’en exige aucune)
+43|). Le jeu plafonne les compétences à 10.
+44|* Les ingrédients qu’aucune boutique ne vend sont comptés à leur valeur de base.
+45|* Introuvable en boutique, donc absent du coût : {}
+46|+ Liste de courses
+47|+{} OC/h par rapport à votre meilleure recette de {}
+48|, soit environ {} OC de plus que la boutique la moins chère pour chaque objet
+49|, environ {} OC d’ingrédients
+50|, l’acheter coûte ≈ {} OC
+51|, nécessite {}
+52|, aucune fabrication ratée
+53|, enregistré {}
+54|, plusieurs endroits
+55|, puis collez-le ici. Il reste dans ce navigateur et n’est jamais envoyé.
+56|, ils contiennent {},
+57|, trop bas
+58|, vous connaissez {}
+59|, {} inactifs
+60|- carburant : {}
+61|- demande un certificat pour chacun
+62|0 = rien
+63|0,05 à 2
+64|1 = jusqu’à +100 %
+65|1 {} par lavage
+66|1 {}{} par lavage
+67|1. Achetez, dans cet ordre :
+68|le 10 / le 25 de la journée
+69|2. Vendez, dans cet ordre :
+70|: JuanBerta.Obenseuer.XPTiers.cfg, Haggling, Stealth, Scavenger, BriberyPlus, LockpickLearning et com.juanberta.obenseuer.woodcutting.cfg. Sélectionnez-les tous d’un coup.
+71|; nécessite le modificateur {}
+72|; pas {}
+73|= {} pièces (chaque fabrication en produit {})
+74|Un lot peut contenir au plus cette quantité de liquide, en comptant le plus grand volume entre ce qui entre et ce qui sort. Divisez-la par les litres qu’une fabrication utilise pour savoir combien de fabrications tiennent d’un coup.
+75|Un certificat fait pour cet objet : {}{}
+76|Un échec maladroit rapporte cette part
+77|Une fabrication qui échoue
+78|Une fabrication qui réussit
+79|Un lave-vaisselle retire le propriétaire de
+80|Un lavage raté rend les objets et ils restent volés : un échec vous coûte la poudre et le temps, pas les objets.
+81|Un lavage raté rend les objets et ils restent volés.
+82|Une minute d’intrusion sans être vu
+83|Un refus rapporte autant de fois l’XP d’échec du jeu
+84|Un endroit sûr pour dormir.
+85|Une boutique qui l’achète veut un Certificat d’authenticité
+86|Un échange, le plus gros
+87|Un échange, le plus petit
+88|Un conteneur à déchets, facile (poubelle)
+89|Un conteneur à déchets, difficile (benne)
+90|Une machine à laver est un poste de travail : elle demande donc aussi l’électricité et l’espace indiqués pour elle sur la page Postes de travail.
+91|Accepter un grand appartement
+92|Accepter un appartement moyen
+93|Accepter un petit appartement
+94|Actions par niveau
+95|Ajouter une machine
+96|Ajouter une machine...
+97|Ajoutez les machines que vous comptez faire tourner et voyez leur consommation électrique et le nombre de générateurs nécessaires.
+98|Ajoutez les machines que vous comptez faire tourner. Les chiffres sont la consommation propre au jeu pour chaque machine (les machines qui n’ont que les 30 W par défaut du jeu sont exclues) ; le prix de l’électricité en jeu n’est pas dans les fichiers du jeu, le coût est donc affiché en énergie seulement.
+99|Ajouter {}
+100|Ajouté - {}
+101|Dépendance à l’alcool
+102|Toutes les catégories
+103|Tous les étages
+104|Tous les groupes
+105|Toutes les compétences
+106|Tous les postes
+107|Tous les locataires
+108|Tous les niveaux ensemble : {} {}
+109|Tout ensemble
+110|Tous les vendeurs
+111|Tous les types de poste de travail
+112|Presque tout.
+113|Vous avez déjà : {}.
+114|Aussi listé dans {}, qui {} n’est placé dans aucune scène de la carte (généré à l’exécution, ou inutilisé).
+115|Exiger aussi cet effet
+116|Contient toujours
+117|Vend toujours
+118|Un ingrédient n’est vendu dans aucune boutique ; sa valeur de base est utilisée
+119|Éleveur d’animaux
+120|Tout certificat dont l’objet vaut entre 0,1 et 5 fois celui-ci ({} recettes de contrefaçon{}). {}{}{}
+121|Tout certificat convient si sa plage de valeurs contient la valeur de l’objet (de 0,1 à 5 fois la valeur de l’objet pour lequel il a été falsifié).
+122|N’importe quel effet
+123|N’importe quel meuble.
+124|Aucun niveau requis
+125|L’un d’eux suffit · {}
+126|N’importe lequel convient.
+127|N’importe quel prix
+128|N’importe quelle qualité
+129|N’importe quelle qualité, par boutique
+130|N’importe quelle compétence
+131|Appartement
+132|Balcon de l’appartement
+133|Balcon de l’appartement (arrière)
+134|Salle de bain de l’appartement
+135|Appartement par appartement
+136|Électricité de l’appartement
+137|Extension de l’appartement (arrière)
+138|Extension de l’appartement (avant)
+139|Chauffage de l’appartement
+140|Cuisine de l’appartement
+141|Tailles d’appartement
+142|Murs de l’appartement
+143|Eau de l’appartement
+144|Apparaît après un événement
+145|Apparaît après un événement
+146|Apparaît ici après un événement.
+147|Artisan Pay
+148|Artisan Pay est introuvable dans cette sauvegarde (si vous l’avez, sauvegardez une fois la partie avec le mod installé puis choisissez à nouveau le fichier).
+149|En tant qu’objet de groupe
+150|Au moins 1 fabrication.
+151|Au moins 20.
+152|Au plus {} fabrications à la fois.
+153|Au plus {}.
+154|À mes niveaux de compétence
+155|À votre qualité ({}), par boutique
+156|Qualité moyenne des cultures, moûts et autres ingrédients que vous mettez dans les recettes. Elle multiplie la qualité de ce que vous fabriquez. Ordinaire vaut 1.
+157|Qualité moyenne des ingrédients
+158|A–Z
+159|Retour aux valeurs par défaut.
+160|Arrière-plan
+161|Loyer de base
+162|Loyer de base par période de loyer
+163|Valeurs de base. Nutrition, soif, dépression et santé sont l’effet de l’objet à l’utilisation.
+164|Valeurs de base. Le jeu ajuste la dépression selon votre humeur, et tout selon la fraîcheur et la qualité.
+165|Champignonnière du sous-sol
+166|Sauna du sous-sol
+167|Bazar
+168|Lit — vous pouvez dormir ici
+169|Lits, toilettes, boutiques
+170|Le meilleur et 1 autre
+171|Le meilleur et 2 autres
+172|Le meilleur et 4 autres
+173|Meilleur profit de fabrication
+174|Meilleur profit de fabrication (valeurs de base)
+175|Meilleur effet par OC
+176|Meilleurs endroits où chercher
+177|Meilleurs endroits où chercher :
+178|Meilleur prix d’abord.
+179|Meilleur profit en boutique
+180|Meilleur profit par fabrication
+181|Meilleur profit par heure
+182|Meilleure qualité d’abord
+183|Meilleurs petits plats et boissons
+184|De meilleurs prix d’achat et de vente avec la compétence Marchandage.
+185|Les gros échanges rapportent jusqu’à 3 fois cette somme
+186|Groupe de plans
+187|Butin du recyclage de bouteilles
+188|Acheté par · {}
+189|Démonter tout ce qui est fabricable
+190|Cassez-le avec une pioche.
+191|Bribery+
+192|Corruption :
+193|Temps de construction
+194|Temps de construction {}{}
+195|Matériaux de construction et revêtements muraux pour retaper votre immeuble, et les recettes qui les fabriquent.
+196|Bâtiments et pièces
+197|Construit par {}
+198|Vous achète
+199|L’acheter à la place
+200|Achète des objets volés
+201|Acheter les ingrédients
+202|Achat ≈ {} · vente ≈ {} ·
+203|Achetez, dans cet ordre :
+204|Le racheter à la place
+205|Vous achète
+206|Achète des meubles
+207|Achète des objets volés.
+208|Calculer pour :
+209|Cambiar a español (traducción parcial)
+210|Capacité
+211|Catégorie
+212|Provoque des saignements
+213|Les boutiques à certificats ne valent le coup que si elles paient plus que les acheteurs ordinaires, de plus que le prix du certificat. Le profit ci-dessus ne les compte que si elles gagnent d’autant.
+214|Changez vos niveaux de compétence sous
+215|Modifié - {}
+216|Moins cher de fabriquer soi-même certaines pièces : {}. Payez ≈ {} OC pour les pièces ·
+217|Le moins cher (ou le plus rentable) pour le niveau suivant
+218|Moins cher d’abord. Le prix de la boutique est la valeur de base × son multiplicateur.
+219|Ingrédients les moins chers
+220|Matériaux les moins chers
+221|La moins chère que vous ne connaissez pas encore :
+222|Recettes les moins chères d’une compétence
+223|Boutique la moins chère pour chaque objet
+224|Le moins cher à fabriquer
+225|Le moins cher : acheter ou fabriquer chaque pièce
+226|Le moins cher :
+227|Choisir un endroit...
+228|Choisir des sauvegardes…
+229|Choisir les boutiques selon
+230|Vous nettoie
+231|Vider la liste
+232|Cliquez sur le titre d’une colonne pour trier. Cliquez à nouveau pour inverser l’ordre.
+233|Cliquez sur un type de conteneur pour l’illuminer sur la carte, ou sur n’importe quelle caisse de la carte pour voir son butin.
+234|Fermer les détails
+235|Fermé à ce moment-là.
+236|Fermé · ouvre le {} à {} h 00
+237|Résulte d’un échec de
+238|Butins courants
+239|Tirage courant
+240|Les fichiers de configuration sont dans
+241|Connecté. Chargez une sauvegarde pour vous voir sur la carte.
+242|Connexion…
+243|Conteneurs
+244|Conteneurs pouvant le contenir
+245|Conteneurs avec du butin
+246|Contient de l’alcool
+247|Contient de la nicotine
+248|Entrepreneur
+249|Entrepreneurs
+250|La cuisine, le brassage de moût, le brassage, la distillation et le maltage rapportent plus, et d’autant plus avec la compétence.
+251|Copié ✓
+252|Copier un lien vers cette page
+253|Copier en texte
+254|Copier l’inventaire pour le site web
+255|Copier le lien
+256|Copier la liste pour le mod
+257|Copier le lien de partage
+258|Coût
+259|Coût de fabrication
+260|Coûte des OC
+261|Coûte des RM
+262|Copie impossible. Sélectionnez le texte et copiez-le vous-même.
+263|Impossible de charger data/db.js
+264|Impossible de charger cet endroit. Touchez-le à nouveau pour réessayer.
+265|Impossible de lire ce fichier : {}
+266|Le recompter comme acheté
+267|Compte comme
+268|Les nombres viennent des conteneurs placés dans chaque scène. La valeur de butin d’une scène additionne, pour chaque conteneur, la valeur de base moyenne des objets que sa table de butin peut lâcher. C’est un repère, pas une probabilité de drop : les poids par objet du jeu ne figurent pas dans les données.
+269|Compte combien de chaque générateur il faut pour couvrir la consommation totale.
+270|À fabriquer d’abord :
+271|Le fabriquer à la place
+272|À fabriquer d’abord · {}
+273|Fabriqué à partir d’un plan · {}
+274|L’XP de fabrication par recette figure sur chaque page de recette et dans le guide de progression (activez Skills Pack: XP Tiers).
+275|Fabrication seulement : quoi obtenir, compétences, postes, temps
+276|La fabrication prend ≈ {} ·
+277|Crime
+278|Palier actuel de {}
+279|Dégressif par jour
+280|Thème sombre
+281|Notes sur les données
+282|Problème de données : {}
+283|Base de données
+284|Liste de la base de données et filtres
+285|Jour de vos courses
+286|Matériaux les plus chers
+287|Qualité par défaut
+288|Supprimer
+289|Supprimer la liste « {} » ?
+290|Exigences dans l’appartement
+291|Exigences de l’immeuble
+292|Détails
+293|Poudre pour lave-vaisselle
+294|Le démonter donne
+295|Objets distincts en vente
+296|Matériaux distincts
+297|N’achète pas d’objets volés.
+298|Ne pas démonter
+299|Porte
+300|Porte → {}
+301|Portes et entrées
+302|Portes intérieures · {}
+303|Porte{}
+304|Consommation
+305|Boisson par jour
+306|Boissons à alterner · {} sur environ {}
+307|Boissons alcoolisées
+308|Bonus d’XP en état d’ivresse
+309|Part d’XP des ratés en état d’ivresse
+310|Ivre ou défoncé : jusqu’au double au niveau 1
+311|Chaque cellule montre ce que cet appartement a actuellement. « Comme ci-dessus » suit la cible choisie pour toute la catégorie dans le premier tableau ; choisissez un palier pour ne changer que cet appartement, ou « aucun changement » pour l’exclure.
+312|Chaque fabrication entraîne la compétence d’une quantité qui croît avec la probabilité d’échec de la recette et son temps de fabrication : les recettes proches de votre niveau minimum entraînent le plus vite, et celles qui n’échouent jamais n’entraînent presque rien. Compté pour {} recettes que vous pouvez fabriquer au niveau {}. Le jeu n’affiche pas le gain exact d’une amélioration de poste, qui n’est pas compté.
+313|Chaque vol de la journée rapporte un peu moins
+314|Chaque fois qu’un arbre ou une bûche donne du bois
+315|Chaque échange de la journée rapporte un peu moins (0 = désactivé)
+316|Chaque amélioration est confiée à un entrepreneur, choisi pour limiter le nombre de visites. Apportez-lui les objets listés ; le jeu prélève l’argent au lancement de l’amélioration.
+317|Chaque lavage utilise 1 {}, entraîne le Nettoyage et prend d’un coup toute la pile d’un objet. La taille de la pile ne change ni le temps ni la probabilité d’échec, seule la valeur de l’objet compte.
+318|Atténue la dépendance à l’alcool
+319|Atténue la dépendance aux champignons
+320|Atténue la dépendance au tabac
+321|Manger ou boire plusieurs fois la même chose réduit son effet réconfortant : chaque point de nutrition pris sur un objet retire 2 % de son bénéfice pour l’humeur, qui revient à environ 1 % par heure de jeu. Seuls les aliments qui réduisent la dépression sont concernés. Chaque objet peut donc donner environ {} points de nutrition par jour à plein bénéfice : un repas de 33 de nutrition demande environ 3 jours pour se rétablir, un gâteau de 5 environ 10 heures. Vos attentes dérivent aussi : une excellente nourriture rend peu à peu toute nourriture un peu moins bonne, une nourriture médiocre fait paraître tout meilleur. Ces chiffres viennent du code du jeu, pas de tests en jeu, et supposent la difficulté par défaut.
+322|Effet
+323|Consommation électrique
+324|Arrêt de l’ascenseur à cet étage
+325|Ailleurs
+326|Conteneurs vides
+327|Énergie par jour
+328|Entrez un nombre de 20 à {}.
+329|Entrez le nombre de fabrications, de 1 à {}.
+330|Entrez votre niveau dans chaque compétence. La qualité de ce que vous fabriquez en dépend, et les boutiques paient plus cher une qualité supérieure : le profit affiché sur les recettes utilise donc ces niveaux (une compétence laissée telle quelle compte pour le niveau 5). Qualité ≈ niveau × 0,2 × le facteur de compétence de la recette × (1 − probabilité d’échec), entre 0,05 et 2.
+331|Qualité de l’équipement
+332|La qualité de l’équipement multiplie la qualité de ce que vous fabriquez et réduit la probabilité d’échec
+333|Chaque jour {}
+334|Tous les objets du jeu. ◆ peut se trouver dans des conteneurs ou des boutiques · ⚒ peut être fabriqué. Utilisez « N’importe quel effet » pour trouver nourriture, boissons et médicaments selon ce qu’ils font à la dépression, la nutrition, la soif, etc.
+335|Chaque meuble que vous pouvez fabriquer à partir d’un plan : son coût, où acheter les matériaux et le temps nécessaire. Choisissez le nombre de fabrications pour voir toute la tournée d’achats.
+336|Chaque meuble, son prix, les boutiques qui le vendent et l’achètent, et ce qu’il permet de fabriquer.
+337|Chaque recette avec ses ingrédients, son poste, sa compétence et sa durée.
+338|Toutes les façons de l’obtenir
+339|Chaque poste de travail où vous pouvez fabriquer. Cherchez par nom ou type de recette, et filtrez par type, prix, qualité d’équipement, vente en boutique et besoin d’électricité. 1 RM = 10 OC.
+340|Tout
+341|Tout ce qui est constructible
+342|Tout ce que vous pouvez construire dans l’immeuble : une échelle de paliers par catégorie, avec argent, matériaux, temps de construction, conditions et entrepreneurs capables de le construire.
+343|Sauf :
+344|Les objets uniques chers prennent du temps et échouent souvent. Montez d’abord le Nettoyage, ou utilisez le lave-vaisselle au taux d’échec plus bas.
+345|Équipements
+346|Probabilité d’échec
+347|Fabrication ratée
+348|Multiplicateur d’échec
+349|Part d’échec
+350|Le plus rapide à fabriquer
+351|Le plus rapide pour le niveau suivant
+352|Nourrit la dépendance à l’alcool
+353|Nourrit la dépendance aux champignons
+354|Nourrit la dépendance au tabac
+355|Moins de boutiques (un peu plus cher)
+356|Moins d’arrêts : {} boutique{} au lieu de {}{}.
+357|Vous rassasie
+358|Filtrer par compétence
+359|Filtrer par niveau de compétence requis par la recette
+360|Filtrer les locataires
+361|Filtrer les vendeurs
+362|Filtre : {}
+363|Trouver un objet ou un conteneur… p. ex. ruban adhésif, Locker
+364|Le trouver à la place
+365|Trouver sur la carte
+366|Trouver sur la carte : {}
+367|Trouver ou acheter à la place
+368|Le trouver ou l’acheter au lieu de le fabriquer
+369|Trouver les ingrédients sur la carte
+370|Trouver la boutique
+371|Trouver {} sur la carte
+372|Terminer un plan de meuble
+373|Première page
+374|Ajuster la carte à la vue
+375|Ajuster à la vue
+376|Objets fixes
+377|Étage
+378|Plan de l’étage
+379|Étage {}
+380|Suivre ma zone
+381|Vous suivre dans le jeu (nécessite le mod Loot Map)
+382|Planificateur de repas
+383|Plats à alterner · {} sur environ {}
+384|L’oublier
+385|Oublier la sauvegarde
+386|Trouvé à
+387|Trouvé dans
+388|Trouvé dans des conteneurs · {}
+389|Libre à partir de {}
+390|À prendre librement
+391|Libre d’utilisation
+392|Frais pendant
+393|D’après l’inventaire que vous avez chargé {}.
+394|Pile complète
+395|Meubles
+396|Meuble n° {}
+397|Fabrication de meubles
+398|Fabrication de meubles{}{}
+399|Meubles en vente

@@ -1,0 +1,406 @@
+1253|ce qu’il a quand rien ne le définit
+1254|quand tout fonctionne
+1255|à l’utilisation
+1256|où ils se trouvent au départ
+1257|pendant que vous êtes dans un sauna chaud
+1258|avec {}
+1259|avec {} ({}{} personnes)
+1260|poste de travail
+1261|vaut ≈ {} OC
+1262|oui, apprenez-la d’abord
+1263|vous obtenez ≈ {} OC ·
+1264|vous n’avez pas encore de recette de {} rentable
+1265|votre inventaire
+1266|le vôtre {}{}
+1267|{} &rarr; {}
+1268|{} ({}) : {}{} - {} OC chacun
+1269|{} - fabrique {}{}
+1270|{} / {}{}{}. « Vous avez » vient de la sauvegarde.
+1271|{} Un vendeur tire ses articles d’une liste de stock à chaque réapprovisionnement ou vend une liste fixe. Choisissez-en un à gauche.
+1272|{} Falsifiez-les avec les recettes « Forge Certificate of Authenticity for … » ; acheter un objet dans cette boutique vous en donne aussi un.
+1273|{} À partir de {}{}
+1274|{} Il faut que le jeu tourne avec Loot Map 0.8.0 ou plus récent. Si votre navigateur demande d’autoriser l’accès aux appareils de votre réseau local, autorisez-le.
+1275|{} Ko
+1276|{} OC
+1277|{} OC ({} RM)
+1278|{} OC + {} RM (≈ {} OC / {} RM)
+1279|{} OC en boutique
+1280|{} OC à {}
+1281|{} OC chacun
+1282|{} OC chacun, {} dans une pile pleine ({} OC)
+1283|{} Choisissez une catégorie dans la liste.
+1284|{} RM
+1285|{} RM ({} OC)
+1286|{} XP
+1287|{} XP par coup et {} XP chaque fois qu’un arbre ou une bûche donne du bois. Un niveau vaut {} XP, jusqu’au niveau {}. Cela fait {} coups par niveau en ne comptant que les coups, et environ {} coups pour atteindre le niveau {}.
+1288|{} appartements : {}
+1289|{} sont
+1290|{} à {} ({}) pour {}
+1291|{} à {} - {}
+1292|{} à {} - {}{}
+1293|{} à {}{}{}
+1294|{} modifiés
+1295|{} reviennent environ {} après que vous avez pris {}.
+1296|{} revient
+1297|{} conteneurs
+1298|{} conteneurs pour {} dans {} endroits
+1299|{} conteneur{}
+1300|{} conteneur{}, surtout dans {}
+1301|{} niveaux de compétence de fabrication chargés depuis votre sauvegarde.
+1302|{} compétences de fabrication
+1303|{} fabrication{} · {}
+1304|{} j ({} h)
+1305|{} jours
+1306|{} chacun à {} · {}{}{}
+1307|{} chacun{}
+1308|{} constats
+1309|{} pour toute la pile, quelle que soit la quantité
+1310|{} n’a pas de liste de recettes apprises.
+1311|{} n’a pas de compétences de joueur.
+1312|{} coups
+1313|{} n’est pas un fichier de sauvegarde (choisissez Globals.tnmt, et woodcutting.json si vous utilisez Woodcutting).
+1314|{} kW
+1315|{} kWh
+1316|{} types, environ {} OC à l’achat{}
+1317|{} niveau
+1318|{} conteneurs de butin · {} points de ramassage
+1319|{} correspondent · cliquez sur une colonne pour trier, sur une ligne pour l’ouvrir
+1320|{} matériaux · {} recettes
+1321|{} min
+1322|{} d’humeur pour 100 de nutrition · humeur −{} · {} de nutrition
+1323|{} nécessaire
+1324|{} filons ici ·
+1325|{} d’approvisionnement
+1326|{} d’entre eux
+1327|{} sur {}
+1328|{} sur {} falsifications de certificats
+1329|{} possédé, donc en prendre {} du vol.
+1330|{} paie {}{}
+1331|{} par fabrication
+1332|{} par heure
+1333|{} par niveau
+1334|{} placés
+1335|{} placés à la main, surtout dans {}
+1336|{} endroits · {} conteneurs de butin
+1337|{} recettes
+1338|{} recettes · cliquez sur une colonne pour trier · prix en OC aux vrais prix des boutiques et à vos niveaux de compétence
+1339|{} recette{} peuvent le laisser quand elles échouent
+1340|{} recette{} · {} étape{} de fabrication · environ {} de fabrication · ingrédients ≈ {} OC aux prix des boutiques
+1341|{} recette{} · {} ≈ {} OC · {}
+1342|{} recette{}{}
+1343|{} s pour chaque OC que vaut l’objet, de {} à {}
+1344|{} étape{}{}
+1345|{} à {}
+1346|{} quand ils sont à proximité
+1347|{} ans
+1348|{} {} à {} · {}{}{}
+1349|{} {}. Choisissez-en un à gauche.
+1350|{} · cliquez pour les recettes
+1351|{} · qualité {} · {}{}
+1352|{} · {} recettes
+1353|{} · {} emplacements dans cette zone
+1354|{} · {} paliers
+1355|{} · {} paliers{}
+1356|{} × {} · {} chacun = {}{}
+1357|{} × {} · {} chacun = {}{}{}
+1358|{} ≈ {} OC chacun en fabriquant ({}) au lieu de {}
+1360|{} % de base,
+1361|{} % de base, {} % pour vous{}
+1362|{} % d’échec
+1363|{} % d’échec - {} fabrications par niveau - {}
+1364|{} % pour chaque OC que vaut l’objet, au plus 99 %
+1365|{} % par heure
+1366|{} % de réussite
+1367|{}. Minez-les avec une pioche ; un emplacement peut contenir plusieurs filons.
+1368|{}/OC
+1370|{}En boutique : payez ≈ {}{} · obtenez ≈ {} ·
+1371|{}niv. {}
+1373|{}{} OC
+1374|{}{} OC / {}{} RM
+1375|{}{} RM
+1376|{}{} se transforme{} en lui quand {} éteint
+1377|{}{} · {} conteneurs de butin à l’intérieur · cliquez pour entrer
+1378|{}{} · {} · {} % d’échec
+1379|{}{} · {} · {} % de réussite
+1380|{}{} — cliquez pour les détails
+1382|{}{}{} OC
+1383|{}{}{} — cliquez pour le butin
+1384|{}–{} sur {}
+1385|· Version du jeu {}{}
+1386|· Palier d’XP {} (×{})
+1387|· Votre Nettoyage : {}
+1388|· apparaît après un événement
+1389|· plan
+1390|· à acheter chez {}
+1391|· achète des objets volés
+1392|· revient
+1393|· coûte ≈ {} OC à fabriquer
+1394|· le fabriquer coûterait ≈ {} OC chacun
+1395|· fabrication de {}
+1396|· difficulté {}
+1397|· prenez-en un parmi les {} sur l’étagère et payez à la caisse ({} par paquet, vous n’achetez pas le paquet entier) · prix estimé, non confirmé dans le jeu
+1398|· verrouillé
+1399|· crochet {}
+1400|· min {}
+1401|· exige un Certificat d’authenticité pour chacun
+1402|· exige un Certificat d’authenticité pour chacun (≈ {} OC pour falsifier : {})
+1403|· exige un certificat
+1404|· nécessite une clé
+1405|· nécessite {}
+1406|· possédé par {}
+1407|· en pause
+1408|· augmente le loyer
+1409|· tenu par {}
+1410|· vend jusqu’à {}
+1411|· entraîne {}
+1412|· vous pouvez être arrêté ici
+1413|· plan de {}
+1414|· {} au repos
+1415|· {} choisis
+1416|· ≈ {} OC chacun
+1417|« Sous forme liquide » : quand une bouteille ou un jerrycan sort de ce conteneur, il peut être rempli de ceci.
+1418|Conteneurs « {} »
+1419|« {} » dans la visionneuse Obenseuer ↗
+1420|…et aussi
+1421|…et {} de plus.
+1422|‹ Précédent
+1423|← Retour à la liste
+1424|← Retour au tableau
+1425|↩ Retour dehors vers {}
+1426|−{} % à l’achat, +{} % à la vente
+1427|≈ {} OC
+1428|≈ {} OC chacun en boutique
+1429|≈ {} OC chacun en fabriquant
+1430|≈ {} OC chacun de cette façon{}
+1431|≈ {} OC · {}{}
+1432|≈ {} niveaux{}
+1433|● Connecté : ce que vous portez et vos niveaux de compétence suivent le jeu.
+1434|● En direct
+1435|Langue
+1436|(qualité {} · Avancé)
+1437|(qualité {} · Grossier)
+1438|(qualité {} · {})
+1439|(qualité {})
+1440|* Introuvable en boutique, donc absent du coût :
+1441|Action
+1442|Activité
+1443|Avancé
+1444|Tous les niveaux ensemble :
+1445|En boutique : payez ≈ {} OC ({} RM)* · obtenez ≈ {} OC ({} RM) ·
+1446|En boutique : payez ≈ {} RM ({} OC)* · obtenez ≈ {} OC ({} RM) ·
+1447|Balcon
+1448|Basique
+1449|Sous-sol
+1450|Salle de bain
+1451|Lit
+1452|Lits
+1453|Meilleur
+1454|Mise en bouteille
+1455|Bâtiment
+1456|Acheter
+1457|Plafond
+1458|Central
+1459|Chaises
+1461|Bazar
+1462|Cour
+1463|Fabriquer
+1464|Fabricable
+1465|Correct
+1466|Décoration
+1467|Dépression
+1468|Détaillé
+1469|Sale
+1470|Quartier
+1471|Boisson {}
+1472|Boisson
+1473|Chaque lavage utilise {}
+1474|Électricité
+1475|Ascenseur
+1476|Façade
+1477|Fin
+1478|Drapeaux
+1479|Pour cuisiner
+1480|Pour imprimer des objets en plastique
+1481|Pour le travail et la production du bois
+1482|Pile pleine ▼
+1483|Meubles que vous pouvez acheter :
+1484|Verrerie
+1485|Bon
+1486|Réseau
+1487|Soigne ({})
+1488|Santé
+1489|Chauffage
+1490|Élevé
+1491|Énorme
+1492|Blesse
+1493|Blesse ({})
+1494|Amélioré
+1495|Objet
+1496|Cinétique
+1497|Grand
+1498|Grand appartement
+1499|Lettres
+1500|De luxe
+1501|Improvisé
+1502|Matériaux pour {} fabrication
+1503|Moyen
+1504|Mine
+1505|Humide
+1506|Humide, Avancé
+1507|Lun fermé, mar-sam {}:{}-{}:{} dim fermé
+1508|Lun {}:{}-{}:{} mar {}:{}-{}:{} mer {}:{}-{}:{} jeu {}:{}-{}:{} ven-dim {}:{}-{}:{}
+1509|Lun-ven {}:{}-{}:{} sam {}:{}-{}:{} dim fermé
+1510|Nécessite
+1511|Normal
+1512|Note
+1513|Nutrition
+1514|Nutrition {}
+1515|Nutrition {} · Dépression {}
+1516|Nutrition {} · Dépression {} · Santé {} · Saignement {}
+1517|Nutrition {} · Dépression {} · Santé {} · Défonce {}
+1518|Nutrition {} · Soif {} · Dépression {} · Santé {}
+1519|Désactivé
+1520|Activé
+1521|Seulement les postes de travail que je possède
+1522|Page
+1523|Pages
+1524|Peintures
+1525|Appartement du joueur
+1526|Affiches
+1528|Tapis
+1529|Sauna
+1530|Miteux
+1531|Étagères
+1532|Panneaux
+1533|Petit
+1534|Petit appartement
+1535|Canapés
+1537|Pile
+1538|Cage d’escalier
+1539|Départ
+1540|Type de poste {}. Choisissez celui que vous utilisez : la probabilité de réussite et le profit en dépendent.
+1541|Type de poste {} ; nécessite le modificateur Avancé. Choisissez celui que vous utilisez : la probabilité de réussite et le profit en dépendent.
+1542|Type de poste {} ; nécessite le modificateur Humide, Avancé. Choisissez celui que vous utilisez : la probabilité de réussite et le profit en dépendent.
+1543|Type de poste {} ; nécessite le modificateur Humide. Choisissez celui que vous utilisez : la probabilité de réussite et le profit en dépendent.
+1544|Type de poste {} ; nécessite le modificateur Normal ; pas Infesté, {}. Choisissez celui que vous utilisez : la probabilité de réussite et le profit en dépendent.
+1545|Type de poste {} ; nécessite le modificateur Soleil. Choisissez celui que vous utilisez : la probabilité de réussite et le profit en dépendent.
+1546|Type de poste {} ; nécessite le modificateur {}. Choisissez celui que vous utilisez : la probabilité de réussite et le profit en dépendent.
+1547|Type de poste {} ; pas Grossier, Improvisé. Choisissez celui que vous utilisez : la probabilité de réussite et le profit en dépendent.
+1548|Structurel
+1549|Soleil
+1550|Table
+1551|Tables
+1552|Réservoir
+1553|Soif
+1554|Soif {}
+1555|Soif {} · Dépression {} · {} {}
+1556|Soif {} · Dépression {} · {} {} · Défonce {}
+1557|Astuces
+1558|Moulures
+1559|Mur
+1560|Murs
+1561|Avec ceci vous pouvez hacher de la viande, voire du bois
+1562|Avec ceci vous pouvez préparer des boissons alcoolisées
+1563|Vous pouvez remplir des bouteilles de gaz vides avec ceci
+1564|accepte {}
+1565|et {} boutique de plus
+1566|livre
+1567|cert.
+1568|modifier
+1569|courant
+1570|courant et rare
+1571|fabrication
+1572|chacun
+1573|fabrique
+1574|aucun
+1575|désactivé
+1576|choisi
+1577|augmentez la compétence d’un niveau.
+1578|rare
+1579|soupe
+1580|volé
+1581|oui
+1582|{} (ordinaire)
+1583|{} W · {} W au repos
+1584|{} lits · {} toilettes · {} boutiques · {} téléphones · {} boîtes aux lettres
+1585|{} entrées
+1586|{} entrées ·
+1587|{} entrée ·
+1588|{} ouvertes · {} à crocheter · {} nécessitent une clé · {} verrouillées autrement
+1591|{} · min {}
+1594|{} % de réussite ·
+1600|· Votre {} :
+1601|— · plan
+1602|). Ignore la qualité des ingrédients achetés et ce que la boutique a en stock ce jour-là.
+1603|, fabriqué à {}
+1604|, entraîne {}, et prend d’un coup toute la pile d’un objet. La taille de la pile ne change ni le temps ni la probabilité d’échec, seule la valeur de l’objet compte.
+1605|Tout certificat dont l’objet vaut entre {} et {} fois celui-ci ({} recettes de falsification). Le moins cher :
+1606|En boutique : payez ≈ {} OC ({} RM) · obtenez ≈ {} OC ({} RM) ·
+1607|En boutique : payez ≈ {} OC + {} RM (≈ {} OC / {} RM)* · obtenez ≈ {} OC ({} RM) ·
+1608|Construit par {}, {}
+1609|Moins cher de fabriquer soi-même certaines pièces :
+1610|Compte la probabilité d’échec de {} % à votre niveau (et ce que rapporte une fabrication ratée) et la qualité de ce que vous fabriquez (ces objets n’ont pas de qualité, à
+1611|Moins d’arrêts : {} boutiques au lieu de {}
+1612|Pour cultiver une grande plante à la fois
+1613|Pour cultiver une grande vigne à la fois
+1614|Pour cultiver six grandes plantes à la fois
+1615|Améliore la qualité de votre labo quand il est placé à proximité, et sert de poste de distillerie séparé
+1616|Liquides dans : {} ({} L, ×{})
+1617|Traitement et production d’objets en métal
+1618|Qualité des ingrédients
+1619|Qualité de vos ingrédients
+1620|Tout remettre aux valeurs par défaut
+1621|Rechercher de la fabrication de meubles…
+1622|Les boutiques qui traitent en argent réel affichent des RM ({} RM = {} OC) ; le profit les compte à leur valeur en OC. Prix réels en boutique : valeur de base × le multiplicateur de la boutique.
+1623|Les boutiques qui traitent en argent réel affichent des RM ({} RM = {} OC) ; le profit les compte à leur valeur en OC. Prix réels en boutique : valeur de base × le multiplicateur de la boutique. * Les ingrédients qu’aucune boutique ne vend sont comptés à leur valeur de base. Compte la probabilité d’échec de {} % à votre niveau (et ce que rapporte une fabrication ratée) et la qualité de ce que vous fabriquez (qualité ≈ {} à
+1624|Les boutiques qui traitent en argent réel affichent des RM ({} RM = {} OC) ; le profit les compte à leur valeur en OC. Prix réels en boutique : valeur de base × le multiplicateur de la boutique. * Les ingrédients qu’aucune boutique ne vend sont comptés à leur valeur de base. Compte la probabilité d’échec de {} % à votre niveau (et ce que rapporte une fabrication ratée) et la qualité de ce que vous fabriquez (ces objets n’ont pas de qualité, à
+1625|Les boutiques qui traitent en argent réel affichent des RM ({} RM = {} OC) ; le profit les compte à leur valeur en OC. Prix réels en boutique : valeur de base × le multiplicateur de la boutique. * Les ingrédients qu’aucune boutique ne vend sont comptés à leur valeur de base. Compte la probabilité d’échec de {} % à votre niveau et la qualité de ce que vous fabriquez (ces objets n’ont pas de qualité, à
+1626|Les boutiques qui traitent en argent réel affichent des RM ({} RM = {} OC) ; le profit les compte à leur valeur en OC. Prix réels en boutique : valeur de base × le multiplicateur de la boutique. Compte la probabilité d’échec de {} % à votre niveau (et ce que rapporte une fabrication ratée) et la qualité de ce que vous fabriquez (qualité ≈ {} à
+1627|Les boutiques qui traitent en argent réel affichent des RM ({} RM = {} OC) ; le profit les compte à leur valeur en OC. Prix réels en boutique : valeur de base × le multiplicateur de la boutique. Compte la probabilité d’échec de {} % à votre niveau (et ce que rapporte une fabrication ratée) et la qualité de ce que vous fabriquez (ces objets n’ont pas de qualité, à
+1628|Les boutiques qui traitent en argent réel affichent des RM ({} RM = {} OC) ; le profit les compte à leur valeur en OC. Prix réels en boutique : valeur de base × le multiplicateur de la boutique. Compte la probabilité d’échec de {} % à votre niveau et la qualité de ce que vous fabriquez (qualité ≈ {} à
+1629|Les boutiques qui traitent en argent réel affichent des RM ({} RM = {} OC) ; le profit les compte à leur valeur en OC. Prix réels en boutique : valeur de base × le multiplicateur de la boutique. Compte la probabilité d’échec de {} % à votre niveau et la qualité de ce que vous fabriquez (ces objets n’ont pas de qualité, à
+1630|Avec ceci vous pouvez faire des recettes de distillerie
+1631|échoue {} % par OC de valeur de l’objet
+1632|avec {} ({} personnes)
+1633|avec {}, {}, {} ({} personnes)
+1634|{} OC ({} RM) à {} - {}
+1635|{} OC ({} RM) chacun à {} · {}
+1636|{} OC ({} RM) par objet (≈ {} OC par utilisation) à {} · {}
+1637|{} OC + {} RM
+1638|{} OC / {} RM
+1639|{} OC / {} RM/h
+1640|{} OC chacun ·
+1641|{} RM ({} OC) à {} - {}
+1642|{} RM ({} OC) chacun à {} · {}
+1643|{} conteneur, surtout dans {}
+1644|{} types, environ {} OC à l’achat
+1645|{} recette peut le laisser quand elle échoue
+1646|{} recette, environ {} OC d’ingrédients
+1647|{} % de base, {} % pour vous à {}
+1648|· {} OC / {} RM/h
+1649|× {} utilisation de {}
+1650|≈ {} OC chacun en fabriquant ({}) au lieu de le trouver. Payez ≈ {} OC pour les pièces ·
+1651|≈ {} OC chacun en fabriquant ({}) au lieu de le trouver ;
+1652|≈ {} OC chacun en fabriquant ({}) au lieu de {} OC en boutique. Payez ≈ {} OC pour les pièces ·
+1653|≈ {} OC chacun en fabriquant ({}) au lieu de {} OC en boutique ;
+1654|◆ {} OC
+1655|◆ ⚒ {} OC
+1656|⚒ {} OC
+1657|⚒ {} OC · plan
+1658|⚒ {} RM
+1659|Explorer
+1660|Planifier
+1661|Référence
+1662|et
+1663|à
+1664|meubles
+1665|objets
+1666|de
+1667|ou
+1668|recettes
+1669|locataires
+1670|immeuble
+1671|à
+1672|améliorations
+1673|vendeurs
+1674|postes de travail

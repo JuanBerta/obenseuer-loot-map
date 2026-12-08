@@ -1,0 +1,430 @@
+400|Meubles en vente · {}
+401|Meubles que vous pouvez acheter : {}
+402|Générateurs
+403|Obtenez ceci
+404|Donne
+405|Donne une défonce
+406|Vous donne de l’énergie
+407|Multiplicateur global
+408|Entrer
+409|Compris
+410|Compris 
+411|Emplacements de culture
+412|Marchandage
+413|Niveau de Marchandage
+414|Niveau de Marchandage, Furtivité et Récupération selon l’XP : 1000 XP font un niveau, du niveau 1 au niveau 10 (9000 XP). Chiffres frais : la première action d’une journée en jeu, sans être ivre. Les objets précieux ou difficiles rapportent jusqu’à 3 fois la base.
+415|Les serrures plus dures rapportent plus
+416|A un plan
+417|A une qualité
+418|Contraste élevé
+419|Probabilité d’échec la plus élevée
+420|Niveau le plus élevé
+421|Niveau de compétence le plus élevé requis
+422|Palier le plus élevé que chaque entrepreneur construit, par catégorie. Un tiret signifie que cet entrepreneur ne peut construire aucun palier de cette catégorie.
+423|Surligner chaque {}
+424|Heure de vos courses
+425|Heures par jour
+426|Heures de fonctionnement par jour
+427|Ménage
+428|Jusqu’où décomposer les ingrédients
+429|Vitesse de progression de vos compétences avec le Skills Pack et les mods de compétences : réglez leurs valeurs d’XP (ou chargez-les depuis le jeu ou les fichiers de configuration) et voyez combien d’actions font un niveau.
+430|Comment ça marche
+431|Combien
+432|Combien d’endroits afficher pour chaque objet
+433|Combien de boutiques visiter
+434|Quelle électricité vos machines consomment et combien de générateurs il vous faut
+435|Comment choisir la boutique pour chaque ingrédient
+436|Comment fabriquer · {}
+437|Mode d’emploi
+438|Comment fonctionne le lavage
+439|ID {} · {} OC · empilable jusqu’à {}{}{}{}
+440|Consommation au repos
+441|Bonus en état altéré
+442|Dans un frigo
+443|Dans un emballage
+444|Dans des conteneurs
+445|Dans le jeu, ouvrez le panneau Loot Map et appuyez sur « Coller la liste depuis le site » : le mod affiche ce qu’il vous manque encore et où le trouver.
+446|Carte du jeu
+447|Inclure les recettes avec un ingrédient qu’aucune boutique ne vend
+448|Inclure la boutique de la prison
+449|Ingrédients
+450|Ingrédients ≈ {} OC · valeur ≈ {} OC ·
+451|Dans des paquets achetés en boutique - {}
+452|Dans la prison de l’immeuble. Y entrer est une intrusion : vous êtes arrêté, récupérez vos objets et pouvez vendre au commerçant d’ici avant de sortir. Les listes de courses et les circuits de commerce ignorent cette boutique sauf si vous cochez « Inclure la boutique de la prison ».
+453|Perte d’intégrité
+454|Inventaire chargé.
+455|Il est là dès le départ.
+456|Il doit être fait pour cet objet.
+457|N’apparaît qu’après un événement.
+458|Objet n° {}
+459|Point de ramassage d’objet
+460|Emplacements d’objets
+461|Objet à laver
+462|Valeur de l’objet
+463|Objets
+464|Objets dans {}
+465|Objets à apporter
+466|Me garder au centre
+467|Conserver le bénéfice d’humeur de ce que vous mangez et buvez
+468|Échelle — monte ou descend d’ici
+469|Repère sur la carte du jeu
+470|Repères
+471|Marqueurs et libellés de carte plus grands
+472|Texte plus grand
+473|Dernière page
+474|Calques ▾
+475|Appris par
+476|Appris dans
+477|Niveau {}
+478|Guide de progression
+479|Thème clair
+480|Illumine chaque conteneur, boutique et poste de travail qui contient l’un de {}, en commençant par l’endroit qui en a le plus.
+481|Lien copié
+482|Liquide par lot
+483|Liquide vendu dans un(e) {} ({} L, ×{}).
+484|Liquides qu’une bouteille peut contenir
+485|Liquides dans : le meilleur contenant
+486|Liquides dans : litres bruts
+487|Liquides dans : {}
+488|Liquides dont il peut remplir des bouteilles
+489|Les liquides se vendent plus ou moins cher selon le contenant. Une boutique paie le contenant rempli en entier.
+490|En direct
+491|En direct depuis le jeu.
+492|Lien en direct
+493|Charger Globals.tnmt
+494|Charger les fichiers de configuration…
+495|Charger depuis une sauvegarde
+496|Charger l’inventaire
+497|Chargez la machine avec plusieurs objets volés différents : elle fait un lavage pour chacun, et chacun demande sa propre poudre.
+498|Chargez votre sauvegarde pour renseigner ce que vous avez déjà et ce que chaque entrepreneur détient pour vous. Choisissez
+499|{} chargé - {} types d’objets.
+500|{} chargé · {}
+501|Chargé :
+502|Chargement...
+503|Verrouillé{}
+504|Lockpick Learning
+505|Crochetage, vu
+506|Crochetage, sans être vu, serrure facile
+507|Crochetage, sans être vu, serrure difficile
+508|Crochetage :
+509|Regarder à l’intérieur d’un endroit
+510|Butin
+511|Loot Map
+512|Classement du butin
+513|Réduit le SMV
+514|Réduit la dépression
+515|Le plus bas et le plus haut
+516|Profit le plus bas et le plus haut
+517|Probabilité d’échec la plus basse
+518|Prix le plus bas seulement
+519|Niveau de compétence le plus bas requis
+520|Qui traîne
+521|Qui traîne dans le monde · {}
+522|Machine
+523|Fabriqué par
+524|N’exige rien.
+525|Vous salit
+526|Vous donne plus faim
+527|Vous donne plus soif
+528|Vous fatigue
+529|Matériaux
+530|Matériaux pour chaque palier
+531|Matériaux pour chaque palier 
+532|Matériaux pour {} fabrication{}
+533|Prix max (OC)
+534|Qualité max
+535|Prix maximum en OC (1 RM = 10 OC)
+536|Qualité min
+537|Force min
+538|Minez-le avec une pioche (compétence Minage) · {}{} tels emplacements dans cette zone{} — cliquez pour les détails
+539|Minez-le avec une pioche (compétence Minage).
+540|Mines
+541|Carte des mines
+542|Qualité minimale
+543|Force minimale
+544|Minage et abattage
+545|Minage et abattage : {} niveaux par coup, soit environ
+546|Les compétences de mods ne changent pas la qualité des recettes ; elles sont affichées à titre indicatif (Récupération, Marchandage, Furtivité, Fraude et Bûcheronnage viennent du Skills Pack).
+547|Modificateurs : {}
+548|Mods
+549|Mods comptés : {} (modifiez-les sur la page Vos compétences).
+550|Les mods qui changent les prix ou la fabrication sont comptés dans le profit des pages de recettes et dans Que fabriquer. Charger votre sauvegarde ci-dessous coche ceux qu’elle trouve ; vous pouvez aussi les cocher à la main. La liste de courses et les pages de boutiques affichent toujours les prix propres au jeu.
+551|Argent
+552|Humeur gagnée par point de nutrition, le meilleur usage du bénéfice qui peut se rétablir chaque jour.
+553|Plus de recettes d’abord
+554|Stock le plus fiable
+555|Recettes les plus précieuses
+556|Emménagé dans l’appartement {} par un relais de scène
+557|Emménage
+558|Emménage dans vos appartements
+559|Multiplie chaque gain de compétence
+560|Multiplie l’XP de Corruption du jeu à chaque tentative
+561|Dépendance aux champignons
+562|Ma liste
+563|Nom de la nouvelle liste
+564|Exige un Certificat d’authenticité pour chaque objet que vous lui vendez.
+565|Nécessite de l’électricité
+566|Nouvelle liste
+567|Nouveau nom pour cette liste
+568|Suivant ›
+569|Aucun livre ne l’enseigne et aucune carte de recette ne traîne dans le monde. Le jeu la donne d’une autre façon (un dialogue, du courrier) qui n’est pas encore dans ces données.
+570|Aucun entrepreneur ne construit ceci
+571|Aucun entrepreneur ne construit :
+572|Aucune donnée de lave-vaisselle trouvée.
+573|Aucune mise à jour du jeu n’a encore été comparée.
+574|Aucun inventaire chargé pour l’instant.
+575|Aucun niveau requis
+576|Aucun conteneur de butin ici.
+577|Pas de prix (non vendu)
+578|Sans qualité
+579|Pas de tag de qualité : ils sont tous identiques, donc le prix et les effets ne changent jamais.
+580|Aucun butin aléatoire
+581|Aucune recette ne fabrique de certificat pour cet objet.
+582|Aucune recette listée.
+583|Aucune recette.
+584|Aucune boutique n’achète ce que cela fabrique.
+585|Aucune boutique n’achète : {}
+586|Aucune boutique ne vend cette pièce et aucun plan ne la fabrique dans les données du jeu. Vous l’obtenez autrement (récompense, quête ou déjà sur place) ; les données ne disent pas comment.
+587|Aucune boutique ne vend cette pièce.
+588|Aucun poste dans les données n’a ces modificateurs, donc tous les postes de ce type sont listés.
+589|Aucun poste de travail ni meuble de ce type de poste n’a été trouvé.
+590|Il n’appartient à personne, ce n’est donc pas du vol.
+591|Aucun n’est dans un conteneur placé.
+592|Aucun.
+593|Sans lien avec Loiste Interactive. Les illustrations de carte, icônes et données viennent des fichiers du jeu
+594|Jeu introuvable pour l’instant.
+595|Jeu introuvable pour l’instant. Il faut que le jeu tourne avec Loot Map 0.8.7 ou plus récent.
+596|Introuvable
+597|Dans aucun conteneur placé.
+598|N’appartient à personne.
+599|Non reconnu : {}.
+600|Vendu dans aucune boutique de la carte · {}
+601|Rien d’ajouté pour l’instant.
+602|Rien ici pour l’instant.
+603|Rien ici pour l’instant. Ouvrez une recette, ou la case « Comment fabriquer » d’un objet, et appuyez sur « + Liste de courses ». La liste additionne chaque ingrédient, y compris ce qu’il faut pour fabriquer les ingrédients, et vous dit où le trouver. Elle n’est enregistrée que dans ce navigateur.
+604|Rien dans les données du jeu ne le produit : ni boutique, ni recette, ni conteneur placé.
+605|Rien ne correspond à {}. Essayez un mot plus court, comme « ruban » ou « pile ».
+606|Rien ne correspond.
+607|Rien ne correspond. Désactivez « Seulement ce qu’on peut acheter » pour inclure les aliments que vous trouvez ou fabriquez.
+608|Rien de rentable à vos niveaux{}. Augmentez une compétence sur la page Vos compétences, ou chargez-y une sauvegarde.
+609|Rien à acheter.
+610|Rien dans les trois niveaux suivants ne dépasse ce que vous pouvez déjà fabriquer.
+611|Rien pour l’instant.
+612|Nombre de fabrications (1 à {})
+613|Nutrition par jour
+614|Obenseuer Coins
+615|Obenseuer Loot Map
+616|Obenseuer Loot Map · {}
+617|Visionneuse Obenseuer
+618|Désactivé = l’XP de recette propre au jeu
+619|Sur un arbre ou une bûche qui a encore du bois
+620|En cas d’échec {} %
+621|Sur la carte du jeu
+622|Sur la liste
+623|En plus de la quantité du jeu
+624|Une fabrication de moins
+625|Une fabrication de plus
+626|Il manque un ingrédient - {}
+627|Ne change que l’XP affichée sur les pages de recettes et dans le guide de progression.
+628|Compter seulement les recettes que j’ai apprises
+629|Seulement à prendre librement
+630|Seulement les objets qui modifient l’une de vos stats
+631|Seulement les recettes à mes niveaux de compétence
+632|Seulement le vol
+633|Seulement les meilleurs
+634|Seulement ce qu’on peut acheter en boutique
+635|Seulement cette compétence
+636|Seulement ce qu’on ne peut ni trouver ni acheter
+637|Seulement les postes de travail que je possède{}
+638|Open Homes Company
+639|Ouvrir sur la carte
+640|Ouvrir la page Crime
+641|Ouvrir la page du meuble
+642|Ouvrir la page du locataire
+643|Ouvrir la page du poste de travail
+644|Ouvrir cet endroit sur la carte
+645|Ouvert jusqu’à {} h 00
+646|Ouvrir votre immeuble sur la carte
+647|Ouvrir {} dans la base de données
+648|Ouvrir {} sur la carte
+649|Horaires d’ouverture : {}
+650|Ouverture des fichiers…
+651|Facultatif. Utilise le lien en direct du mod Loot Map sur cet ordinateur (rien n’est envoyé). Si votre navigateur demande d’autoriser l’accès aux appareils de votre réseau local, autorisez-le.
+652|Ou, dans le jeu, ouvrez la fenêtre Loot Map et appuyez sur
+653|Minerai et roche (pioche)
+654|Minerai et roche à miner
+655|Minerai et roche · {} emplacements
+656|Filon de minerai
+657|Autres compétences du jeu
+658|Autres endroits où acheter, si une boutique est fermée ou en rupture de stock :
+659|Autres endroits où vendre, si une boutique est fermée :
+660|Les autres façons de l’obtenir (un dialogue, du courrier) ne sont pas encore dans ces données.
+661|Extérieur
+662|Appartient à {}. Si quelqu’un vous voit, c’est un crime.
+663|Possédé{}
+664|Possédé{} — prendre ses objets compte comme du vol
+665|Propriété
+666|Numéro de page
+667|Page : {} Qu’est-ce qui semble faux ?
+668|Collez l’inventaire ici (il commence par OBS-INV1:)
+669|Collez votre inventaire depuis le mod pour voir quelles recettes vous pouvez faire tout de suite, et lesquelles ne demandent qu’un ingrédient de plus.
+670|Changements du patch
+671|Payer en OC
+672|Payer en RM
+673|Ne paie pas de loyer.
+674|Personnes et locataires
+675|Par heure
+676|Par jour de jeu
+677|Par page
+678|Personne ·
+679|Choisir
+680|Choisissez un matériau à gauche pour voir où le trouver, qui le vend et comment le fabriquer.
+681|Choisissez un objet pour voir le temps et la probabilité d’un lavage.
+682|Choisir un objet…
+683|Choisissez les améliorations de l’immeuble que vous voulez et voyez l’argent, les matériaux et le temps de construction qu’elles coûtent.
+684|Choisissez le palier voulu pour chaque catégorie. Les coûts sont ceux du jeu, par palier, et les matériaux sont évalués à la boutique la moins chère qui les vend.
+685|Ramasser
+686|Point de ramassage
+687|Points de ramassage
+688|Endroit
+689|Placé à la main, pas tiré d’un conteneur.{}{}
+690|Placé ici au chargement de la scène. Les gens se déplacent : c’est donc leur point de départ, pas où ils sont toujours.
+691|Endroits
+692|Liste des endroits
+693|Endroits par objet
+694|Endroits avec un vendeur
+695|Planifier la fabrication : coût, boutiques et temps
+696|Planifier pour
+697|Jardinière / emplacement de culture
+698|Planter une culture ou des graines donne la même qualité : le jeu la fixe à la récolte d’après votre compétence et la jardinière, sans utiliser la qualité de ce que vous plantez.
+699|Versé pour vous
+700|Verse · {}
+701|Planificateur d’énergie
+702|Type d’alimentation
+703|Consommation électrique
+704|Prix
+705|Prix et disponibilité
+706|Prix selon la qualité
+707|Prix ↓
+708|Prix :
+709|Prix : du plus élevé au plus bas
+710|Prix : du plus bas au plus élevé
+711|Imprimer
+712|Profit
+713|Profit / heure
+714|Profit selon la qualité
+715|Le profit est calculé après la probabilité d’échec et ce que les boutiques paient pour la qualité que vous donne votre compétence. ~ signifie qu’un ingrédient n’est vendu dans aucune boutique (sa valeur de base est utilisée). Les recettes de moins d’une minute sont exclues des listes par heure. Les boutiques paient un prix fixe : vendre beaucoup d’un même objet d’un coup n’est pas modélisé ; consultez la recette pour les boutiques qui l’achètent.
+716|Qualité
+717|Changements de qualité
+718|Qualité des ingrédients {}
+719|Qualité de vos ingrédients {}
+720|Tag de qualité
+721|Qualité {}
+722|Qualité {}+
+723|Qualité {}{}
+724|Quantité
+725|Étanche la soif
+726|Augmente le SMV
+727|Augmente la dépression
+728|Aléatoire
+729|Butins rares
+730|Tirage rare
+731|Lire
+732|Lu dans les fichiers du jeu. La qualité de l’équipement multiplie la qualité de ce que vous fabriquez et réduit la probabilité d’échec.
+733|{} réglages lus dans {} fichier{}.
+734|Lisibilité
+735|Le lire les enseigne tous.
+736|Le lire en enseigne {} au hasard (il favorise ceux que vous ne connaissez pas encore).
+737|Consultés récemment
+738|Recette
+739|Recette n° {} · {}
+740|Nom de la recette=palier, séparés par ; (Gin=4;Œuf dur=1)
+741|Recette nécessaire
+742|Tableau des recettes
+743|Recette qui fabrique {}
+744|Recettes
+745|Recettes qui fabriquent des matériaux ou des meubles
+746|Recettes jusqu’à trois niveaux au-dessus du vôtre qui rapporteraient plus par heure que votre meilleure actuelle, évaluées au niveau qui les débloque.
+747|Recettes que vous pouvez faire avec ce que vous portez
+748|Recettes que vous comptez faire, avec tout ce qu’il faut et où le trouver.
+749|Recettes · {}
+750|Facteur d’XP de refus
+751|Régénéré par
+752|Régions
+753|Retirer
+754|Retirer de la liste
+755|Retirer {}
+756|Retiré - {}
+757|Renommer
+758|Loué par leur propre conversation une fois que vous possédez l’objet de quête « Tenement blueprint ». Données vérifiées auprès de
+759|Signaler un problème de données
+760|Rapporté en jouant : le dialogue n’est pas dans les fichiers du jeu, donc cela ne peut pas être vérifié dans les données.
+761|Réinitialiser
+762|Tout remettre à 5
+763|Tout remettre aux valeurs par défaut{}
+764|Réinitialiser les filtres
+765|Se réapprovisionne
+766|Endroits les plus riches
+767|Tas de roches
+768|Serre sur le toit
+769|Lignes par page
+770|Exécutez tools/build_db.py.
+771|Taux de SMV
+772|Endroit sûr pour dormir
+773|Même prix dans l’autre monnaie : {}
+774|Même recette, même probabilité d’échec, autre qualité. Une compétence plus élevée et un meilleur poste de travail l’augmentent.
+775|Sauna et ponton
+776|Poêle du sauna
+777|Sauvegarde chargée.
+778|Rechercher
+779|Cherchez un objet ci-dessus · cliquez sur un
+780|Rechercher des objets
+781|Rechercher des objets…
+782|Rechercher des recettes
+783|Rechercher des recettes ou des produits
+784|Résultats de recherche
+785|Rechercher {}…
+786|Deuxième effet
+787|Fenêtre du deuxième écran
+788|Vendre une liste fixe
+789|Vendre depuis une liste de stock
+790|Vendre des meubles
+791|Vendre des objets
+792|Vendre des liquides dans
+793|Vendre ce qu’il fabrique
+794|Servi dans la tasse, le verre ou la bouteille où il se vend.
+795|Mettre toutes les cibles au palier maximal
+796|Réglez vos niveaux
+797|Partager quand vu
+798|Liste partagée
+799|Durée de conservation
+800|Salle de bain de la boutique
+801|Comptoir de la boutique
+802|Murs de la boutique
+803|Liste de courses
+804|Courses le
+805|Les boutiques sont choisies comme réglé ci-dessus : une boutique à liste fixe a toujours l’objet, une à liste de stock ne l’a que généralement ou parfois. Meilleur prix pour chaque produit. {}Les objets volés et le stock quotidien exact sont ignorés.
+806|Les boutiques qui traitent en argent réel affichent des RM (1 RM = 10 OC) ; le profit les compte à leur valeur en OC. Prix réels en boutique : valeur de base × le multiplicateur de la boutique. {}{}Compte la probabilité d’échec de {} % à votre niveau{} et la qualité de ce que vous fabriquez ({}, à {}, fabriqué à {}). Ignore la qualité des ingrédients achetés et ce que la boutique a en stock ce jour-là.
+807|Boutiques qui le vendent
+808|Boutiques qui veulent un certificat
+809|Boutiques, commerçants, étals et distributeurs placés dans le monde : ce qu’ils vendent et ce qu’ils vous achètent.
+810|Afficher les détails
+811|Afficher tous les postes de travail
+812|Afficher sur la carte
+813|Afficher la liste des endroits
+814|Afficher le meilleur acheteur
+815|Afficher la boutique la moins chère
+816|Afficher la boutique
+817|Montrer où sur la carte
+818|Afficher {} de plus
+819|Affichage des 60 meilleurs profits.
+820|Affiché en jeu comme : {}
+821|Compétence
+822|Compétence (puis niveau le plus élevé)
+823|XP de compétence
+824|XP de compétence par fabrication
+825|Guide de progression des compétences
+826|Skills Pack: XP Tiers
+827|Compétences de mods
+828|Compétences demandées par les recettes. Le niveau est celui que la recette exige ; réglez le vôtre sur la page Vos compétences pour voir lesquelles sont trop basses.
+829|Compétences avec leur propre XP
