@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Website: a "Quality of the ingredients" setting (recipe pages and Your skills). The game multiplies what a craft makes by the average quality of the ingredients that have one (crops, mash, wine), and the profit and price-by-quality figures now follow it. Planting is not affected: the game sets a harvest's quality from your skill and the planter.
 - Website: growing recipes that plant the crop itself (carrot, tomato, mushrooms, fish eggs and so on) now count in the shopping list and the crafting plans, and are the default over planting seeds. The Recipe picker on each step switches between the crop and the seeds.
 - Website: optional "Sync from the game" for What can I craft now and Your skills (needs Loot Map 0.8.7 or newer with the Live link).
 - Website: the shopping list can subtract what you carry, and the trade run starts from where you stand while Live is on.

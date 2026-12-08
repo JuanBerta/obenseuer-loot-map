@@ -185,7 +185,13 @@ const stationSelect = r => { const l = stationsOf(r); if (!l.length) return ''; 
   if (l.length < 2) return `${esc(l[0].n)} <small class="muted">(${esc(stInfo(l[0]))})</small>`;
   return `<select data-station="${r[0]}" aria-label="Workstation for ${esc(r[1])}" title="The workstation sets an equipment quality that multiplies the quality you craft at and changes the fail chance">${l.map(x => `<option value="${x.id}" ${x.id === cur ? 'selected' : ''}>${esc(x.n)} \u00b7 ${esc(stInfo(x))}</option>`).join('')}</select>`; };
 function setStation(rid, id) { stationRec[rid] = id; try { localStorage.setItem('obs-stations-r', JSON.stringify(stationRec)); } catch (e) {} clearRP(); if (V.sec === 'recipes' || V.sec === 'items') renderList(); renderDetail(); }
-const qualityOf = r => { const x = r[13] || [1, 1, 0]; if (x[2] > 0) return x[2]; if (!r[3] || r[3] === 'None') return 1; return Math.max(0.05, Math.min(2, lvlOf(r[3]) * 0.2 * x[0] * (1 - (r[5] || 0)) * eqOf(r) * x[1])); };
+// The average quality of the ingredients that have one multiplies the result (the game's CraftingBase.GetQualityFactor); items without a quality, like seeds, are left out of that average.
+let IQ = 1; try { const v = +localStorage.getItem('obs-iq'); if (v >= 0.25 && v <= 2) IQ = v; } catch (e) {}
+const inHasQ = id => { const it = DB.items[id]; return !!it && (it[6].length ? it[6].some(hasQuality) : hasQuality(id)); };
+const isGrowing = r => /^(Grow|Breed)/.test(r[2] || '');   // planters set the quality at harvest from your skill; the quality of what you plant is not used
+const needsIQ = r => !isGrowing(r) && r[7].some(x => inHasQ(x[0]));
+const qualityRaw = (r, iq) => { const x = r[13] || [1, 1, 0]; return lvlOf(r[3]) * 0.2 * x[0] * (1 - (r[5] || 0)) * eqOf(r) * x[1] * (needsIQ(r) ? (iq != null ? iq : IQ) : 1); };
+const qualityOf = (r, iq) => { const x = r[13] || [1, 1, 0]; if (x[2] > 0) return x[2]; if (!r[3] || r[3] === 'None') return 1; return Math.max(0.05, Math.min(2, qualityRaw(r, iq))); };
 // The chance a craft fails at your level (the game's formula): the recipe's fail chance drops 3 points per skill level above its minimum, times the recipe's skill factor; below the minimum it gets much worse.
 const failNow = r => {
   const f = r[5] || 0; if (f >= 1) return 1; if (f === 0 || !r[3] || r[3] === 'None') return f;
@@ -337,6 +343,7 @@ function skillsCard() {
   return `<div class="card"><h2>Your skills</h2><div class="sub">${names.length} crafting skills</div>
     <p>Enter your level in each skill. The quality of what you craft depends on it, and shops pay more for higher quality, so the profit shown on recipes uses these levels (a skill left alone counts as level 5). Quality ≈ level × 0.2 × the recipe's skill factor × (1 − fail chance), between 0.05 and 2.</p>
     <div class="facts">${names.map(sk => `<span>${esc(sk)} <small class="muted">${cnt(sk)} recipes</small></span><span><input type="number" min="0" max="10" step="1" inputmode="numeric" data-skillin="${esc(sk)}" value="${lvlOf(sk)}" aria-label="${esc(sk)} level" style="width:5em"></span>`).join('')}</div>
+    <p class="shopopt">Quality of your ingredients ${iqSelect()} <small class="muted">Average quality of the crops, mash and other ingredients you put into recipes. It multiplies the quality of what you make. Plain is 1.</small></p>
     ${gsBar('my skill levels')}
     <button type="button" class="dbmore" data-skillreset>Reset all to 5</button>
     ${modsCard()}
@@ -384,13 +391,15 @@ function realProfit(rid, qo, mode) {   // mode 'best' / 'worst': the best or wor
 const profitTxt = n => { const sg = n >= 0 ? '+' : '-', a = Math.abs(n); return `${sg}${fmt(a)} OC / ${sg}${rmf(a)} RM`; };
 const realText = rid => { const p = realProfit(rid); if (!p.sellable) return p.locked ? '<span class="bad">The shops that buy this want a Certificate of Authenticity, and you have not learned the forge recipe for it (from your save). Untick “Only count recipes I have learned” on Your skills to see the profit anyway.</span>' : '<span class="muted">No shop buys what this makes.</span>';
   const lq = realProfit(rid).outs.some(o => o.v && isLiquid(o.id)) && saleCont(); return `${lq ? `<span class="muted">Liquid sold in a ${esc(iname(lq[0]))} (${lq[1]} L, ×${lq[2]}). </span>` : ''}At shops: pay ≈ ${mixTxt(p.cost, p.costRM)}${p.estimated ? '*' : ''} · get ≈ ${mixTxt(p.rev, p.revRM)} · <b class="${p.profit >= 0 ? 'good' : 'bad'}">${profitTxt(p.profit)}</b>${p.costRM || p.revRM ? ` <small class="muted">(in OC value: ${netMix((p.rev - p.revRM) - (p.cost - p.costRM), p.revRM - p.costRM)})</small>` : ''}${p.hour != null ? ` · ${profitTxt(p.hour)}/h` : ''}`; };
+const iqSelect = () => `<select data-iq aria-label="Average quality of the ingredients" title="The average quality of the ingredients that have one multiplies the quality of what you make">${[0.25, 0.5, 0.75, 1, 1.25, 1.5, 2].map(v => `<option value="${v}" ${v === IQ ? 'selected' : ''}>${v}${v === 1 ? ' (plain)' : ''}</option>`).join('')}</select>`;
 // What the same craft earns at other qualities (price scales with quality; only for outputs that can have a quality).
 const QTIERS = [0.5, 1, 1.5, 2];
 function qualityRows(rid) {
   const r = X.R[rid]; if (!r[8].some(x => hasQuality(x[0]))) return '';
+  const iqLine = needsIQ(r) ? `<p class="shopopt">Quality of the ingredients ${iqSelect()} <small class="muted">The game averages the quality of the ingredients that have one (crops, mash, wine) and multiplies what you make by it. Seeds and other plain items don't count.</small></p>` : '';
   const cur = realProfit(rid).q, tiers = [...new Set([...QTIERS, +cur.toFixed(2)])].sort((a, b) => a - b);
   const rows = tiers.map(t => { const p = realProfit(rid, t), mine = Math.abs(t - cur) < 0.006; return `<span>Quality ${t}${mine ? ' <small class="muted">(yours)</small>' : ''}</span><span>${p.sellable ? `get ${fmt(p.rev)} OC · <b class="${p.profit >= 0 ? 'good' : 'bad'}">${profitTxt(p.profit)}</b>${p.hour != null ? ` · ${profitTxt(p.hour)}/h` : ''}` : '<small class="muted">no shop buys it</small>'}</span>`; });
-  return `<h3>Profit by quality</h3><div class="facts">${rows.join('')}</div><p class="muted">Same recipe, same fail chance, other quality. Higher skill and a better workstation raise it.</p>`;
+  return `<h3>Profit by quality</h3>${iqLine}<div class="facts">${rows.join('')}</div><p class="muted">Same recipe, same fail chance, other quality. Higher skill and a better workstation raise it.</p>`;
 }
 // The lowest and highest profit this recipe can give: at your quality across the shops, and across every quality the game allows (0.05 to 2) and every shop.
 function rangeRows(rid) {
@@ -689,7 +698,8 @@ function way(id, stack) {
   return res;
 }
 const pickRecipe = (id, opt) => { const c = opt.rec && opt.rec[id]; const ok = c != null && recipeOpts(id).some(r => String(r) === String(c)); return ok ? +c : (opt.mode === 'cheapest' && way(id).craft ? way(id).craft.rid : bestRecipe(id)); };
-const recPick = (out, cur) => { const ro = recipeOpts(out); if (ro.length < 2) return ''; return `<label class="shopopt">Recipe <select data-recpick="${out}" aria-label="Recipe that makes ${esc(iname(out))}">${ro.map(r => `<option value="${r}" ${String(r) === String(cur) ? 'selected' : ''}>${esc(X.R[r][1])} (${esc(X.R[r][2])}): ${esc(X.R[r][7].slice(0, 3).map(x => iname(x[0])).join(', '))}${X.R[r][7].length > 3 ? '...' : ''} - ${fmt(X.RC[r].cost / Math.max(X.R[r][8].find(x => x[0] === +out)[1], 1))} OC each</option>`).join('')}</select></label>`; };
+const replantNote = (rid, out) => { const r = X.R[rid]; if (!r || !r[7].some(x => x[0] === +out) || !hasQuality(out)) return ''; return `<small class="muted">Planting a crop or seeds gives the same quality: the game sets it at harvest from your skill and the planter, and does not use the quality of what you plant.</small>`; };
+const recPick = (out, cur) => { const ro = recipeOpts(out); if (ro.length < 2) return ''; return `<label class="shopopt">Recipe <select data-recpick="${out}" aria-label="Recipe that makes ${esc(iname(out))}">${ro.map(r => `<option value="${r}" ${String(r) === String(cur) ? 'selected' : ''}>${esc(X.R[r][1])} (${esc(X.R[r][2])}): ${esc(X.R[r][7].slice(0, 3).map(x => iname(x[0])).join(', '))}${X.R[r][7].length > 3 ? '...' : ''} - ${fmt(X.RC[r].cost / Math.max(netOut(X.R[r], +out), 0.0001))} OC each</option>`).join('')}</select></label> ${replantNote(cur, out)}`; };
 // Break the ingredients down: 'all' crafts everything craftable, 'missing' only what nothing in the world drops or sells, 'off' none. The buttons override this per item.
 const wantCraft = (id, opt) => { const p = opt.pref[id]; if (p === 'craft') return true; if (p === 'buy' || p === 'find' || opt.mode === 'off') return false; if (opt.mode === 'cheapest') return way(id).how === 'craft'; return opt.mode === 'all' || (!X.placed.has(id) && !X.sold.has(id)); };
 function expandNeeds(base, opt) {
@@ -1500,7 +1510,7 @@ function gsSet(on) {
 const gsText = () => !GS.on ? '' : GS.ok ? '<span class="good">● Connected: what you carry and your skill levels follow the game.</span>' : (GS.tries > 2 ? '<span class="muted">Not finding the game yet. It needs the game running with Loot Map 0.8.7 or newer.</span>' : '<span class="muted">Connecting…</span>');
 function gsUi() { document.querySelectorAll('[data-gsstatus]').forEach(e => { e.innerHTML = gsText(); }); }
 const gsBar = what => `<p class="gsbar"><label><input type="checkbox" data-gsync ${GS.on ? 'checked' : ''}> <b>Sync ${what} from the game</b></label> <span data-gsstatus>${gsText()}</span><br><small class="muted">Optional. Uses the Live link of the Loot Map mod on this computer (nothing is uploaded). If your browser asks to allow access to devices on your local network, allow it.</small></p>`;
-document.addEventListener('change', e => { if (e.target.closest('[data-gsync]')) gsSet(e.target.checked); if (e.target.closest('[data-useinv]')) { lsSet('obs-useinv', e.target.checked); renderDetail(); } });
+document.addEventListener('change', e => { if (e.target.closest('[data-gsync]')) gsSet(e.target.checked); if (e.target.closest('[data-iq]')) { IQ = +e.target.value; try { localStorage.setItem('obs-iq', String(IQ)); } catch (_) {} clearRP(); if (V.sec === 'recipes' || V.sec === 'items' || V.sec === 'rtable') renderList(); renderDetail(); } if (e.target.closest('[data-useinv]')) { lsSet('obs-useinv', e.target.checked); renderDetail(); } });
 if (GS.on) setTimeout(gsPoll, 1500);
 // --- What can I craft now: your inventory, pasted from the mod's "Copy inventory for the website" button ---
 let invData = lsGet('obs-inv', null), invMsg = '', invOnlyMine = true;
