@@ -1,0 +1,420 @@
+830|Pular para a busca
+831|Reduz o SMV
+832|Vício em fumar
+833|Vendido por {} · {} · {}
+834|Vendido por · {}
+835|Vendido em lojas
+836|Alguns dos itens deste grupo
+837|Às vezes vende
+838|Ordenar
+839|Ordenar por
+840|Ordenado por
+841|Efeito especial
+842|Acelera o SMV
+843|Estraga em
+844|Escada — sobe ou desce daqui
+845|Começa no apartamento {}
+846|Estação
+847|A estação deve ser
+848|Tipo de estação {}{}{}. {}Escolha a que você usa: a chance de sucesso e o lucro seguem ela.
+849|Atributos
+850|Lista de estoque “{}”.
+851|Listas de estoque e tabelas de saque
+852|Estoque · às vezes
+853|Estoque · geralmente
+854|Parada
+855|Paradas
+856|Estanca o sangramento
+857|Ruas e áreas externas
+858|Efeito mais forte primeiro
+859|Subtrair o que carrego
+860|Sucesso e falha pagam valores diferentes
+861|Multiplicador de sucesso
+862|Resumo
+863|Resumo 
+864|Mudar para inglês
+865|Sincronizar meus níveis de habilidade do jogo
+866|Sincronizar seu inventário do jogo
+867|Sincronizar {} do jogo
+868|Visualização em tabela
+869|Pegar daqui conta como roubo
+870|Tirar itens daqui conta como roubo.
+871|Alvo para {} no apartamento {}
+872|Faixa alvo de {}
+873|Ensina receitas · {}
+874|Inquilino a quem você pode alugar ·
+875|Inquilinos
+876|Prédio
+877|Mapa do prédio e do bazar
+878|Tenement Customization
+879|Tenement Resource
+880|Custo do prédio
+881|Calculadora de custo do prédio
+882|Eletricidade do prédio
+883|Sala de aquecimento do prédio
+884|Encanamento do prédio
+885|Melhorias do prédio
+886|Isso não é um inventário do mod.
+887|O valor do apartamento se soma a este aluguel base.
+888|A qualidade média dos ingredientes que têm uma multiplica a qualidade do que você faz
+889|O projeto
+890|As receitas mais rápidas e baratas para subir cada habilidade de fabricação.
+891|As formas mais rápidas e baratas de subir uma habilidade de fabricação
+892|Não foi possível ler o arquivo (o celular diz que é {}). Tente copiá-lo para o celular de novo.
+893|O arquivo parece cortado: o celular diz que é {}, mas só {} puderam ser lidos e ele termina no meio. Um Globals.tnmt completo costuma ter alguns MB, então provavelmente não foi copiado inteiro para o celular: envie de novo e espere a transferência terminar.
+894|A primeira vez que você abre cada dia
+895|O jogo tira a média da qualidade dos ingredientes que têm uma (colheitas, mosto, vinho) e multiplica o que você faz por ela. Sementes e outros itens comuns não contam.
+896|O jogo limita as habilidades a 10. Seus níveis ficam guardados só neste navegador.
+897|Os arquivos do jogo têm {} nós neste ponto exato, então isto é um aglomerado.
+898|O jogo dá 0,005 por golpe
+899|As habilidades do próprio jogo, alteradas pelos mods
+900|O celular entregou um arquivo vazio (0 bytes). Copie primeiro o jogo salvo para o celular (baixe por completo, não abra de uma prévia na nuvem) e escolha de novo.
+901|As peças que ele vende.
+902|As vendas levam em conta sua habilidade, a qualidade e as fabricações que falham.
+903|O leitor de jogo salvo não carregou. Recarregue a página.
+904|As lojas que compram isto querem um Certificado de Autenticidade, e você não aprendeu a receita de falsificação dele (pelo seu jogo salvo). Desmarque “Contar só receitas que aprendi” em Suas habilidades para ver o lucro mesmo assim.
+905|Os inquilinos que o jogo pode oferecer para seus apartamentos: quem se muda com eles, que tamanhos de apartamento aceitam, o aluguel base por período e o que exigem antes de se mudar.
+906|A pilha inteira de um item é lavada de uma vez
+907|A estação de trabalho define uma qualidade de equipamento que multiplica a qualidade com que você fabrica e muda a chance de falha
+908|Roubo, visto
+909|Roubo, sem ser visto, item barato
+910|Roubo, sem ser visto, item valioso
+911|Estas lojas vendem pacotes (como um Fardo de lixo) que são preenchidos ao acaso quando você compra um. {} pode estar dentro.
+912|São
+913|Coisas nos dados do jogo que parecem erradas ou inconsistentes. Algumas podem ser intencionais.
+914|Esta entrada não está nos dados atuais.
+915|Este arquivo não tem dados do prédio. Escolha Globals.tnmt em uma pasta de jogo salvo.
+916|Este item
+917|Esta habilidade está no máximo.
+918|Multiplicador da faixa 1
+919|Multiplicador da faixa 2
+920|Multiplicador da faixa 3
+921|Multiplicador da faixa 4
+922|Limites das faixas
+923|Substituições de faixa
+924|Faixas para receitas
+925|Tempo
+926|O tempo é {} s por OC do valor do item (no mínimo {}, no máximo {}). A chance de falha é o valor do item vezes uma taxa por OC, no máximo 99 %.
+927|Tarefas cronometradas
+928|Vezes o XP do jogo
+929|Para fabricar isto você precisa de
+930|Para encontrar, não comprar (fora do custo e da rota): {}
+931|Para tirar todos os {} de nutrição por dia de comidas com benefício total você precisa de cerca de {} diferentes. Com menos, ou com outra comida preenchendo a diferença (comida sem efeito no humor não importa), você ainda aproveita a maior parte desde que nenhuma comida seja consumida além da sua parte.
+932|Juntos: cerca de {} de nutrição e {} pontos de humor por dia com benefício total.
+933|Total
+934|Consumo total
+935|Negociar em lojas
+936|Rota de comércio
+937|Comércio: lucro, lojas para vender
+938|Restos de árvore
+939|Restos de árvore (machado)
+940|Restos de árvore · {}
+941|Limite de XP de invasão por área
+942|Desdobrando o mapa…
+943|Projeto de fãs não oficial
+944|Sem ser visto em um lugar onde você não pode estar
+945|Até o nível {}
+946|Espaços de melhoria
+947|Melhorias
+948|Use um número inteiro, como 5 (sem decimais nem sinais).
+949|Use um número inteiro.
+950|Use só dígitos.
+951|Use só dígitos: um número inteiro de 1 a {}.
+952|Usado em
+953|Usado em · {}
+954|Usado em, como parte de um grupo · {}
+955|Usando seus níveis de habilidade (uma habilidade deixada em paz conta como nível 5) e preços reais de loja
+956|Geralmente
+957|Geralmente vende
+958|Coisas valiosas pagam até 3 vezes isto
+959|Valor
+960|Os valores são os valores base dos itens em OC, que é o que o tempo de lavagem e a chance de falha usam; o que a loja paga é diferente. Vale = valor vezes a maior pilha. Por hora = quanto vale uma pilha cheia a cada hora de lavagem, contando as lavagens que falham e precisam ser repetidas. A chance de falha usa seu nível de Limpeza e nenhuma qualidade de estação (lava-louças não têm).
+961|Máquinas de venda automática
+962|Vendedores
+963|Versão {} a {}{}
+964|Lave pilhas grandes de itens baratos: o tempo e a chance de falha seguem o preço de um item, então 99 itens baratos custam o mesmo tempo e pó que 1.
+965|Calculadora de lavagem
+966|Lava o dono dos itens roubados para que deixem de contar como roubados. O jogo faz uma receita para cada item roubado que você coloca, então não há lista fixa de receitas.
+967|Lavagens para limpar uma pilha
+968|Lavagem
+969|Lavar itens roubados
+970|Lavar itens roubados: como as lava-louças funcionam, quanto tempo leva uma lavagem, a chance de falhar e quais itens valem a pena lavar.
+971|Fonte de água
+972|Caminhos para subir e descer · {}
+973|Efeito mais fraco primeiro
+974|O que uma gazua quebrada ensina, como parte de um sucesso (o jogo usa 0,2)
+975|O que posso fabricar agora
+976|O que mudou na última atualização do jogo: itens, receitas, móveis e lojas.
+977|Quanto custa levar cada categoria de uma faixa a outra, quem constrói e o que levar
+978|O que a melhor loja paga por um, por qualidade. A qualidade vem da sua habilidade e da estação ao fabricar.
+979|Para que serve a lista
+980|O que fabricar
+981|O que fabricar por dinheiro com as habilidades que você tem: as melhores receitas por lucro e por lucro por hora a preços reais de loja, e quais níveis de habilidade desbloqueariam receitas melhores.
+982|Quando fabricado
+983|Quando estraga
+984|Quando estoca uma garrafa ou galão, pode vir cheio com um destes.
+985|Quando o jogo é atualizado, os dados são refeitos e comparados com a versão antiga, e o que foi adicionado, removido ou mudado (itens, receitas, preços de loja) é listado aqui.
+986|Quando usado
+987|Onde está o maior e melhor saque
+988|Onde começam as faixas 2, 3 e 4, como parte das receitas da habilidade por valor
+989|Onde comprar os itens deste grupo
+990|Onde comprar · {}
+991|Onde encontrar os ingredientes
+992|Onde conseguir
+993|Onde fazer
+994|Onde vender · {}
+995|Quais comidas e bebidas continuam levantando seu humor, e quantas diferentes alternar.
+996|Quais itens lavar
+997|Quais lugares guardam mais saque, e o que um lugar guarda.
+998|Em uma sauna quente
+999|Com quem falar
+1000|Pilha de lenha que você pode cortar com um machado para obter madeira{}
+1001|Pilhas de lenha que você pode cortar com um machado{}.
+1002|Estação de trabalho
+1003|Estação de trabalho para {}
+1004|Estação de trabalho: {}{}
+1005|Estações de trabalho
+1006|Estações de trabalho e móveis
+1007|Estações de trabalho (a escolhida para cada receita):
+1008|Estações de trabalho no mapa: {}
+1009|Estações de trabalho correspondentes
+1010|Pior: a loja mais cara para os ingredientes, a que menos paga pelo que ele faz. Melhor: a loja mais barata e o melhor comprador. A qualidade vai de 0,05 a 2 no jogo.
+1011|Vale a pena subir
+1012|XP Tiers (Skills Pack)
+1013|O XP depende do resultado
+1014|Fator de XP
+1015|Multiplicador de XP
+1016|XP por golpe de machado
+1017|XP por nível
+1018|XP por arrombamento
+1019|XP por roubo
+1020|XP por troca
+1021|XP por recipiente de lixo
+1022|XP por minuto de invasão
+1023|XP por madeira obtida
+1024|Configurações de XP
+1025|Configurações de XP do Skills Pack e dos mods de habilidade, e o que significam para subir de nível
+1026|Você é nível
+1027|Você pode ser preso se for pego dormindo aqui.
+1028|Você pode fazer agora - {}
+1029|Você pode dormir aqui
+1030|Você pode dormir aqui.
+1031|Você fabrica numa estação de fabricação de móveis quando tiver seu projeto. Os projetos são itens de coleta que aparecem em {} pontos de aparição em {} lugares{}. Qual você encontra é aleatório e cada um só pode ser encontrado uma vez; o grupo Início vem primeiro.
+1032|Você tem
+1033|Você aprendeu esta receita
+1034|Você ainda não aprendeu esta receita
+1035|Você precisa ter aprendido esta receita em um livro
+1036|Você quer
+1037|Você vai encontrar, não comprar: fica fora do custo e da rota de compras
+1038|Você vai fazer
+1039|Você vai precisar de
+1040|Suas necessidades diárias
+1041|Seu nível em cada habilidade de fabricação, para que as receitas mostrem a qualidade (e o preço) do que você faria.
+1042|Seu jogo salvo lista {} receitas aprendidas. Quando marcado, lojas que querem um Certificado de Autenticidade só contam as receitas de falsificação que você conhece ({}), e a Tabela de receitas pode ocultar o que você ainda não consegue fabricar.
+1043|Suas habilidades
+1044|Seu prédio
+1045|Seu {} ({}) está abaixo do mínimo desta receita ({}): ela quase sempre falha.
+1046|Seu nível de {}
+1047|Seu nível de {}: define a qualidade do que você fabrica, que define o que as lojas pagam
+1048|um morador local
+1049|um jogo salvo
+1050|cerca de 186 na dificuldade padrão: 10 por hora acordado, um terço disso dormindo
+1051|cerca de 280: 15 por hora acordado
+1052|cerca de {} OC cada, {} OC no total
+1053|cerca de {} em média
+1054|depois de cada patch do jogo.
+1055|todos os apartamentos
+1056|sempre em estoque
+1057|e mais {}
+1058|e mais {} lugares.
+1059|e mais {} loja{}
+1060|qualquer dia (ignorar horário de funcionamento)
+1061|qualquer nível
+1062|qualquer número
+1063|qualquer um de {} itens
+1064|qualquer peça desse tipo
+1065|qualquer item roubado
+1066|qualquer estação de trabalho
+1067|qualquer {}
+1068|aparece depois de um evento
+1069|como grupo
+1070|como líquido
+1071|como acima
+1072|com 65 % de chance de falha, um sucesso dá cerca de {} níveis ({} tentativas por nível) e uma recusa {} ({}).
+1073|no {}
+1074|na sua Limpeza {}
+1075|em {}
+1076|bloqueado
+1077|comprado por
+1078|comprado de {}{}, preenchido ao acaso
+1079|caixa para ver o que ela pode soltar.
+1080|leve {}
+1081|comprando tudo
+1082|pela sua habilidade, a estação e os ingredientes
+1083|por {}
+1084|item barato
+1085|volta, então compre uma vez
+1086|saque comum e raro
+1087|saque comum
+1088|tipo de recipiente
+1089|custa {} OC
+1090|não pôde ser lido.
+1091|conta como {}, então receitas que pedem o grupo o aceitam
+1092|fabricar
+1093|fabricação{}{}
+1094|padrão {}
+1095|depressão
+1096|não estraga
+1097|porta para entrar · clique em uma
+1098|bebidas com álcool
+1099|fechadura fácil
+1100|paradas do elevador
+1101|todo dia
+1102|todas as formas
+1103|a cada {} horas
+1104|exceto {}
+1105|falha {} % por OC de valor do item{}
+1106|encontrá-lo
+1107|terminar um projeto de móvel
+1108|primeira vez que abre naquele dia
+1109|fixo: nunca muda
+1110|andar {}{}{}
+1111|comida ×{}, álcool ×{}, +{} % por nível para {}; Obra-prima a partir do nível {}; +{} % de produção e {} % de economia de ingredientes por nível{}
+1112|para esta habilidade
+1113|para saber o que lavar.
+1114|encontrado em
+1115|encontrado no seu jogo salvo
+1116|fonte grátis →
+1117|livre para pegar
+1118|fresco por
+1119|de um espaço de jogo salvo (e
+1120|da pasta do personagem se você usa Woodcutting). Tudo é lido aqui no seu navegador e nunca é enviado. Seus jogos salvos ficam em
+1121|da sua pasta de jogo salvo. O arquivo é lido no seu navegador e nunca é enviado.
+1122|projetos de móveis
+1123|receba {} OC ·
+1124|saúde
+1125|quantos recipientes podem guardá-lo
+1126|como fabricar
+1127|se construídos um depois do outro
+1128|em uma geladeira
+1129|em {}
+1130|em {} recipientes
+1131|em {} · {} local{}{} · extraia com uma picareta
+1132|está ligado.
+1133|vai
+1134|é
+1135|itens com
+1136|itens. Itens que você possui são ignorados, assim como {}.
+1137|seu valor
+1138|chave
+1139|aprendido por
+1140|nível {} necessário
+1141|líquido em uma garrafa ou galão
+1142|mora sozinho
+1143|trancado
+1144|trancado de outro jeito
+1145|trancado · arrombe com gazua
+1146|trancado · precisa de chave
+1147|trancado · abre de outro jeito
+1148|gazua
+1149|menor e maior
+1150|nv {}
+1151|faz {}
+1152|efeito no humor
+1153|humor −{} · {} de nutrição · um a cada {} · {} de humor por dia
+1154|a mais cada
+1155|a mais para tarefas que exigem uma habilidade maior
+1156|meus níveis de habilidade
+1157|precisam de chave
+1158|precisa de {}{}{}
+1159|precisa de mais {}
+1160|precisa de {} {} (você tem {}) · {} · {}
+1161|nunca paga em OC
+1162|nunca paga em RM
+1163|sem mudança
+1164|sem limite
+1165|nenhuma receita o faz, e nada o solta nem o vende nesta versão do jogo
+1166|sem aluguel
+1167|nenhuma loja o compra
+1168|nenhuma loja o vende
+1169|nenhuma loja o vende: fabrique ou encontre
+1170|não: aparece quando os ingredientes estão lá
+1171|nenhum no seu prédio
+1172|inacessível
+1173|não ligado à rede do prédio
+1174|não aprendido
+1175|não aberto nesta versão do jogo
+1176|não vendido
+1177|não vendido (sem preço)
+1178|não vendido em lojas
+1179|não vendido · ≈ {} OC
+1180|não vendido: encontre
+1181|nada para levar
+1182|nada: é só um rótulo
+1183|de {}
+1184|desligado: o XP do próprio jogo
+1185|ligado: XP por fabricação contado com o mod (sucessos pagam mais, embriaguez ignorada, resultados mais raros pagam até ×4)
+1186|só o que meus níveis permitem
+1187|só o que as lojas compram
+1188|aberto
+1189|porta aberta
+1190|abrir uma fechadura paga {} vezes o XP do jogo, e cada gazua quebrada paga {} do que paga um sucesso (só o jogo: 0,2).
+1191|ou pegue um dos {} na prateleira ({} cada, você não compra o pacote inteiro) em {} · {}
+1192|ou {} cada em {} · {}
+1193|outras habilidades do jogo
+1194|com dono, então pegar é roubo
+1195|por fabricação
+1196|por item (≈ {} OC por uso)
+1197|pessoa (anel de ouro: inquilino)
+1198|coleta
+1199|móveis
+1200|preço
+1201|preço por qualidade
+1202|lucro por qualidade
+1203|qualidade {}
+1204|qualidade {}{}
+1205|qualidade ≈ {}
+1206|suba a habilidade em um nível.{}
+1207|aumenta o aluguel
+1208|aleatório dentro de uma faixa
+1209|saque raro
+1210|agora mesmo, do jogo
+1211|igual ao exterior
+1212|economiza ≈ {} OC
+1213|cena {}
+1214|definido à mão
+1215|validade
+1216|balcões de loja
+1217|vendido por
+1218|vendido por {}
+1219|vendido por {}{}
+1220|vendido em lojas
+1221|às vezes vende
+1222|às vezes em estoque
+1223|escadas, escada de mão, elevador
+1224|atributos
+1225|roubo
+1226|força
+1228|tabelas sem faixa dão o padrão
+1229|ensina todas as {} receitas dele
+1230|ensina esta receita
+1231|ensina {} das suas {} receitas ao acaso
+1232|o jogo dá 0,005 nível por golpe
+1233|deles é
+1234|estes itens não têm qualidade
+1235|estes {} ingredientes
+1236|eles vão
+1237|este ingrediente
+1238|faixa {}
+1239|faixa máxima
+1240|rota de comércio
+1241|restos de árvore
+1243|até {} L
+1244|até {} XP por área por dia
+1245|até {} fabricação{} - {}
+1247|usado em
+1248|usado para fabricar
+1249|uso{} de {}
+1250|geralmente vende
+1251|geralmente em estoque
+1252|contra {} no jogo

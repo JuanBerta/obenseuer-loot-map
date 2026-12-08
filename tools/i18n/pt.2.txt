@@ -1,0 +1,430 @@
+400|Móveis à venda · {}
+401|Móveis que você pode comprar: {}
+402|Geradores
+403|Consiga estes
+404|Recebe
+405|Deixa chapado
+406|Dá energia
+407|Multiplicador global
+408|Entrar
+409|Entendi
+410|Entendi 
+411|Locais de cultivo
+412|Barganha
+413|Nível de Barganha
+414|Nível de Barganha, Furtividade e Saque por XP: 1000 XP é um nível, do nível 1 ao nível 10 (9000 XP). Números frescos: a primeira ação de um dia no jogo, sem estar bêbado. Coisas valiosas ou difíceis pagam até 3 vezes a base.
+415|Fechaduras mais difíceis pagam mais
+416|Tem um projeto
+417|Tem qualidade
+418|Alto contraste
+419|Maior chance de falha
+420|Maior nível
+421|Maior nível de habilidade necessário
+422|Maior faixa que cada empreiteiro constrói, por categoria. Um traço significa que esse empreiteiro não pode construir nenhuma faixa dela.
+423|Destacar cada {}
+424|Hora das suas compras
+425|Horas por dia
+426|Horas em funcionamento por dia
+427|Domicílio
+428|Até onde decompor os ingredientes
+429|Quão rápido suas habilidades sobem com o Skills Pack e os mods de habilidade: defina os números de XP deles (ou carregue do jogo ou dos arquivos de configuração) e veja quantas ações fazem um nível.
+430|Como funciona
+431|Quantos
+432|Quantos lugares mostrar para cada item
+433|Quantas lojas visitar
+434|Quanta eletricidade suas máquinas consomem e quantos geradores você precisa
+435|Como escolher a loja para cada ingrediente
+436|Como fabricar · {}
+437|Como usar
+438|Como funciona a lavagem
+439|ID {} · {} OC · empilha até {}{}{}{}
+440|Consumo em espera
+441|Bônus alterado
+442|Em uma geladeira
+443|Em um pacote
+444|Em recipientes
+445|No jogo, abra o painel do Loot Map e pressione “Colar lista do site”: o mod mostra o que ainda falta e onde encontrar.
+446|Mapa do jogo
+447|Incluir receitas com um ingrediente que nenhuma loja vende
+448|Incluir a loja da prisão
+449|Ingredientes
+450|Ingredientes ≈ {} OC · vale ≈ {} OC ·
+451|Dentro de pacotes comprados em uma loja - {}
+452|Dentro da prisão do prédio. Entrar é invasão: você é preso, recebe seus itens de volta e pode vender ao lojista daqui antes de sair. Listas de compras e rotas de comércio pulam esta loja, a menos que você marque “Incluir a loja da prisão”.
+453|Perda de integridade
+454|Inventário carregado.
+455|Está lá desde o início.
+456|Precisa ser um feito para esse item.
+457|Só aparece depois de um evento.
+458|Item nº {}
+459|Ponto de coleta de itens
+460|Espaços de item
+461|Item para lavar
+462|Valor do item
+463|Itens
+464|Itens em {}
+465|Itens para levar
+466|Manter-me centralizado
+467|Manter o benefício de humor do que você come e bebe
+468|Escada — sobe ou desce daqui
+469|Ponto de referência no mapa do jogo
+470|Pontos de referência
+471|Marcadores e rótulos de mapa maiores
+472|Texto maior
+473|Última página
+474|Camadas ▾
+475|Aprendido por
+476|Aprendido de
+477|Nível {}
+478|Guia de níveis
+479|Tema claro
+480|Acende todo recipiente, loja e estação de trabalho que tenha qualquer um de {}, começando pelo lugar com mais.
+481|Link copiado
+482|Líquido por lote
+483|Líquido vendido em {} ({} L, ×{}).
+484|Líquidos que uma garrafa pode conter
+485|Líquidos em: melhor recipiente
+486|Líquidos em: litros simples
+487|Líquidos em: {}
+488|Líquidos com que ele pode encher garrafas
+489|Líquidos valem mais ou menos conforme o recipiente. Uma loja paga pelo recipiente cheio inteiro.
+490|Ao vivo
+491|Ao vivo do jogo.
+492|Link ao vivo
+493|Carregar Globals.tnmt
+494|Carregar arquivos de configuração…
+495|Carregar de um jogo salvo
+496|Carregar inventário
+497|Carregue a lavadora com vários itens roubados diferentes: ela faz uma lavagem para cada um, e cada uma precisa do seu próprio pó.
+498|Carregue seu jogo salvo para preencher o que você já tem e o que cada empreiteiro está guardando para você. Escolha
+499|{} carregado - {} tipos de item.
+500|{} carregado · {}
+501|Carregado:
+502|Carregando...
+503|Trancado{}
+504|Lockpick Learning
+505|Gazua, visto
+506|Gazua, sem ser visto, fechadura fácil
+507|Gazua, sem ser visto, fechadura difícil
+508|Arrombamento:
+509|Olhar dentro de um lugar
+510|Saque
+511|Loot Map
+512|Ranking de saque
+513|Reduz o SMV
+514|Reduz a depressão
+515|Menor e maior
+516|Menor e maior lucro
+517|Menor chance de falha
+518|Só o menor preço
+519|Menor nível de habilidade necessário
+520|Jogado por aí
+521|Jogado pelo mundo · {}
+522|Máquina
+523|Feito por
+524|Não faz exigências.
+525|Deixa você sujo
+526|Deixa você com mais fome
+527|Deixa você com mais sede
+528|Deixa você cansado
+529|Materiais
+530|Materiais para cada faixa
+531|Materiais para cada faixa 
+532|Materiais para {} fabricação{}
+533|Preço máx. (OC)
+534|Qualidade máx.
+535|Preço máximo em OC (1 RM = 10 OC)
+536|Qualidade mín.
+537|Força mín.
+538|Extraia com uma picareta (habilidade Mineração) · {}{} desses locais nesta área{} — clique para detalhes
+539|Extraia com uma picareta (habilidade Mineração).
+540|Minas
+541|Mapa das minas
+542|Qualidade mínima
+543|Força mínima
+544|Mineração e corte
+545|Mineração e corte: {} níveis por golpe, então cerca de
+546|As habilidades de mod não mudam a qualidade das receitas; aparecem como referência (Saque, Barganha, Furtividade, Fraude e Corte de madeira vêm do Skills Pack).
+547|Modificadores: {}
+548|Mods
+549|Mods contados: {} (altere na página Suas habilidades).
+550|Mods que mudam preços ou fabricação são contados no lucro das páginas de receita e em O que fabricar. Carregar seu jogo salvo abaixo marca os que ele encontra; você também pode marcar à mão. A lista de compras e as páginas de loja ainda mostram os preços do próprio jogo.
+551|Dinheiro
+552|Humor ganho por ponto de nutrição, o melhor uso do benefício que pode se recuperar a cada dia.
+553|Mais receitas primeiro
+554|Estoque mais confiável
+555|Receitas mais valiosas
+556|Mudou-se para o apartamento {} por um relé de cena
+557|Muda-se
+558|Muda-se para os seus apartamentos
+559|Multiplica todo ganho de habilidade
+560|Multiplica o XP de Suborno do jogo a cada tentativa
+561|Vício em cogumelos
+562|Minha lista
+563|Nome da nova lista
+564|Precisa de um Certificado de Autenticidade para cada item que você vende a ele.
+565|Precisa de eletricidade
+566|Nova lista
+567|Novo nome para esta lista
+568|Próxima ›
+569|Nenhum livro ensina e nenhum cartão de receita está pelo mundo. O jogo entrega de outra forma (um diálogo, correio), que ainda não está nestes dados.
+570|Nenhum empreiteiro constrói isto
+571|Nenhum empreiteiro constrói:
+572|Nenhum dado de lava-louças encontrado.
+573|Nenhuma atualização do jogo foi comparada ainda.
+574|Nenhum inventário carregado ainda.
+575|Nenhum nível necessário
+576|Sem recipientes de saque aqui.
+577|Sem preço (não vendido)
+578|Sem qualidade
+579|Sem tag de qualidade: todos estes são iguais, então preço e efeitos nunca mudam.
+580|Sem saque aleatório
+581|Nenhuma receita faz um certificado para ele.
+582|Nenhuma receita listada.
+583|Nenhuma receita.
+584|Nenhuma loja compra o que isto produz.
+585|Nenhuma loja compra: {}
+586|Nenhuma loja vende esta peça e nenhum projeto a faz nos dados do jogo. Você a consegue de outro jeito (uma recompensa, uma missão ou já num lugar); os dados não dizem como.
+587|Nenhuma loja vende esta peça.
+588|Nenhuma estação nos dados tem esses modificadores, então todas as estações do tipo são listadas.
+589|Nenhuma estação de trabalho ou móvel com este tipo de estação foi encontrada.
+590|Ninguém é dono, então não é roubo.
+591|Nenhum deles está em um recipiente colocado.
+592|Nenhum.
+593|Sem afiliação com a Loiste Interactive. Arte do mapa, ícones e dados vêm dos arquivos do jogo
+594|Ainda não encontro o jogo.
+595|Ainda não encontro o jogo. Ele precisa estar rodando com o Loot Map 0.8.7 ou mais novo.
+596|Não encontrado
+597|Em nenhum recipiente colocado.
+598|Não pertence a ninguém.
+599|Não reconhecido: {}.
+600|Não vendido em nenhuma loja do mapa · {}
+601|Nada adicionado ainda.
+602|Nada aqui ainda.
+603|Nada aqui ainda. Abra uma receita, ou a caixa “Como fabricar” de um item, e pressione “+ Lista de compras”. A lista soma todos os ingredientes, inclusive o necessário para fabricar os ingredientes, e diz onde encontrar. Fica salva só neste navegador.
+604|Nada nos dados do jogo produz isto: nem loja, nem receita, nem recipiente colocado.
+605|Nada corresponde a {}. Tente uma palavra mais curta, como “fita” ou “pilha”.
+606|Nada corresponde.
+607|Nada corresponde. Desligue “Só coisas que dá para comprar” para incluir comidas que você encontra ou fabrica.
+608|Nada lucrativo nos seus níveis{}. Suba uma habilidade na página Suas habilidades, ou carregue um jogo salvo lá.
+609|Nada para comprar.
+610|Nada em até três níveis supera o que você já consegue fazer.
+611|Nada ainda.
+612|Número de fabricações (1 a {})
+613|Nutrição por dia
+614|Obenseuer Coins
+615|Obenseuer Loot Map
+616|Obenseuer Loot Map · {}
+617|Visualizador do Obenseuer
+618|Desligado = o XP de receita do próprio jogo
+619|Em uma árvore ou tronco que ainda tem madeira
+620|Em falha {} %
+621|No mapa do jogo
+622|Na lista
+623|Além da quantidade do jogo
+624|Uma fabricação a menos
+625|Uma fabricação a mais
+626|Falta um ingrediente - {}
+627|Só muda o XP mostrado nas páginas de receita e no guia de níveis.
+628|Contar só receitas que aprendi
+629|Só o que é livre para pegar
+630|Só itens que mudam um dos seus atributos
+631|Só receitas nos meus níveis de habilidade
+632|Só roubo
+633|Só os melhores
+634|Só coisas que dá para comprar em lojas
+635|Só esta habilidade
+636|Só o que não dá para encontrar nem comprar
+637|Só estações de trabalho que eu tenho{}
+638|Open Homes Company
+639|Abrir no mapa
+640|Abrir a página Crime
+641|Abrir a página do móvel
+642|Abrir a página do inquilino
+643|Abrir a página da estação de trabalho
+644|Abrir este lugar no mapa
+645|Aberto até {}:00
+646|Abrir seu prédio no mapa
+647|Abrir {} no banco de dados
+648|Abrir {} no mapa
+649|Horário de funcionamento: {}
+650|Abrindo os arquivos…
+651|Opcional. Usa o link ao vivo do mod Loot Map neste computador (nada é enviado). Se o navegador pedir para permitir acesso a dispositivos da sua rede local, permita.
+652|Ou, no jogo, abra a janela do Loot Map e pressione
+653|Minério e rocha (picareta)
+654|Minério e rocha para extrair
+655|Minério e rocha · {} locais
+656|Veio de minério
+657|Outras habilidades do jogo
+658|Outros lugares para comprar, se uma loja estiver fechada ou sem estoque:
+659|Outros lugares para vender, se uma loja estiver fechada:
+660|Outras formas de obter (um diálogo, correio) ainda não estão nestes dados.
+661|Ao ar livre
+662|Pertence a {}. Se alguém vir você, é crime.
+663|Com dono{}
+664|Com dono{} — pegar os itens conta como roubo
+665|Propriedade
+666|Número da página
+667|Página: {} O que parece errado?
+668|Cole o inventário aqui (ele começa com OBS-INV1:)
+669|Cole seu inventário do mod e veja quais receitas você pode fazer agora e quais estão a um ingrediente de distância.
+670|Mudanças do patch
+671|Pagar OC
+672|Pagar RM
+673|Não paga aluguel.
+674|Pessoas e inquilinos
+675|Por hora
+676|Por dia no jogo
+677|Por página
+678|Pessoa ·
+679|Escolher
+680|Escolha um material à esquerda para ver onde encontrar, quem vende e como fazer.
+681|Escolha um item para ver o tempo e a chance de uma lavagem.
+682|Escolha um item…
+683|Escolha as melhorias do prédio que quer e veja o dinheiro, os materiais e o tempo de construção que custam.
+684|Escolha a faixa que quer para cada categoria. Os custos são os do jogo, por faixa, e os materiais são avaliados na loja mais barata que os vende.
+685|Pegar
+686|Ponto de coleta
+687|Pontos de coleta
+688|Lugar
+689|Colocado à mão, não sorteado de um recipiente.{}{}
+690|Colocado aqui quando a cena carrega. As pessoas andam por aí, então é onde elas começam, não onde estão sempre.
+691|Lugares
+692|Lista de lugares
+693|Lugares por item
+694|Lugares com um vendedor
+695|Planejar fabricação: custo, lojas e tempo
+696|Planejar para
+697|Vaso / local de cultivo
+698|Plantar uma colheita ou sementes dá a mesma qualidade: o jogo a define na colheita a partir da sua habilidade e do vaso, e não usa a qualidade do que você planta.
+699|Servido para você
+700|Serve · {}
+701|Planejador de energia
+702|Tipo de energia
+703|Consumo de energia
+704|Preço
+705|Preço e disponibilidade
+706|Preço por qualidade
+707|Preço ↓
+708|Preço:
+709|Preço: do maior ao menor
+710|Preço: do menor ao maior
+711|Imprimir
+712|Lucro
+713|Lucro / hora
+714|Lucro por qualidade
+715|O lucro é calculado depois da chance de falha e do que as lojas pagam pela qualidade que sua habilidade dá. ~ significa que um ingrediente não é vendido em nenhuma loja (usa-se o valor base). Receitas com menos de um minuto ficam de fora das listas por hora. As lojas pagam um preço fixo, então vender muitos de um mesmo item de uma vez não é modelado; veja na receita quais lojas o compram.
+716|Qualidade
+717|Mudanças de qualidade
+718|Qualidade dos ingredientes {}
+719|Qualidade dos seus ingredientes {}
+720|Tag de qualidade
+721|Qualidade {}
+722|Qualidade {}+
+723|Qualidade {}{}
+724|Quantidade
+725|Mata a sede
+726|Aumenta o SMV
+727|Aumenta a depressão
+728|Aleatório
+729|Saques raros
+730|Sorteio raro
+731|Ler
+732|Lido dos arquivos do jogo. A qualidade do equipamento multiplica a qualidade do que você fabrica e reduz a chance de falha.
+733|{} configurações lidas de {} arquivo{}.
+734|Legibilidade
+735|Lê-lo ensina todas estas.
+736|Lê-lo ensina {} destas ao acaso (prefere as que você ainda não conhece).
+737|Vistos recentemente
+738|Receita
+739|Receita nº {} · {}
+740|Nome da receita=faixa, separados por ; (Gin=4;Ovo cozido=1)
+741|Receita necessária
+742|Tabela de receitas
+743|Receita que faz {}
+744|Receitas
+745|Receitas que fazem materiais ou móveis
+746|Receitas até três níveis acima do seu que pagariam mais por hora que a sua melhor agora, avaliadas no nível que as desbloqueia.
+747|Receitas que você pode fazer com o que carrega
+748|Receitas que você pretende fazer, com tudo o que precisa e onde encontrar.
+749|Receitas · {}
+750|Fator de XP de recusa
+751|Regenerado por
+752|Regiões
+753|Remover
+754|Remover da lista
+755|Remover {}
+756|Removido - {}
+757|Renomear
+758|Alugado por meio da própria conversa deles quando você tem o item de missão “Tenement blueprint”. Dados conferidos com o
+759|Relatar um problema nos dados
+760|Relatado em jogo: o diálogo não está nos arquivos do jogo, então isto não pode ser verificado nos dados.
+761|Redefinir
+762|Redefinir tudo para 5
+763|Redefinir tudo para os padrões{}
+764|Redefinir filtros
+765|Repõe estoque
+766|Lugares mais ricos
+767|Pilha de rochas
+768|Estufa no telhado
+769|Linhas por página
+770|Execute tools/build_db.py.
+771|Taxa de SMV
+772|Lugar seguro para dormir
+773|Mesmo preço na outra moeda: {}
+774|Mesma receita, mesma chance de falha, outra qualidade. Mais habilidade e uma estação melhor a aumentam.
+775|Sauna e cais
+776|Fogão da sauna
+777|Jogo salvo carregado.
+778|Buscar
+779|Busque um item acima · clique em uma
+780|Buscar itens
+781|Buscar itens…
+782|Buscar receitas
+783|Buscar receitas ou produtos
+784|Resultados da busca
+785|Buscar {}…
+786|Segundo efeito
+787|Janela da segunda tela
+788|Vender uma lista fixa
+789|Vender de uma lista de estoque
+790|Vender móveis
+791|Vender itens
+792|Vender líquidos em
+793|Vender o que ele faz
+794|Servido no copo, taça ou garrafa em que é vendido.
+795|Definir todos os alvos para a faixa máxima
+796|Defina seus níveis
+797|Compartilhar quando visto
+798|Lista compartilhada
+799|Validade
+800|Banheiro da loja
+801|Balcão da loja
+802|Paredes da loja
+803|Lista de compras
+804|Compras em
+805|As lojas são escolhidas como definido acima: uma loja com lista fixa sempre tem o item, uma com lista de estoque só geralmente ou às vezes. Melhor preço para cada produto. {}Mercadoria roubada e o estoque diário exato são ignorados.
+806|Lojas que negociam em Dinheiro Real mostram RM (1 RM = 10 OC); o lucro as conta pelo valor em OC. Preços reais de loja: valor base × o multiplicador da loja. {}{}Conta a chance de falha de {} % no seu nível{} e a qualidade do que você faz ({}, em {}, fabricado em {}). Ignora a qualidade dos ingredientes comprados e o que a loja tem em estoque naquele dia.
+807|Lojas que o vendem
+808|Lojas que querem um certificado
+809|Lojas, comerciantes, barracas e máquinas de venda colocados no mundo: o que vendem e o que compram de você.
+810|Mostrar detalhes
+811|Mostrar todas as estações de trabalho
+812|Mostrar no mapa
+813|Mostrar lista de lugares
+814|Mostrar o melhor comprador
+815|Mostrar a loja mais barata
+816|Mostrar a loja
+817|Mostrar onde no mapa
+818|Mostrar mais {}
+819|Mostrando as 60 com melhor lucro.
+820|Mostrado no jogo como: {}
+821|Habilidade
+822|Habilidade (depois maior nível)
+823|XP de habilidade
+824|XP de habilidade por fabricação
+825|Guia de níveis de habilidade
+826|Skills Pack: XP Tiers
+827|Habilidades de mods
+828|Habilidades que as receitas pedem. O nível é o que a receita exige; defina o seu na página Suas habilidades para ver quais estão baixas.
+829|Habilidades com XP próprio
