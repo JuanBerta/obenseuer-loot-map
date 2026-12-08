@@ -8,7 +8,7 @@ const IDX = window.OBS_INDEX;
 const SCN = Object.fromEntries(IDX.scenes.map(s => [s.slug, s]));
 const SECTIONS = [
   ['items', 'Items'], ['recipes', 'Recipes'], ['vendors', 'Vendors'], ['tenement', 'Tenement'], ['upgrades', 'Upgrades'],
-  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['rtable', 'Recipe table'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
+  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['rtable', 'Recipe table'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['crime', 'Crime'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
 ];
 let DB = null, X = null;                       // raw data, derived indexes
 const V = { sec: 'items', key: null, q: '', f: '', e: '', e2: '', min: '', w: '', sk: '', lv: '', view: 'list', col: '', dir: 1, sort: 'name', lim: 300, init: false };
@@ -30,7 +30,7 @@ const stat = (id, k) => { const s = DB.items[id] && DB.items[id][9]; return s &&
 function load() {
   if (DB) return Promise.resolve();
   return new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'data/db.js?v=25';
+    const s = document.createElement('script'); s.src = 'data/db.js?v=27';
     s.onload = () => { DB = window.OBS_DB; index(); res(); }; s.onerror = rej; document.head.appendChild(s);
   });
 }
@@ -842,12 +842,13 @@ const sort = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</
   if (V.sec === 'vendors') return `<select id="dbF" aria-label="Filter vendors"><option value="">All vendors</option>${[['items', 'Sell items'], ['buys', 'Buy from you'], ['furniture', 'Furniture'], ['vending', 'Vending machines']].map(([k, t]) => `<option value="${k}" ${V.f === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return '';
 }
-const BARE = new Set(['rtable', 'notes', 'list', 'food', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'power', 'diff']);
+const BARE = new Set(['rtable', 'notes', 'list', 'food', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'crime', 'power', 'diff']);
 const INTRO = {
   now: 'Paste your inventory from the mod and see which recipes you can make right now, and which are one ingredient away.',
   level: 'The fastest and cheapest recipes to raise each crafting skill.',
   tcalc: 'Pick the tenement upgrades you want and see the money, materials and build time they cost.',
   loot: 'Which places hold the most loot, and what a place holds.',
+  crime: 'Washing stolen items: how the dishwashers work, how long a wash takes, the chance it fails, and which items are worth washing.',
   power: 'Add the machines you plan to run and see their electricity draw and how many generators you need.',
   diff: 'What changed in the last game update: items, recipes, furniture and shops.',
   best: 'What to craft for money with the skills you have: the best recipes by profit and by profit per hour at real shop prices, and which skill levels would unlock better ones.',
@@ -1181,8 +1182,9 @@ function furnCard(id) {
   h += `<p><b>Price:</b> ${priceBoth(f)} <small class="muted">(1 RM = 10 OC)</small></p>`;
   if (types.length) {
     const rs = DB.recipes.filter(r => types.includes(r[2])).sort((a, b) => a[1].localeCompare(b[1]));
-    h += `<p>Workstation: ${types.map(esc).join(', ')}${sk.length ? ' · trains ' + sk.map(esc).join(', ') : ''}</p><h3>Recipes · ${rs.length}</h3>${ul(rs.map(r => rl(r[0])))}`;
+    h += `<p>Workstation: ${types.map(esc).join(', ')}${sk.length ? ' · trains ' + sk.map(esc).join(', ') : ''}</p>${rs.length ? `<h3>Recipes · ${rs.length}</h3>${ul(rs.map(r => rl(r[0])))}` : ''}`;
   }
+  if (f[10]) h += stationStats(f[10]);
   if (f[6]) h += `<p>${esc(f[6])}</p>`;
   if (f[7] && f[7].length) h += `<h3>Dismantling it gives</h3>${ul(f[7].map(x => `<span>${il(x[0])} <small class="muted">x ${x[1]}</small></span>`))}`;
   if (f[9] && f[9].length) h += `<p>Shown in game as: ${f[9].map(x => '"' + esc(x) + '"').join(', ')}</p>`;
@@ -1196,6 +1198,26 @@ function furnCard(id) {
   return h + '</div>';
 }
 
+// What a crafting station can hold and process (data/db.js furniture[10], read from the game's files by tools/scan_stations.py)
+const stationStats = o => {
+  const r = [];
+  if (o.l) r.push(['Liquid per batch', `up to ${num(o.l)} L`]);
+  if (o.io) r.push(['Item slots', `${o.io} <small class="muted">(ingredients and products share them)</small>`]);
+  if (o.sp) r.push(['Growing spots', String(o.sp)]);
+  let h = r.length ? `<h3>Capacity</h3><div class="facts">${r.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</div>${o.l ? '<p class="muted">A batch can hold at most this much liquid, counting the bigger of what goes in and what comes out. Divide it by the liters one craft uses to get how many crafts fit in one go.</p>' : ''}` : '';
+  if (o.d) {
+    const [per, diff, mn, mx, wl, bl, powder] = o.d, pid = DB.items[powder] ? powder : null;
+    h += `<h3>Washing</h3><p>Washes the owner off stolen items so they stop counting as stolen. The game makes one recipe for each stolen item you put in, so there is no fixed recipe list. <a class="dbl" href="#/db/crime">Open the Crime page</a> for what to wash.</p><div class="facts">
+      <span>Takes</span><span>${wl.length ? esc(wl.join(', ')) : 'any stolen item'}${bl.length ? ` except ${bl.map(esc).join(', ')}` : ''}</span>
+      <span>Needs</span><span>1 ${pid ? il(pid) : 'Dishwasher powder'} for each wash</span>
+      <span>Skill</span><span>Cleaning</span>
+      <span>Time</span><span>${num(per)} s for each OC the item is worth, from ${hrs(mn)} to ${hrs(mx)}</span>
+      <span>Fail chance</span><span>${+(diff * 100).toFixed(3)}% for each OC the item is worth, at most 99% <small class="muted">(before your Cleaning skill)</small></span>
+      <span>Stack</span><span>The whole stack of one item is washed at once</span></div>
+      <p class="muted">A failed wash gives the items back and they stay stolen.</p>`;
+  }
+  return h;
+};
 // ---------- tenement upgrades (data/tenup.js, from the viewer's tenement.json) ----------
 const TU = window.OBS_TUP || window.OBS_TENUP || { cats: [], up: [], con: [], max: [] };
 const bhrs = h => !h ? '–' : h % 24 === 0 && h >= 48 ? (h / 24) + ' days' : h + ' h';
@@ -1697,6 +1719,43 @@ EXTRA.loot = function () {
 let pwRows = lsGet('obs-power', []);
 const wTxt = n => n >= 1000 ? +(n / 1000).toFixed(2) + ' kW' : Math.round(n) + ' W';
 const powerOf = f => (f[5] || []).filter(e => e[1] > 0 && e[6] <= 0 && !(e[1] === 30 && e[2] < 0));   // exactly 30 W with no idle value is the game's default, not a real figure
+// --- Crime: washing stolen items (what the dishwashers do, per Dishwasher.cs) ---
+let CR = lsGet('obs-crime', null) || {}; CR = { dw: CR.dw || '', sort: CR.sort || 'stack', q: CR.q || '', n: +CR.n || 0 };
+const crSave = () => lsSet('obs-crime', CR);
+const crWashers = () => Object.entries(DB.furniture).filter(([, f]) => f[10] && f[10].d).sort((a, b) => a[1][10].d[1] - b[1][10].d[1]);
+const crWash = (item, d, stk) => {
+  const v = item[1], time = Math.max(d[2], Math.min(d[3], Math.floor(v * d[0]))), base = Math.max(0, Math.min(0.99, v * d[1]));
+  const fail = failNow([0, '', 'Washing', 'Cleaning', 0, base, 0, [], [], [], [], [], 0, [1, 1, 0]]);
+  return { v, time, base, fail, stk, worth: v * stk };
+};
+EXTRA.crime = function () {
+  const ws = crWashers(); if (!ws.length) return '<div class="card"><h2>Crime</h2><p class="muted">No dishwasher data found.</p></div>';
+  const cur = ws.find(([id]) => id === CR.dw) || ws[0], d = cur[1][10].d, [per, , mn, mx, wl, bl, powder] = d;
+  const pid = DB.items[powder] ? powder : null, pOC = pid ? DB.items[pid][1] : 0;
+  const ok = it => it[1] > 0 && !it[2].some(c => bl.includes(c)) && (!wl.length || it[2].some(c => wl.includes(c))) && !it[2].includes('Money');
+  const all = Object.entries(DB.items).filter(([, it]) => ok(it)).map(([id, it]) => Object.assign({ id, it }, crWash(it, d, Math.max(1, it[4] || 1))));
+  const q = CR.q.trim().toLowerCase(), pool = q ? all.filter(x => x.it[0].toLowerCase().includes(q)) : all;
+  const sorts = { stack: ['Worth of a full stack', (a, b) => b.worth - a.worth], hour: ['Worth per hour of washing', (a, b) => b.worth * (1 - b.fail) / b.time - a.worth * (1 - a.fail) / a.time], fail: ['Lowest fail chance', (a, b) => a.fail - b.fail || b.worth - a.worth], value: ['Value of one item', (a, b) => b.v - a.v], name: ['Name', (a, b) => a.it[0].localeCompare(b.it[0])] };
+  const so = sorts[CR.sort] || sorts.stack, rows = pool.slice().sort(so[1]).slice(0, 80);
+  const pick = CR.n ? all.find(x => x.id === String(CR.n)) : null;
+  const cmp = ws.map(([id, f]) => `<span>${link('stations', id, f[0])}</span><span>fails ${+(f[10].d[1] * 100).toFixed(3)}% per OC of item value${id === cur[0] ? ' · <b>picked</b>' : ''}</span>`).join('');
+  const calc = `<h3>Wash calculator</h3><p><select id="crItem" aria-label="Item to wash"><option value="">Pick an item…</option>${all.slice().sort((a, b) => a.it[0].localeCompare(b.it[0])).map(x => `<option value="${x.id}" ${pick && pick.id === x.id ? 'selected' : ''}>${esc(x.it[0])}</option>`).join('')}</select></p>${pick ? (() => { const a = pick, w = crWash(a.it, d, 1);
+    return `<div class="facts"><span>Item value</span><span>${num(a.v)} OC each, ${num(a.stk)} in a full stack (${num(a.worth)} OC)</span><span>Time</span><span>${hrs(a.time)} for the whole stack, however many you put in</span><span>Fail chance</span><span>${Math.round(a.base * 1000) / 10}% base, <b>${Math.round(a.fail * 1000) / 10}%</b> at your Cleaning ${lvlOf('Cleaning')}</span><span>Powder</span><span>1 ${pid ? il(pid) : 'Dishwasher powder'}${pOC ? ` (worth ${num(pOC)} OC)` : ''} for each wash</span>${a.fail > 0 ? `<span>Washes to clean one stack</span><span>about ${+(1 / (1 - a.fail)).toFixed(2)} on average</span>` : ''}</div>`; })() : '<p class="muted">Pick an item to see the time and chance for one wash.</p>'}`;
+  return `<div class="card wide"><h2>Crime</h2><div class="sub">Washing stolen items</div>
+    <h3>How washing works</h3>
+    <p>A dishwasher removes the owner from <b>stolen</b> items. Items you own are ignored, and so are ${bl.map(esc).join(' and ') || 'nothing'}.</p>
+    <p>Each wash uses 1 ${pid ? il(pid) : 'Dishwasher powder'}, trains Cleaning, and takes the whole stack of one item at once. The stack size does not change the time or the fail chance, only the item's value does.</p>
+    <p>Time is ${num(per)} s per OC of the item's value (at least ${hrs(mn)}, at most ${hrs(mx)}). The fail chance is the item's value times a rate per OC, at most 99%.</p>
+    <p>A failed wash gives the items back and they stay stolen, so a fail costs you the powder and the time, not the items.</p>
+    <h3>Dishwashers</h3><div class="facts">${cmp}</div>
+    <p>Calculate for: <select id="crDw" aria-label="Dishwasher">${ws.map(([id, f]) => `<option value="${id}" ${id === cur[0] ? 'selected' : ''}>${esc(f[0])}</option>`).join('')}</select> · Your Cleaning: ${skillSelect('Cleaning')}</p>
+    ${calc}
+    <h3>Which items to wash</h3>
+    <p><input id="crQ" type="search" placeholder="Search items…" value="${esc(CR.q)}" autocomplete="off" aria-label="Search items"> Sort by <select id="crSort" aria-label="Sort">${Object.entries(sorts).map(([k, v]) => `<option value="${k}" ${k === CR.sort ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></p>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Item</th><th class="num">Value</th><th class="num">Stack</th><th class="num">Time</th><th class="num">Fail</th><th class="num">Full stack</th><th class="num">Per hour</th></tr></thead><tbody>${rows.map(x => `<tr><td>${il(x.id)}</td><td class="num">${num(x.v)}</td><td class="num">${num(x.stk)}</td><td class="num">${hrs(x.time)}</td><td class="num">${Math.round(x.fail * 100)}%</td><td class="num">${num(x.worth)}</td><td class="num">${num(Math.round(x.worth * (1 - x.fail) / x.time * 3600))}</td></tr>`).join('')}</tbody></table></div>
+    <p class="muted">Top ${rows.length} of ${pool.length} items. Values are the items' base values in OC, which is what the washing time and fail chance use; what a shop pays differs. Worth = value times the biggest stack. Per hour = what a full stack is worth for each hour of washing, counting the washes that fail and have to be repeated. Fail chance uses your Cleaning level and no workstation quality (dishwashers have none).</p>
+    <h3>Tips</h3><p>Wash big stacks of cheap items: the time and fail chance follow the price of one item, so 99 cheap items cost the same time and powder as 1.</p><p>Expensive single items take long and fail often. Raise Cleaning first, or use the dishwasher with the lower fail rate.</p><p>Load the washer with several different stolen items: it makes one wash for each, and each needs its own powder.</p><p>A washer is a crafting station, so it also needs the power and space the Workstations page lists for it.</li></p></div>`;
+};
 EXTRA.power = function () {
   const users = Object.entries(DB.furniture).filter(([, f]) => powerOf(f).length).sort((a, b) => a[1][0].localeCompare(b[1][0]));
   const gens = Object.entries(DB.furniture).filter(([, f]) => (f[5] || []).some(e => e[6] > 0)).sort((a, b) => a[1][0].localeCompare(b[1][0]));
@@ -1754,6 +1813,10 @@ document.addEventListener('change', e => {
   }
   else if (t.id === 'lootSc') { lootSc = t.value; lsSet('obs-lootsc', lootSc); renderDetail(); }
   else if (t.id === 'lootBy') { lootBy = t.value; renderDetail(); }
+  else if (t.id === 'crDw') { CR.dw = t.value; crSave(); renderDetail(); }
+  else if (t.id === 'crSort') { CR.sort = t.value; crSave(); renderDetail(); }
+  else if (t.id === 'crItem') { CR.n = +t.value || 0; crSave(); renderDetail(); }
+  else if (t.id === 'crQ') { CR.q = t.value; crSave(); renderDetail(); }
   else if (t.id === 'pwAdd') { if (t.value) { pwRows.push({ id: t.value, q: 1, h: 8 }); lsSet('obs-power', pwRows); renderDetail(); } }
   else if (t.dataset && t.dataset.pwq != null) { pwRows[+t.dataset.pwq].q = Math.max(1, Math.min(99, Math.round(+t.value || 1))); lsSet('obs-power', pwRows); renderDetail(); }
   else if (t.dataset && t.dataset.pwh != null) { pwRows[+t.dataset.pwh].h = Math.max(0, Math.min(24, +t.value || 0)); lsSet('obs-power', pwRows); renderDetail(); }
