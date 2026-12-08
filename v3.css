@@ -207,3 +207,18 @@ table.dbt,table.tbl{border-radius:var(--r2)}
   .items li:has(> .lk + small + small) > small:nth-child(2){white-space:normal;overflow:visible;text-overflow:clip}
   .items li:has(> .lk + small + small) > small:nth-child(3){white-space:normal}
 }
+
+.gtools{margin:10px 0 4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:600px){
+  .dbhead{flex-wrap:wrap;gap:10px 14px}
+  .dbhead>div{min-width:0;flex:1 1 150px}
+  .dbhead .ic.big{--s:56px;border-radius:14px}
+  .dbhead h2{font-size:1.5rem;overflow-wrap:anywhere}
+  .copypage{margin-left:0;min-height:36px}
+  .tblwrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media (max-width:600px){
+  #dbDetail table.tbl th:first-child,#dbDetail table.tbl td:first-child{position:sticky;left:0;z-index:2;background:var(--card,#16181d);max-width:44vw;white-space:normal;box-shadow:2px 0 0 var(--cline,#2a2d34)}
+  #dbDetail table.tbl thead th:first-child{z-index:3}
+  #dbDetail .tblwrap::before{content:"Swipe sideways for more columns";display:block;position:sticky;left:0;font-size:.75rem;color:var(--muted,#8a8f98);padding:2px 0 6px}
+}

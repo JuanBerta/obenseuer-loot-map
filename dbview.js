@@ -96,7 +96,7 @@ const furnBuys = (v, id) => v.fb === 'any' || (v.fb === 'same' && furnSells(v, i
 
 // ---------- real shop prices (the game's formula: base value × the shop's multiplier, at least 1 OC) ----------
 const payAt = (v, id) => { const d = v.dp && v.dp[id]; return d ? Math.max(1, Math.round(DB.items[d[0]][1] * (v.bm != null ? v.bm : 1.1) / d[1])) : Math.max(1, Math.round(DB.items[id][1] * (v.bm != null ? v.bm : 1.1))); };   // what you pay the shop (a single item taken from a pack costs the pack's price / how many it holds)
-const packNote = (v, id) => { const d = v.dp && v.dp[id]; return d && DB.items[d[0]] ? ` <small class="muted">· grab one from the ${esc(DB.items[d[0]][0])} on the shelf and pay at the register (${d[1]} per pack, you don't buy the whole pack)</small>` : ''; };   // what you pay the shop
+const packNote = (v, id) => { const d = v.dp && v.dp[id]; return d && DB.items[d[0]] ? ` <small class="muted">· grab one from the ${esc(DB.items[d[0]][0])} on the shelf and pay at the register (${d[1]} per pack, you don't buy the whole pack) · price estimated, not confirmed in the game</small>` : ''; };   // what you pay the shop
 const getAt = (v, id) => Math.max(1, Math.round(DB.items[id][1] * (v.sm != null ? v.sm : 0.9)));   // what the shop pays you
 const sellersMemo = {}, buyersMemo = {};
 // Some shops deal in Real Money: you pay them in RM (v.rm / v.br) or they pay you in RM (v.sr). 1 OC = 0.1 RM (Money.OCtoRM), so prices stay comparable in OC.
@@ -1380,7 +1380,7 @@ function recentAdd(sec, key) {
 }
 function recentRows() { const l = recentList(); return l.length ? `<div class="recent"><b>Recently viewed</b> ${l.map(x => link(x.s, x.k, x.n)).join(' \u00b7 ')}</div>` : ''; }
 const missing = () => `<div class="card"><h2>Not found</h2><p class="muted">This entry isn't in the current data.</p></div>`;
-function renderDetail() {
+function renderDetailBase() {
   const el = $('#dbDetail'), k = V.key, bare = BARE.has(V.sec), tbl = tableOn();
   const back = `<a class="dbback${tbl && V.sec === 'items' ? ' show' : ''}" href="#/db/${bare ? 'items' : V.sec}">${tbl && V.sec === 'items' ? '← Back to the table' : '← Back to the list'}</a>`;
   const home = { upgrades: 'categories', items: 'items', recipes: 'recipes', vendors: 'vendors', tenants: 'tenants', furniture: 'pieces of furniture', stations: 'workstations', fcraft: 'furniture blueprints' };
@@ -1398,6 +1398,28 @@ function renderDetail() {
   const more = $('#tblMore'); if (more) more.onclick = () => { V.lim += 600; renderDetail(); };
   el.scrollTop = 0;
 }
+// Print and copy as text, for lists, recipes and items
+const TOOLSEC = new Set(['list', 'recipes', 'items', 'now', 'best', 'rtable', 'level', 'food']);
+function renderDetail() {
+  renderDetailBase();
+  const el = $('#dbDetail'); if (!el || !TOOLSEC.has(V.sec) || (V.key == null && !BARE.has(V.sec))) return;
+  const card = el.querySelector('.card'); if (!card || card.querySelector('.gtools')) return;
+  const h = card.querySelector('.dbhead') || card.querySelector('h2'); if (!h) return;
+  h.insertAdjacentHTML('afterend', '<p class="gtools"><button type="button" class="dbmore" data-gprint>Print</button> <button type="button" class="dbmore" data-gcopy>Copy as text</button> <span class="muted" data-gmsg></span></p>');
+}
+function gCardText() {
+  const card = document.querySelector('#dbDetail .card'); if (!card) return '';
+  const c = card.cloneNode(true); c.querySelectorAll('button, select, input, textarea, .gtools, .shopopt, .qty, .dbback, script, style').forEach(n => n.remove());
+  c.querySelectorAll('br').forEach(n => n.replaceWith('\n')); c.querySelectorAll('li, tr, h2, h3, p, .facts > span, div').forEach(n => n.insertAdjacentText('beforeend', '\n'));
+  return c.textContent.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim() + '\n\nFrom ' + location.origin + location.pathname;
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-gprint]')) { window.print(); return; }
+  if (e.target.closest('[data-gcopy]')) {
+    const m = document.querySelector('[data-gmsg]'), t = gCardText(), done = ok => { if (m) m.textContent = ok ? 'Copied.' : 'Could not copy. Select the text and copy it yourself.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); else done(false);
+  }
+});
 
 // ---------- more tools: what can I craft now, levelling guide, tenement cost, loot ranking, power planner, patch changes ----------
 const EXTRA = {};
