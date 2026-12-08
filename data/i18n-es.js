@@ -60,5 +60,22 @@ window.OBS_ES = {
 "+ Shopping list": "+ Lista de compras", "Nothing here yet.": "Aquí no hay nada todavía.", "Pick": "Elegir",
 "Minimum quality": "Calidad mínima", "Min strength": "Fuerza mínima", "Minimum strength": "Fuerza mínima", "Max price (OC)": "Precio máximo (OC)", "Hour you will shop": "Hora a la que comprarás", "Day you will shop": "Día en que comprarás", "How many shops to visit": "Cuántas tiendas visitar", "Filter by skill": "Filtrar por habilidad", "Filter tenants": "Filtrar inquilinos", "Filter vendors": "Filtrar vendedores",
 "Only this skill": "Solo esta habilidad", "Effect": "Efecto", "Second effect": "Segundo efecto", "Place": "Lugar", "Got it ": "Lo tengo", "One craft more": "Una fabricación más", "One craft fewer": "Una fabricación menos", "Count it as bought again": "Contarlo como comprado otra vez",
-"A shop that buys this wants a Certificate of Authenticity": "Una tienda que lo compra pide un Certificado de Autenticidad", "An ingredient is not sold in any shop; its base value is used": "Un ingrediente no se vende en ninguna tienda; se usa su valor base"
+"A shop that buys this wants a Certificate of Authenticity": "Una tienda que lo compra pide un Certificado de Autenticidad", "An ingredient is not sold in any shop; its base value is used": "Un ingrediente no se vende en ninguna tienda; se usa su valor base",
+"Has quality": "Con calidad",
+"No quality": "Sin calidad",
+"Min quality": "Calidad mín.",
+"Max quality": "Calidad máx.",
+"Quality": "Calidad",
+"Quality tag": "Etiqueta de calidad",
+"Default quality": "Calidad por defecto",
+"Quality changes": "La calidad cambia",
+"When crafted": "Al fabricarlo",
+"Lowest and highest": "La más baja y la más alta",
+"In containers": "En contenedores",
+"price": "precio",
+"stats": "estadísticas",
+"strength": "fuerza",
+"depression": "depresión",
+"mood effect": "efecto en el ánimo",
+"health": "salud"
 };

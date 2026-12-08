@@ -30,7 +30,7 @@ const stat = (id, k) => { const s = DB.items[id] && DB.items[id][9]; return s &&
 function load() {
   if (DB) return Promise.resolve();
   return new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'data/db.js?v=27';
+    const s = document.createElement('script'); s.src = 'data/db.js?v=28';
     s.onload = () => { DB = window.OBS_DB; index(); res(); }; s.onerror = rej; document.head.appendChild(s);
   });
 }
@@ -203,6 +203,36 @@ const failNow = r => {
 };
 const qualityValue = q => q > 1 ? q * q : 0.5 * q * q + 0.25 * q + 0.25;
 const hasQuality = id => !!(DB.items[id] && DB.items[id][8].includes('ItemQualityData'));
+// Quality range of an item with a quality tag (data/db.js iq + lq, read from the game by tools/scan_quality.py). The tag's default is what an item has when nothing sets its quality;
+// a loot table with a quality range gives its items a random quality in it, and a craft gives 0.05 to 2 by your skill and workstation. Items without the tag are always the same.
+const QFLAG = { Value: 'price', BaseStats: 'stats', Strength: 'strength', Depression: 'depression', SMV: 'mood effect', Health: 'health' }, QC = {};
+function qRange(id) {
+  if (id in QC) return QC[id];
+  const t = DB.iq && DB.iq[id]; if (!t) return QC[id] = null;
+  const [def, fixed, mods] = t; let lo = Infinity, hi = -Infinity, found = 0, ranged = 0;
+  if (!fixed) for (const n of new Set([...(X.inTables[id] || [])].map(k => k.split('\u0000')[0]))) {
+    if (!X.tableCount[n]) continue; found++; const r = DB.lq && DB.lq[n]; if (r) ranged++;
+    const a = r ? r[0] : def, b = r ? r[1] : def; lo = Math.min(lo, a); hi = Math.max(hi, b);
+  }
+  const craft = !fixed && !!X.makes[id], loot = isFinite(lo) ? [lo, hi] : null;
+  if (craft) { lo = Math.min(lo, 0.05); hi = Math.max(hi, 2); }
+  if (!isFinite(lo)) { lo = hi = def; }
+  return QC[id] = { def, fixed: !!fixed, mods: mods ? mods.split(',').filter(Boolean).map(m => QFLAG[m] || m) : [], lo, hi, loot, found, ranged, craft };
+}
+const qTxt = q => q.lo === q.hi ? String(+q.lo.toFixed(2)) : +q.lo.toFixed(2) + ' to ' + +q.hi.toFixed(2);
+function qualityCard(id) {
+  const it = DB.items[id]; if (!it || it[6].length) return '';
+  const q = qRange(id);
+  if (!q) return `<h3>Quality</h3><p class="muted">No quality tag: every one of these is the same, so price and effects never change.</p>`;
+  const rows = [['Quality tag', 'yes'], ['Default quality', q.fixed ? `<b>${+q.def.toFixed(2)}</b> <small class="muted">fixed: it never changes</small>` : `${+q.def.toFixed(2)} <small class="muted">what it has when nothing sets it</small>`]];
+  rows.push(['Quality changes', q.mods.length ? esc(q.mods.join(', ')) : '<small class="muted">nothing: it is only a label</small>']);
+  if (!q.fixed) {
+    if (q.loot) rows.push(['In containers', `${qTxt({ lo: q.loot[0], hi: q.loot[1] })} <small class="muted">${q.ranged < q.found ? 'tables with no range give the default' : 'random inside a range'}</small>`]);
+    if (q.craft) rows.push(['When crafted', `0.05 to 2 <small class="muted">by your skill, the workstation and the ingredients</small>`]);
+    rows.push(['Lowest and highest', `<b>${qTxt(q)}</b>`]);
+  }
+  return `<h3>Quality</h3><div class="facts">${rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</div>`;
+}
 const skillSelect = sk => `<select data-skill="${esc(sk)}" aria-label="Your ${esc(sk)} level" title="Your ${esc(sk)} level: sets the quality of what you craft, which sets what shops pay">${Array.from({ length: 11 }, (_, i) => `<option value="${i}" ${i === lvlOf(sk) ? 'selected' : ''}>${esc(sk)} ${i}</option>`).join('')}</select>`;
 function setSkill(sk, v) { skillLv[sk] = v; try { localStorage.setItem('obs-skills', JSON.stringify(skillLv)); } catch (e) {} clearRP(); if (V.sec === 'recipes') renderList(); renderDetail(); }
 // ---------- skills from a save (Globals.tnmt: the game's skills; mod skills keep their XP in their own save entries; Woodcutting in woodcutting.json) ----------
@@ -787,7 +817,7 @@ function rows() {
     const has = (id, k, d) => d === '-' ? stat(id, k) < 0 : stat(id, k) > 0;
     let a = ids.filter(id => (m(I[id][0]) || String(id) === q) && (!V.f || I[id][2].includes(V.f))
       && (!ek || (has(id, ek, ed) && Math.abs(stat(id, ek)) >= min)) && (!e2 || has(id, e2[0], e2[1]))
-      && (!w.includes('c') || X.makes[id]) && (!w.includes('f') || X.placed.has(id)) && (!w.includes('s') || X.sold.has(id)));
+      && (!w.includes('c') || X.makes[id]) && (!w.includes('f') || X.placed.has(id)) && (!w.includes('s') || X.sold.has(id)) && (!w.includes('q') || hasQuality(id)) && (!w.includes('d') || !hasQuality(id)));
     if (V.sort === 'cost' || V.sort === 'profit') a = a.filter(id => X.craftCost[id] != null);
     const mag = id => ek ? Math.abs(stat(id, ek)) : 0, per = id => I[id][1] > 0 ? mag(id) / I[id][1] : -1, BIG = 1e12;
     const name = (x, y) => I[x][0].localeCompare(I[y][0]);
@@ -800,6 +830,7 @@ function rows() {
       if (V.sort === 'ep' && ek) parts.push(per(id) < 0 ? '–' : +per(id).toFixed(2) + '/OC');
       if (V.sort === 'cost') parts.push('costs ' + fmt(X.craftCost[id]) + ' OC');
       if (V.sort === 'profit') { const cp = craftProfitOf(id); parts.push((cp >= 0 ? '+' : '−') + fmt(Math.abs(cp)) + ' OC'); }
+      if (V.w.includes('q')) { const qr = qRange(id); if (qr) parts.push('quality ' + qTxt(qr)); }
       if (!parts.length) parts.push((X.inTables[id] ? '◆ ' : '') + (X.makes[id] ? '⚒ ' : '') + I[id][1] + ' OC');
       return [id, I[id][0], parts.join(' · '), iIco(id)];
     });
@@ -861,7 +892,7 @@ const sort = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</
     const effOpts = cur => STATS.flatMap(([k, , up, down]) => [[k + '+', up], [k + '-', down]]).filter(([key, t]) => t && X.statCount[key])
       .map(([key, t]) => `<option value="${key}" ${cur === key ? 'selected' : ''}>${esc(t)} (${X.statCount[key]})</option>`).join('');
     const sortI = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</option>${so('value', 'Price ↓')}${so('cost', 'Cheapest to make')}${so('profit', 'Best craft profit')}${V.e ? so('eh', 'Strongest effect first') + so('el', 'Weakest effect first') + so('ep', 'Best effect per OC') : ''}</select>`;
-    const chips = [['c', 'Craftable'], ['f', 'In containers'], ['s', 'Sold in shops']].map(([k, t]) => `<button type="button" class="tg${V.w.includes(k) ? ' on' : ''}" data-w="${k}" aria-pressed="${V.w.includes(k)}">${t}</button>`).join('')
+    const chips = [['c', 'Craftable'], ['f', 'In containers'], ['s', 'Sold in shops'], ['q', 'Has quality'], ['d', 'No quality']].map(([k, t]) => `<button type="button" class="tg${V.w.includes(k) ? ' on' : ''}" data-w="${k}" aria-pressed="${V.w.includes(k)}">${t}</button>`).join('')
       + `<button type="button" class="tg deskonly${V.view === 'table' ? ' on' : ''}" id="dbView" aria-pressed="${V.view === 'table'}">Table view</button>`;
     return opt(X.itemCats, 'All categories') + sortI + `<select id="dbE" aria-label="Effect" title="Only items that change one of your stats"><option value="">Any effect</option>${effOpts(V.e)}</select>`
       + (V.e ? `<select id="dbE2" aria-label="Second effect" title="Also require this effect"><option value="">…and also</option>${effOpts(V.e2)}</select><input id="dbMin" type="number" min="0" step="any" inputmode="decimal" placeholder="Min strength" aria-label="Minimum strength" value="${esc(V.min)}">` : '')
@@ -1025,6 +1056,7 @@ function itemCard(id) {
   if (members.length) h += `<h3>Where to buy the items in this group</h3><p class="muted">Any one of them counts.</p>${ul(members.map(m => { const s0 = sellersOf(m)[0]; return `<span>${il(m)}</span><small>${s0 ? `${pxt(s0.v, s0.p, true)} at ${esc(s0.v.n)} - ${esc(sceneName(s0.v.sc))}` : 'no shop sells it'}</small>`; }))}`;
   const bales = DB.vendors.filter(v => v.pk && baleIds.some(i => v.pk.some(tb => X.tableItems[tb] && X.tableItems[tb].has(i))));
   if (bales.length) h += `<h3>Inside packages bought from a shop - ${bales.length}</h3><p class="muted">These shops sell packages (like a Trash Bale) that are filled at random when you buy one. ${members.length ? 'Some of the items in this group' : 'This item'} can be inside.</p>${ul(bales.map(v => vl(v)))}${mapBtn(bales[0].sc, t, 'Show the shop', bales[0].n)}`;
+  h += qualityCard(+id);
   if (hasQuality(+id) && bv.length) { const sf = saleF(+id); h += `<h3>Price by quality</h3><div class="facts">${[0.25, 0.5, 0.75, 1, 1.5, 2].map(t => `<span>Quality ${t}</span><span>${fmt(Math.max(1, Math.round(bv[0].p * qualityValue(t) * sf)))} OC <small class="muted">at ${esc(bv[0].v.n)}</small></span>`).join('')}</div><p class="muted">What the best shop pays for one, by quality. Quality comes from your skill and workstation when you craft it.</p>`; }
     h += `<h3>Where to sell · ${bv.length}</h3>${bv.length ? `<p class="muted">Best price first.</p>` : ''}${ul(bv.map((x, i) => vl(x.v) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p)}</small>` + (x.v.bs ? ' <small class="muted">· buys stolen</small>' : '') + (x.v.ct ? ' <small class="muted">· needs a Certificate of Authenticity for each</small>' : '')))}${bv.length ? mapBtn(bv[0].v.sc, t, 'Show the best buyer', bv[0].v.n) : ''}`;
   const via = new Set(); (X.groupsOf[id] || []).forEach(g => (X.uses[g] || []).forEach(r => via.add(r)));
@@ -1323,6 +1355,7 @@ const COLS = [
   ['thi', 'Thirst', id => stat(id, 'thi') || null], ['dep', 'Depression', id => stat(id, 'dep') || null], ['hp', 'Health', id => stat(id, 'hp') || null],
   ['cost', 'Cost to make', id => X.craftCost[id] ?? null], ['made', 'Made by', id => (X.makes[id] || { size: 0 }).size || null],
   ['used', 'Used in', id => (X.uses[id] || { size: 0 }).size || null], ['found', 'Found in', id => foundCount(id) || null],
+  ['qlo', 'Min quality', id => { const q = qRange(id); return q ? q.lo : null; }], ['qhi', 'Max quality', id => { const q = qRange(id); return q ? q.hi : null; }],
 ];
 const STATCOL = new Set(['nut', 'thi', 'dep', 'hp']);
 function tableCard() {
@@ -1334,7 +1367,7 @@ function tableCard() {
   const body = ids.slice(pg.a, pg.b).map(id => `<tr data-go="${id}"><td>${iIco(id)}${link('items', id, iname(id))}</td>${COLS.slice(1).map(([k, , g]) => {
     const v = g(id); if (v == null) return '<td class="muted">–</td>';
     if (STATCOL.has(k)) { const good = goodStat(k, v); return `<td class="${good == null ? '' : good ? 'good' : 'bad'}">${sgn(v)}</td>`; }
-    return `<td>${fmt(v)}</td>`; }).join('')}</tr>`).join('');
+    return `<td>${k === 'qlo' || k === 'qhi' ? +v.toFixed(2) : fmt(v)}</td>`; }).join('')}</tr>`).join('');
   return `<div class="card wide"><div class="dbhead"><div><h2>Items</h2><div class="sub">${ids.length} match · click a column to sort, a row to open it</div></div></div>
     ${pg.bar}<div class="tblwrap"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
     ${pg.bar}

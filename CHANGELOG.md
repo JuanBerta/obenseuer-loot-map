@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Website: items now show their **quality**. Each item page has a Quality section: whether it has a quality tag (376 items do; the rest are always the same), its default quality, whether it is fixed, what the quality changes (price, depression, health...), the range loot containers give it, the 0.05 to 2 range when crafted, and the lowest and highest overall. The Items list has "Has quality" and "No quality" filters, and the table view has Min quality and Max quality columns you can sort. Read from the game's files by tools/scan_quality.py.
 - Website: the Items table, Recipe table and Crime page now use **pages** instead of "Show more". Pick the page with Previous/Next, the page box or First/Last, and set how many rows go on a page (5 to 1000, default 50). The setting is shared by the three tables and kept in your browser.
 
 ## 0.8.8
