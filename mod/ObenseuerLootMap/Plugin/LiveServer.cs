@@ -25,6 +25,12 @@ internal static class LiveServer
 	internal static BepInEx.Logging.ManualLogSource Log;
 	internal static int Port;
 	internal static bool Enabled;
+	// What you carry and your skill levels, for the website's "What can I craft now" and "Your skills" pages.
+	// Built on the main thread, and only while the website is asking for it (it asked in the last 10 seconds).
+	internal static Func<string> StateBuilder;
+	private static volatile string state = "{\"v\":1,\"ready\":false}";
+	private static volatile int stateAsked = int.MinValue;
+	private static float nextState;
 
 	internal static void Start(bool enabled, int port, string origins)
 	{
@@ -88,6 +94,11 @@ internal static class LiveServer
 			sb.Append(",\"paused\":").Append(Time.timeScale <= 0f ? "true" : "false");
 			sb.Append('}');
 			snapshot = sb.ToString();
+			if (StateBuilder != null && unchecked(Environment.TickCount - stateAsked) < 10000 && Time.unscaledTime >= nextState)
+			{
+				nextState = Time.unscaledTime + 2.5f;
+				try { state = StateBuilder(); } catch (Exception) { }
+			}
 		}
 		catch (Exception) { }
 	}
@@ -135,6 +146,7 @@ internal static class LiveServer
 				if (method == "OPTIONS") { Write(cl, "204 No Content", "text/plain", "", cors); return; }
 				if (method != "GET") { Write(cl, "405 Method Not Allowed", "text/plain", "GET only", cors); return; }
 				if (path == "/live") Write(cl, "200 OK", "application/json", snapshot, cors);
+				else if (path == "/state") { stateAsked = Environment.TickCount; Write(cl, "200 OK", "application/json", state, cors); }
 				else if (path == "/ping") Write(cl, "200 OK", "application/json", "{\"v\":1,\"app\":\"lootmap\"}", cors);
 				else Write(cl, "404 Not Found", "text/plain", "not found", cors);
 			}

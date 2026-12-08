@@ -243,6 +243,37 @@ namespace ObenseuerLootMap
             }
             catch (Exception e) { shopListMsg = "Could not copy the inventory: " + e.Message; }
         }
+        // For the Live link (main thread, only while the website asks): what you carry and your skill levels as JSON.
+        List<int> liveIds;
+        internal string LiveState()
+        {
+            var sb = new System.Text.StringBuilder("{\"v\":1,\"ready\":true");
+            if (Inventory.instance != null)
+            {
+                if (liveIds == null) { liveIds = new List<int>(); foreach (var k in Db.items.Keys) if (int.TryParse(k, out int id)) liveIds.Add(id); }
+                sb.Append(",\"inv\":\"");
+                int n = 0;
+                foreach (int id in liveIds)
+                {
+                    int c = 0; try { c = Mathf.FloorToInt((float)Inventory.instance.CountItemsDialogue(id, false, true, -1.0, Db.IsLiquid(id))); } catch { }
+                    if (c <= 0) continue;
+                    if (n++ > 0) sb.Append(','); sb.Append(id).Append('=').Append(c);
+                }
+                sb.Append('"');
+            }
+            if (PlayerStats.instance != null)
+            {
+                sb.Append(",\"skills\":{"); int m = 0;
+                foreach (PlayerStats.PlayerSkillType t in Enum.GetValues(typeof(PlayerStats.PlayerSkillType)))
+                {
+                    float lv; try { lv = PlayerStats.instance.GetSkillWithEffects(t); } catch { continue; }
+                    if (m++ > 0) sb.Append(',');
+                    sb.Append('"').Append(t.ToString()).Append("\":").Append(lv.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+                }
+                sb.Append('}');
+            }
+            return sb.Append('}').ToString();
+        }
         void PasteShopList()
         {
             try

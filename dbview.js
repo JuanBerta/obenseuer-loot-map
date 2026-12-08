@@ -337,6 +337,7 @@ function skillsCard() {
   return `<div class="card"><h2>Your skills</h2><div class="sub">${names.length} crafting skills</div>
     <p>Enter your level in each skill. The quality of what you craft depends on it, and shops pay more for higher quality, so the profit shown on recipes uses these levels (a skill left alone counts as level 5). Quality ≈ level × 0.2 × the recipe's skill factor × (1 − fail chance), between 0.05 and 2.</p>
     <div class="facts">${names.map(sk => `<span>${esc(sk)} <small class="muted">${cnt(sk)} recipes</small></span><span><input type="number" min="0" max="10" step="1" inputmode="numeric" data-skillin="${esc(sk)}" value="${lvlOf(sk)}" aria-label="${esc(sk)} level" style="width:5em"></span>`).join('')}</div>
+    ${gsBar('my skill levels')}
     <button type="button" class="dbmore" data-skillreset>Reset all to 5</button>
     ${modsCard()}
     <h3>Load from a save</h3>
@@ -436,7 +437,9 @@ function tradeBlock(rid) {
 function tripOrder(vs) {
   const by = new Map(); vs.forEach(v => { if (!by.has(v.sc)) by.set(v.sc, []); by.get(v.sc).push(v); });
   const out = []; let at = null;
-  for (const [, g] of [...by].sort((a, b) => b[1].length - a[1].length || sceneName(a[0]).localeCompare(sceneName(b[0])))) {
+  const me = typeof LIVE !== 'undefined' && LIVE.on && LIVE.ok && LIVE.d && LIVE.d.inGame && typeof liveSlug === 'function' ? liveSlug() : null;   // Live link: start from where you stand
+  if (me && by.has(me)) at = { sc: me, x: LIVE.d.x, z: LIVE.d.z };
+  for (const [, g] of [...by].sort((a, b) => (me ? (b[0] === me) - (a[0] === me) : 0) || b[1].length - a[1].length || sceneName(a[0]).localeCompare(sceneName(b[0])))) {
     let cur = at && at.sc === g[0].sc ? at : g[0]; const left = g.slice();
     while (left.length) { left.sort((a, b) => Math.hypot(a.x - cur.x, a.z - cur.z) - Math.hypot(b.x - cur.x, b.z - cur.z)); cur = left.shift(); out.push(cur); }
     at = cur;
@@ -1294,14 +1297,17 @@ function listCard() {
   const exp = rids.reduce((a, rid) => { const p = realProfit(rid), ok = 1 - p.fail; a.oc += p.rev * L[rid]; a.rm += p.revRM * L[rid];
     p.outs.forEach(x => { if (x.v) a.buyers[x.id] = x.v; if (x.cert) forge[x.cert.rid] = (forge[x.cert.rid] || 0) + x.n * L[rid] * ok; }); return a; }, { oc: 0, rm: 0, buyers: {} });
   for (const [frid, n] of Object.entries(forge)) { const r = X.R[frid], b = n / (1 - Math.min(failNow(r), 0.9)); r[7].forEach(x => { need[x[0]] = (need[x[0]] || 0) + x[1] * b / X.div(r, x[0]); }); }
+  const carry = invData && lsGet('obs-useinv', false), carried = [];
+  if (carry) for (const id of Object.keys(need)) { const h = Math.min(invHave(id, invData.items), Math.ceil(need[id] - 1e-9)); if (h > 0) { carried.push([+id, h]); need[id] = Math.max(0, need[id] - h); if (need[id] < 1e-9) delete need[id]; } }   // what you already carry (loaded or live)
   const E = expandNeeds(need, o), byName = a => a.sort((x, y) => iname(x[0]).localeCompare(iname(y[0])));
   for (const frid of Object.keys(forge)) { const r = X.R[frid], f = Math.min(failNow(r), 0.9); E.order.push(+frid); E.steps[frid] = forge[frid] / (1 - f); E.outs[frid] = r[8][0][0]; E.fails[frid] = f; }   // the forgeries come after the plain certificates they eat
   const rawCost = Object.entries(E.raw).reduce((a, [id, n]) => a + (o.pref[id] === 'find' ? 0 : buyCost(id, false, o.shop).p * up(n)), 0);   // real shop prices (base value when nothing sells it)
 
   const crafted = E.order.length, craftSecs = rids.reduce((a, rid) => a + L[rid] * X.R[rid][6], 0) + E.order.reduce((a, rid) => a + (isFinite(E.steps[rid]) ? up(E.steps[rid]) * X.R[rid][6] : 0), 0);
   modCode = 'OBSLIST:' + JSON.stringify({ v: 1, recipes: rids.map(r => [X.R[r][1], L[r]]), steps: E.order.map(r => [X.R[r][1], up(E.steps[r]), E.outs[r]]), raw: Object.entries(E.raw).map(([id, n]) => [+id, up(n)]) });
+  const carryCtl = invData ? `<p class="shopopt"><label><input type="checkbox" data-useinv ${carry ? 'checked' : ''}> Subtract what I carry</label> <small class="muted">${invData.live ? 'Live from the game.' : 'From the inventory you loaded ' + esc(invData.at) + '.'}${carried.length ? ' Already have: ' + carried.map(([id, n]) => esc(iname(id)) + ' × ' + num(n)).join(', ') + '.' : ''}</small></p>` : '';
   return `<div class="card"><h2>Shopping list</h2><div class="sub">${o.view === 'craft' ? `${rids.length} recipe${rids.length > 1 ? 's' : ''} · ${crafted + rids.length} craft step${crafted + rids.length > 1 ? 's' : ''} · about ${hrs(craftSecs)} of crafting · ingredients ≈ ${fmt(rawCost)} OC at shop prices` : `${rids.length} recipe${rids.length > 1 ? 's' : ''} · ${o.mode !== 'off' || crafted ? 'buying everything' : 'ingredients'} ≈ ${fmt(rawCost)} OC · ${anySell ? `you get ≈ ${fmt(exp.oc)} OC · <b class="${exp.oc - rawCost >= 0 ? 'good' : 'bad'}">${exp.oc - rawCost >= 0 ? '+' : '−'}${fmt(Math.abs(exp.oc - rawCost))} OC</b>` : `worth ≈ ${fmt(worth)} OC`}`}</div>
-    ${listBar()}<label class="shopopt">Plan for <select data-shopview aria-label="What the list is for"><option value="trade" ${o.view === 'trade' ? 'selected' : ''}>Trading: profit, shops to sell to</option><option value="craft" ${o.view === 'craft' ? 'selected' : ''}>Crafting only: what to get, skills, stations, time</option></select></label> <label class="shopopt">Ingredients <select data-shopmode aria-label="How far to break ingredients down"><option value="cheapest" ${o.mode === 'cheapest' ? 'selected' : ''}>Cheapest way: buy or craft each part</option><option value="all" ${o.mode === 'all' ? 'selected' : ''}>Break down everything craftable</option><option value="missing" ${o.mode === 'missing' ? 'selected' : ''}>Only what can't be found or bought</option><option value="off" ${o.mode === 'off' ? 'selected' : ''}>Don't break down</option></select></label>
+    ${listBar()}${carryCtl}<label class="shopopt">Plan for <select data-shopview aria-label="What the list is for"><option value="trade" ${o.view === 'trade' ? 'selected' : ''}>Trading: profit, shops to sell to</option><option value="craft" ${o.view === 'craft' ? 'selected' : ''}>Crafting only: what to get, skills, stations, time</option></select></label> <label class="shopopt">Ingredients <select data-shopmode aria-label="How far to break ingredients down"><option value="cheapest" ${o.mode === 'cheapest' ? 'selected' : ''}>Cheapest way: buy or craft each part</option><option value="all" ${o.mode === 'all' ? 'selected' : ''}>Break down everything craftable</option><option value="missing" ${o.mode === 'missing' ? 'selected' : ''}>Only what can't be found or bought</option><option value="off" ${o.mode === 'off' ? 'selected' : ''}>Don't break down</option></select></label>
     <h3>Recipes</h3>${rids.map(rid => `<div class="shoprow"><span class="rn">${rl(rid)}</span>${qtyCtl(rid, L[rid])}</div>${shopStation(rid)}`).join('')}
     ${crafted ? `<h3>Craft these first · ${crafted}</h3>${ul(E.order.map(rid => { const out = E.outs[rid], per = X.R[rid][8].find(x => x[0] === out)[1], b = up(E.steps[rid]);
       const f = (E.fails && E.fails[rid]) || 0, wy = way(out), bp = wy.buy;
@@ -1432,6 +1438,44 @@ document.addEventListener('change', e => {
 });
 let rtTimer = 0;
 document.addEventListener('input', e => { if (e.target.id !== 'rtQ') return; RTB.q = e.target.value; clearTimeout(rtTimer); rtTimer = setTimeout(() => { RTB.lim = 150; renderDetail(); const i = $('#rtQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); });
+// --- Game sync (optional): with the Live link running, take what you carry and your skill levels straight from the game ---
+const GS = { on: !!lsGet('obs-gsync', false), ok: false, tries: 0, at: 0, timer: 0, sig: '' };
+function gsApply(j) {
+  if (typeof DB === 'undefined' || !DB || !DB.recipes) return;
+  let inv = false, sk = false;
+  if (typeof j.inv === 'string' && j.inv !== GS.sig) { const p = parseInv('OBS-INV1:' + j.inv); if (p) { GS.sig = j.inv; invData = Object.assign(p, { at: 'right now, from the game', live: true }); lsSet('obs-inv', invData); inv = true; } }
+  if (j.skills && typeof j.skills === 'object') {
+    const used = new Set(DB.recipes.map(r => r[3]));
+    for (const [k, v] of Object.entries(j.skills)) if (used.has(k) && typeof v === 'number') { const lv = Math.max(0, Math.min(10, Math.floor(v + 1e-6))); if (skillLv[k] !== lv) { skillLv[k] = lv; sk = true; } }
+    if (sk) lsSet('obs-skills', skillLv);
+  }
+  if (!inv && !sk) return;
+  clearRP();
+  const keep = $('#dbDetail'), top = keep ? keep.scrollTop : 0, wy = window.scrollY;
+  if (sk && (V.sec === 'recipes' || V.sec === 'items' || V.sec === 'rtable')) renderList();
+  if ((sk && ['recipes', 'items', 'rtable', 'skills', 'best', 'list', 'level', 'now'].includes(V.sec)) || (inv && ['now', 'list'].includes(V.sec))) { renderDetail(); const k2 = $('#dbDetail'); if (k2) k2.scrollTop = top; window.scrollTo(0, wy); }
+}
+async function gsPoll() {
+  clearTimeout(GS.timer); if (!GS.on) return;
+  let wait = 5000;
+  try {
+    const r = await fetch('http://127.0.0.1:' + ((typeof LIVE !== 'undefined' && LIVE.port) || 17871) + '/state', { cache: 'no-store' });
+    const j = await r.json(); GS.tries = 0; GS.at = Date.now();
+    if (j.ready) { GS.ok = true; gsApply(j); wait = 3000; } else wait = 1200;   // the first answer only wakes the mod up
+  } catch (e) { GS.ok = false; GS.tries++; }
+  gsUi();
+  if (GS.on) GS.timer = setTimeout(gsPoll, wait);
+}
+function gsSet(on) {
+  GS.on = on; lsSet('obs-gsync', on); clearTimeout(GS.timer); GS.ok = false; GS.tries = 0; GS.sig = '';
+  if (on) gsPoll(); else gsUi();
+  if (V.sec === 'now' || V.sec === 'skills') renderDetail();
+}
+const gsText = () => !GS.on ? '' : GS.ok ? '<span class="good">● Connected: what you carry and your skill levels follow the game.</span>' : (GS.tries > 2 ? '<span class="muted">Not finding the game yet. It needs the game running with Loot Map 0.8.7 or newer.</span>' : '<span class="muted">Connecting…</span>');
+function gsUi() { document.querySelectorAll('[data-gsstatus]').forEach(e => { e.innerHTML = gsText(); }); }
+const gsBar = what => `<p class="gsbar"><label><input type="checkbox" data-gsync ${GS.on ? 'checked' : ''}> <b>Sync ${what} from the game</b></label> <span data-gsstatus>${gsText()}</span><br><small class="muted">Optional. Uses the Live link of the Loot Map mod on this computer (nothing is uploaded). If your browser asks to allow access to devices on your local network, allow it.</small></p>`;
+document.addEventListener('change', e => { if (e.target.closest('[data-gsync]')) gsSet(e.target.checked); if (e.target.closest('[data-useinv]')) { lsSet('obs-useinv', e.target.checked); renderDetail(); } });
+if (GS.on) setTimeout(gsPoll, 1500);
 // --- What can I craft now: your inventory, pasted from the mod's "Copy inventory for the website" button ---
 let invData = lsGet('obs-inv', null), invMsg = '', invOnlyMine = true;
 function parseInv(text) {
@@ -1442,9 +1486,10 @@ function parseInv(text) {
 const invHave = (id, inv) => { const g = DB.items[id] && DB.items[id][6]; let n = inv[id] || 0; if (g && g.length) g.forEach(m => { n += inv[m] || 0; }); return n; };
 EXTRA.now = function () {
   const head = `<div class="card"><h2>What can I craft now</h2><div class="sub">Recipes you can make with what you carry</div>
-    <p>In the game, open the Loot Map window and press <b>Copy inventory for the website</b>, then paste it here. It stays in this browser and is never uploaded.</p>
+    ${gsBar('your inventory')}
+    ${GS.on && GS.ok ? '' : `<p>Or, in the game, open the Loot Map window and press <b>Copy inventory for the website</b>, then paste it here. It stays in this browser and is never uploaded.</p>
     <textarea id="invText" rows="3" style="width:100%" placeholder="Paste the inventory here (it starts with OBS-INV1:)"></textarea>
-    <p><button type="button" class="dbmore" data-invload>Load inventory</button> ${invData ? `<button type="button" class="dbmore" data-invclear>Forget it</button>` : ''} ${invMsg ? `<span class="good">${esc(invMsg)}</span>` : ''}</p>`;
+    <p><button type="button" class="dbmore" data-invload>Load inventory</button> ${invData ? `<button type="button" class="dbmore" data-invclear>Forget it</button>` : ''} ${invMsg ? `<span class="good">${esc(invMsg)}</span>` : ''}</p>`}`;
   if (!invData) return head + '<p class="muted">No inventory loaded yet.</p></div>';
   const inv = invData.items, rows = [], near = [];
   for (const r of DB.recipes) {
