@@ -1,0 +1,560 @@
+995|Qué comidas y bebidas siguen levantándote el ánimo, y cuántas distintas alternar.
+997|Qué lugares tienen más botín, y qué contiene cada lugar.
+998|Dentro de una sauna caliente
+1000|Montón de leña que puedes cortar con un hacha para sacar madera{}
+1001|Montones de leña que puedes cortar con un hacha{}.
+1003|Estación de trabajo para {}
+1004|Estación de trabajo: {}{}
+1007|Estaciones de trabajo (la elegida para cada receta):
+1008|Estaciones de trabajo en el mapa: {}
+1009|Estaciones de trabajo que coinciden
+1010|Peor: la tienda más cara para los ingredientes y la que menos paga por lo que se hace. Mejor: la tienda más barata y el mejor comprador. La calidad va de 0,05 a 2 en el juego.
+1012|XP Tiers (Skills Pack)
+1013|La XP depende del resultado
+1014|Factor de XP
+1015|Multiplicador de XP
+1016|XP por golpe de hacha
+1017|XP por nivel
+1018|XP por ganzúa
+1019|XP por robo
+1020|XP por trato
+1021|XP por contenedor de basura
+1022|XP por minuto de allanamiento
+1023|XP por madera obtenida
+1024|Ajustes de XP
+1025|Ajustes de XP de Skills Pack y los mods de habilidades, y qué significan para subir de nivel
+1026|Eres de nivel
+1027|Pueden arrestarte si te pillan durmiendo aquí.
+1028|Puedes hacer ahora - {}
+1029|Aquí puedes dormir
+1030|Aquí puedes dormir.
+1031|Se fabrica en una estación de fabricación de muebles cuando tienes su plano. Los planos son objetos que aparecen en {} puntos de aparición en {} lugares{}. Cuál encuentras es aleatorio y cada uno se puede encontrar una vez; el grupo Start va primero.
+1033|Has aprendido esta receta
+1034|Todavía no has aprendido esta receta
+1035|Tienes que haber aprendido esta receta de un libro
+1037|Lo encontrarás, no lo comprarás: queda fuera del coste y de la ruta de compras
+1039|Necesitarás
+1041|Tu nivel en cada habilidad de fabricación, para que las recetas muestren la calidad (y el precio) de lo que harías.
+1042|Tu partida lista {} recetas aprendidas. Si lo marcas, las tiendas que piden un Certificado de Autenticidad solo cuentan las recetas de falsificación que conoces ({}), y la Tabla de recetas puede ocultar lo que aún no puedes fabricar.
+1045|Tu {} ({}) está por debajo del mínimo de esta receta ({}): casi siempre falla.
+1046|Tu nivel de {}
+1047|Tu nivel de {}: fija la calidad de lo que fabricas, que fija lo que pagan las tiendas
+1048|un vecino
+1049|una partida
+1050|unos 186 con la dificultad por defecto: 10 por hora despierto, un tercio dormido
+1051|unos 280: 15 por hora despierto
+1052|unos {} OC cada uno, {} OC en total
+1053|unos {} de media
+1054|después de cada parche del juego.
+1055|todos los apartamentos
+1056|siempre en existencias
+1057|y {} más
+1058|y {} lugares más.
+1059|y {} tienda{} más
+1060|cualquier día (ignorar el horario)
+1061|cualquier nivel
+1062|cualquier cantidad
+1063|cualquiera de {} objetos
+1064|cualquier pieza de ese tipo
+1065|cualquier objeto robado
+1066|cualquier estación de trabajo
+1067|cualquier {}
+1068|aparece tras un evento
+1069|como grupo
+1070|como líquido
+1071|como arriba
+1072|con un 65% de probabilidad de fallo, un éxito da unos {} niveles ({} intentos por nivel) y una negativa {} ({}).
+1073|en {}
+1074|con tu Limpieza {}
+1075|en {}
+1077|comprado por
+1078|comprado en {}{}, se rellena al azar
+1079|para ver qué puede soltar.
+1080|lleva {}
+1081|comprarlo todo
+1082|según tu habilidad, la estación de trabajo y los ingredientes
+1083|por {}
+1084|objeto barato
+1085|vuelve, así que cómpralo una sola vez
+1086|botín común y raro
+1087|botín común
+1088|tipo de contenedor
+1089|cuesta {} OC
+1090|no se pudo leer.
+1091|cuenta como {}, así que las recetas que piden el grupo lo aceptan
+1092|fabricarlo
+1093|fabricación{}{}
+1094|por defecto {}
+1096|no se estropea
+1097|puerta para entrar · haz clic en un
+1098|bebidas con alcohol
+1099|cerradura fácil
+1100|paradas de ascensor
+1101|todos los días
+1102|de todas las formas
+1103|cada {} horas
+1104|excepto {}
+1105|falla un {}% por cada OC de valor del objeto{}
+1106|encontrarlo
+1107|terminar un plano de mueble
+1108|la primera vez que lo abres ese día
+1109|fija: nunca cambia
+1110|planta {}{}{}
+1111|comida ×{}, alcohol ×{}, +{}% por nivel para {}; Obra maestra desde el nivel {}; +{}% de producción y {}% de ahorro de ingredientes por nivel{}
+1112|para esta habilidad
+1113|para saber qué lavar.
+1114|se encuentra en
+1115|encontrado en tu partida
+1116|fuente gratuita →
+1118|fresco durante
+1119|de una ranura de partida (y
+1120|de la carpeta del personaje si usas Woodcutting). Todo se lee aquí, en tu navegador, y nunca se sube. Tus partidas están en
+1121|de tu carpeta de partidas. El archivo se lee en tu navegador y nunca se sube.
+1122|planos de muebles
+1123|obtienes ≈ {} OC ·
+1125|cuántos contenedores pueden tenerlo
+1126|cómo fabricarlo
+1127|si se construyen uno tras otro
+1128|en una nevera
+1129|en {}
+1130|en {} contenedores
+1131|en {} · {} sitio{}{} · se pica con un pico
+1132|está activado.
+1133|se estropea
+1134|es
+1135|objetos con
+1136|objetos. Los objetos que ya son tuyos se ignoran, y también {}.
+1137|su valor
+1139|lo aprenden
+1140|hace falta nivel {}
+1141|líquido en una botella o bidón
+1142|vive solo
+1144|cerrada de otra forma
+1145|cerrada · fuerza la cerradura
+1146|cerrada · necesita llave
+1147|cerrada · se abre de otra forma
+1149|más baja y más alta
+1150|nv {}
+1151|hace {}
+1153|ánimo −{} · {} de nutrición · uno cada {} · {} de ánimo al día
+1154|más cada uno
+1155|más aún en trabajos que piden una habilidad más alta
+1156|mis niveles de habilidad
+1157|necesita llave
+1158|necesita {}{}{}
+1159|faltan {}
+1160|necesita {} {} (tienes {}) · {} · {}
+1161|nunca paga OC
+1162|nunca paga RM
+1163|sin cambios
+1164|sin límite
+1165|ninguna receta lo hace, y nada lo suelta ni lo vende en esta versión del juego
+1166|sin alquiler
+1167|ninguna tienda lo compra
+1168|ninguna tienda lo vende
+1169|ninguna tienda lo vende: fabrícalo o encuéntralo
+1170|no: aparece cuando están sus ingredientes
+1171|ninguno en tu edificio
+1172|no accesible
+1173|no conectado a la red del edificio
+1174|no aprendida
+1175|no abierta en esta versión del juego
+1176|no se vende
+1177|no se vende (sin precio)
+1178|no se vende en tiendas
+1179|no se vende · ≈ {} OC
+1180|no se vende: encuéntralo
+1181|nada que llevar
+1182|nada: es solo una etiqueta
+1183|de {}
+1184|desactivado: la XP propia del juego
+1185|activado: se cuenta la XP por fabricación con el mod (los éxitos pagan más, se ignora la borrachera, los resultados más raros pagan hasta ×4)
+1186|solo lo que permiten mis niveles
+1187|solo lo que compran las tiendas
+1189|puerta abierta
+1190|forzar una cerradura paga {} veces la XP del juego, y cada ganzúa rota paga {} de lo que paga un éxito (solo el juego: 0,2).
+1191|o coge uno de {} del estante ({} cada uno, no compras todo el paquete) en {} · {}
+1192|o {} cada uno en {} · {}
+1193|otras habilidades del juego
+1194|con dueño, así que cogerlo es robar
+1195|por fabricación
+1196|por objeto (≈ {} OC por uso)
+1197|persona (anillo dorado: inquilino)
+1199|muebles
+1201|precio según la calidad
+1202|beneficio según la calidad
+1203|calidad {}
+1204|calidad {}{}
+1205|calidad ≈ {}
+1206|sube un nivel la habilidad.{}
+1207|sube el alquiler
+1208|aleatorio dentro de un rango
+1209|botín raro
+1210|ahora mismo, desde el juego
+1211|igual que fuera
+1212|ahorra ≈ {} OC
+1213|escena {}
+1214|fijado a mano
+1215|vida útil
+1216|mostradores de tienda
+1217|vendido por
+1218|vendido por {}
+1219|vendido por {}{}
+1220|se vende en tiendas
+1221|a veces vende
+1222|a veces en existencias
+1223|escaleras, escalera de mano, ascensor
+1228|las tablas sin rango dan el valor por defecto
+1229|enseña las {} recetas que tiene
+1230|enseña esta receta
+1231|enseña {} de sus {} recetas al azar
+1232|el juego da 0,005 niveles por golpe
+1233|ellos es
+1234|estos objetos no tienen calidad
+1235|estos {} ingredientes
+1236|se van
+1237|este ingrediente
+1238|nivel {}
+1239|nivel máximo
+1240|ruta comercial
+1241|restos de árbol
+1243|hasta {} L
+1244|hasta {} XP por zona cada día
+1245|hasta {} fabricación{} - {}
+1247|se usa en
+1248|se usa para fabricar
+1249|uso{} de {}
+1250|suele vender
+1251|suele estar en existencias
+1252|frente a {} en el juego
+1253|lo que tiene cuando nada lo fija
+1254|con todo en marcha
+1255|al usarlo
+1256|dónde están al empezar
+1257|mientras estás en una sauna caliente
+1258|con {}
+1259|con {} ({}{} personas)
+1261|vale ≈ {} OC
+1262|sí, aprende primero
+1263|obtienes ≈ {} OC ·
+1264|todavía no tienes ninguna receta de {} rentable
+1265|tu inventario
+1266|el tuyo {}{}
+1267|{} &rarr; {}
+1268|{} ({}): {}{} - {} OC cada uno
+1269|{} - hace {}{}
+1270|{} / {}{}{}. «Lo que tienes» sale de la partida.
+1271|{} Un vendedor o saca sus productos de una lista de existencias en cada reposición, o vende una lista fija. Elige uno a la izquierda.
+1272|{} Fabrícalos con las recetas «Forge Certificate of Authenticity for …»; comprar un objeto en esta tienda también te da uno.
+1273|{} Desde {}{}
+1274|{} Necesita el juego en marcha con Loot Map 0.8.0 o posterior. Si tu navegador pide permiso para acceder a dispositivos de tu red local, permítelo.
+1275|{} KB
+1276|{} OC
+1277|{} OC ({} RM)
+1278|{} OC + {} RM (≈ {} OC / {} RM)
+1279|{} OC en una tienda
+1280|{} OC en {}
+1281|{} OC cada uno
+1282|{} OC cada uno, {} en una pila completa ({} OC)
+1283|{} Elige una categoría de la lista.
+1284|{} RM
+1285|{} RM ({} OC)
+1286|{} XP
+1287|{} XP por cada golpe y {} XP cada vez que un árbol o tronco da madera. Un nivel son {} XP, hasta el nivel {}. Son {} golpes por nivel si solo cuentas golpes, y unos {} golpes para llegar al nivel {}.
+1288|{} apartamentos: {}
+1289|{} son
+1290|{} en {} ({}) por {}
+1291|{} en {} - {}
+1292|{} en {} - {}{}
+1293|{} en {}{}{}
+1294|{} cambiados
+1295|{} vuelven más o menos {} después de que cojas {}.
+1296|{} vuelve
+1297|{} contenedores
+1298|{} contenedores para {} en {} lugares
+1299|{} contenedor{}
+1300|{} contenedor{}, la mayoría en {}
+1301|{} niveles de habilidades de fabricación cargados desde tu partida.
+1302|{} habilidades de fabricación
+1303|{} fabricación{} · {}
+1304|{} d ({} h)
+1305|{} días
+1306|{} cada uno en {} · {}{}{}
+1307|{} cada uno{}
+1308|{} hallazgos
+1309|{} por toda la pila, pongas las que pongas
+1310|{} no tiene lista de recetas aprendidas.
+1311|{} no tiene habilidades de jugador.
+1312|{} golpes
+1313|{} no es un archivo de partida (elige Globals.tnmt, y woodcutting.json si usas Woodcutting).
+1314|{} kW
+1315|{} kWh
+1316|{} tipos, unos {} OC para comprar{}
+1317|nivel {}
+1318|{} contenedores de botín · {} puntos de recogida
+1319|{} coinciden · haz clic en una columna para ordenar, en una fila para abrirla
+1320|{} materiales · {} recetas
+1321|{} min
+1322|{} de ánimo por cada 100 de nutrición · ánimo −{} · {} de nutrición
+1323|{} necesarios
+1324|{} nodos aquí ·
+1325|{} de suministro
+1326|{} de ellos
+1327|{} de {}
+1328|{} de {} falsificaciones de certificados
+1329|{} con dueño, así que coger {} es robar.
+1330|{} paga {}{}
+1331|{} por fabricación
+1332|{} por hora
+1333|{} por nivel
+1334|{} colocados
+1335|{} colocados a mano, la mayoría en {}
+1336|{} lugares · {} contenedores de botín
+1337|{} recetas
+1338|{} recetas · haz clic en una columna para ordenar · precios en OC a precios reales de tienda y con tus niveles de habilidad
+1339|{} receta{} puede dejarlo atrás cuando falla
+1340|{} receta{} · {} paso{} de fabricación · unos {} de fabricación · ingredientes ≈ {} OC a precios de tienda
+1341|{} receta{} · {} ≈ {} OC · {}
+1342|{} receta{}{}
+1343|{} s por cada OC que vale el objeto, de {} a {}
+1344|{} paso{}{}
+1345|{} a {}
+1346|{} cuando están de guardia
+1347|{} años
+1348|{} {} en {} · {}{}{}
+1349|{} {}. Elige uno a la izquierda.
+1350|{} · haz clic para ver las recetas
+1351|{} · calidad {} · {}{}
+1352|{} · {} recetas
+1353|{} · {} sitios en esta zona
+1354|{} · {} niveles
+1355|{} · {} niveles{}
+1356|{} × {} · {} cada uno = {}{}
+1357|{} × {} · {} cada uno = {}{}{}
+1358|{} ≈ {} OC cada uno fabricándolo ({}) en vez de {}
+1360|{}% base,
+1361|{}% base, {}% para ti{}
+1362|{}% de fallo
+1363|{}% de fallo - {} fabricaciones por nivel - {}
+1364|{}% por cada OC que vale el objeto, como máximo 99%
+1365|{}% por hora
+1366|{}% de éxito
+1367|{}. Mínalos con un pico; un sitio puede tener varios nodos.
+1368|{}/OC
+1370|{}En tiendas: pagas ≈ {}{} · obtienes ≈ {} ·
+1371|{}nv {}
+1373|{}{} OC
+1374|{}{} OC / {}{} RM
+1375|{}{} RM
+1376|{}{} se convierte{} en él cuando {} se estropea
+1377|{}{} · {} contenedores de botín dentro · haz clic para entrar
+1378|{}{} · {} · {}% de fallo
+1379|{}{} · {} · {}% de éxito
+1380|{}{} — haz clic para ver detalles
+1382|{}{}{} OC
+1383|{}{}{} — haz clic para ver el botín
+1384|{}–{} de {}
+1385|· Versión del juego {}{}
+1386|· nivel de XP {} (×{})
+1387|· Tu Limpieza: {}
+1388|· aparece tras un evento
+1389|· plano
+1390|· comprar en {}
+1391|· compra bienes robados
+1392|· vuelve
+1393|· cuesta ≈ {} OC fabricarlo
+1394|· fabricarlo costaría ≈ {} OC cada uno
+1395|· fabricando {}
+1396|· dificultad {}
+1397|· coge uno de {} del estante y paga en caja ({} por paquete, no compras todo el paquete) · precio estimado, no confirmado en el juego
+1398|· cerrada
+1399|· ganzúa {}
+1400|· mín. {}
+1401|· necesita un Certificado de Autenticidad por cada uno
+1402|· necesita un Certificado de Autenticidad por cada uno (≈ {} OC para falsificarlo: {})
+1403|· necesita un certificado
+1404|· necesita una llave
+1405|· necesita {}
+1406|· de {}
+1407|· en pausa
+1408|· sube el alquiler
+1409|· lo lleva {}
+1410|· vende hasta {}
+1411|· entrena {}
+1412|· aquí pueden arrestarte
+1413|· plano de {}
+1414|· {} en reposo
+1415|· {} elegidos
+1416|· ≈ {} OC cada uno
+1417|«Como líquido»: cuando una botella o bidón sale de ese contenedor, puede venir llena con esto.
+1418|Contenedores «{}»
+1419|«{}» en el visor de Obenseuer ↗
+1420|…y además
+1421|…y {} más.
+1422|‹ Anterior
+1425|↩ Volver fuera, a {}
+1426|−{}% al comprar, +{}% al vender
+1427|≈ {} OC
+1428|≈ {} OC cada uno en una tienda
+1429|≈ {} OC cada uno fabricándolo
+1430|≈ {} OC cada uno así{}
+1431|≈ {} OC · {}{}
+1432|≈ {} niveles{}
+1433|● Conectado: lo que llevas y tus niveles de habilidad siguen al juego.
+1434|● En vivo
+1435|Idioma
+1436|(calidad {} · Advanced)
+1437|(calidad {} · Crude)
+1438|(calidad {} · {})
+1439|(calidad {})
+1440|* No se vende en ninguna parte, así que no cuenta en el coste:
+1441|Acción
+1442|Actividad
+1443|Avanzado
+1444|Todos los niveles juntos:
+1445|En tiendas: pagas ≈ {} OC ({} RM)* · obtienes ≈ {} OC ({} RM) ·
+1446|En tiendas: pagas ≈ {} RM ({} OC)* · obtienes ≈ {} OC ({} RM) ·
+1447|Balcón
+1448|Básico
+1449|Sótano
+1450|Baño
+1451|Cama
+1452|Camas
+1453|Mejor
+1454|Embotellado
+1455|Construir
+1456|Comprar
+1457|Techo
+1458|Central
+1459|Sillas
+1461|Trastos
+1462|Patio
+1463|Fabricar
+1464|Fabricable
+1465|Decente
+1466|Decoración
+1467|Depresión
+1468|Detallado
+1469|Sucio
+1470|Distrito
+1471|Beber {}
+1472|Beber
+1473|Cada lavado gasta {}
+1474|Electricidad
+1475|Ascensor
+1476|Fachada
+1477|Fino
+1478|Banderas
+1479|Para cocinar
+1480|Para imprimir objetos de plástico
+1481|Para procesar y producir madera
+1482|Pila completa ▼
+1483|Muebles que puedes comprar:
+1484|Fabricación de vidrio
+1485|Bueno
+1486|Red
+1487|Cura ({})
+1488|Salud
+1489|Calefacción
+1490|Colocón
+1491|Enorme
+1492|Daña
+1493|Daña ({})
+1494|Mejorado
+1495|Objeto
+1496|Cinética
+1497|Grande
+1498|Apartamento grande
+1499|Cartas
+1500|De lujo
+1501|Improvisado
+1502|Materiales para {} fabricación
+1503|Mediano
+1504|Mina
+1505|Húmedo
+1506|Húmedo, Avanzado
+1507|Lun cerrado, mar-sáb {}:{}-{}:{} dom cerrado
+1508|Lun {}:{}-{}:{} mar {}:{}-{}:{} mié {}:{}-{}:{} jue {}:{}-{}:{} vie-dom {}:{}-{}:{}
+1509|Lun-vie {}:{}-{}:{} sáb {}:{}-{}:{} dom cerrado
+1510|Necesita
+1511|Normal
+1512|Nota
+1513|Nutrición
+1514|Nutrición {}
+1515|Nutrición {} · Depresión {}
+1516|Nutrición {} · Depresión {} · Salud {} · Sangrado {}
+1517|Nutrición {} · Depresión {} · Salud {} · Colocón {}
+1518|Nutrición {} · Sed {} · Depresión {} · Salud {}
+1519|Apagado
+1520|Encendido
+1521|Solo estaciones de trabajo que tengo
+1522|Página
+1523|Páginas
+1524|Cuadros
+1525|Apartamento del jugador
+1526|Carteles
+1528|Alfombras
+1529|Sauna
+1530|Cochambroso
+1531|Estantes
+1532|Letreros
+1533|Pequeño
+1534|Apartamento pequeño
+1535|Sofás
+1537|Pila
+1538|Hueco de la escalera
+1539|Inicio
+1540|Tipo de estación {}. Elige la que usas: la probabilidad de éxito y el beneficio dependen de ella.
+1541|Tipo de estación {}; necesita el modificador Advanced. Elige la que usas: la probabilidad de éxito y el beneficio dependen de ella.
+1542|Tipo de estación {}; necesita el modificador Moist, Advanced. Elige la que usas: la probabilidad de éxito y el beneficio dependen de ella.
+1543|Tipo de estación {}; necesita el modificador Moist. Elige la que usas: la probabilidad de éxito y el beneficio dependen de ella.
+1544|Tipo de estación {}; necesita el modificador Normal; no Infested, {}. Elige la que usas: la probabilidad de éxito y el beneficio dependen de ella.
+1545|Tipo de estación {}; necesita el modificador Sun. Elige la que usas: la probabilidad de éxito y el beneficio dependen de ella.
+1546|Tipo de estación {}; necesita el modificador {}. Elige la que usas: la probabilidad de éxito y el beneficio dependen de ella.
+1547|Tipo de estación {}; no Crude, Makeshift. Elige la que usas: la probabilidad de éxito y el beneficio dependen de ella.
+1548|Estructural
+1549|Sol
+1550|Mesa
+1551|Mesas
+1552|Depósito
+1553|Sed
+1554|Sed {}
+1555|Sed {} · Depresión {} · {} {}
+1556|Sed {} · Depresión {} · {} {} · Colocón {}
+1557|Consejos
+1558|Molduras
+1559|Pared
+1560|Paredes
+1561|Con esto puedes triturar carne o incluso madera
+1562|Con esto puedes preparar bebidas alcohólicas
+1563|Con esto puedes rellenar botellas de gas vacías
+1564|acepta {}
+1565|y {} tienda más
+1566|libro
+1567|cert.
+1568|cambio
+1569|común
+1570|común y raro
+1571|fabricar
+1572|cada uno
+1573|hace
+1574|ninguno
+1575|apagado
+1576|elegidos
+1577|sube un nivel la habilidad.
+1578|raro
+1579|sopa
+1580|robado
+1581|sí
+1582|{} (normal)
+1583|{} W · {} W en reposo
+1584|{} camas · {} baños · {} tiendas · {} teléfonos · {} buzones
+1585|{} entradas
+1586|{} entradas ·
+1587|{} entrada ·
+1588|{} abiertas · {} con ganzúa · {} con llave · {} cerradas de otra forma
+1591|{} · mín. {}
+1593|{} · lo lleva {}
+1594|{}% de éxito ·
+1600|· Tu {}:
+1601|— · plano

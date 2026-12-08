@@ -1,0 +1,48 @@
+1602|). Ignora la calidad de los ingredientes comprados y lo que la tienda tiene ese día.
+1603|, fabricado en {}
+1604|, entrena {} y toma de una vez toda la pila de un objeto. El tamaño de la pila no cambia el tiempo ni la probabilidad de fallo; solo cuenta el valor del objeto.
+1605|Vale cualquier certificado cuyo objeto valga entre {} y {} veces este ({} recetas de falsificación). El más barato:
+1606|En tiendas: pagas ≈ {} OC ({} RM) · obtienes ≈ {} OC ({} RM) ·
+1607|En tiendas: pagas ≈ {} OC + {} RM (≈ {} OC / {} RM)* · obtienes ≈ {} OC ({} RM) ·
+1608|Construido por {}, {}
+1609|Sale más barato fabricar algunas piezas tú mismo:
+1610|Cuenta la probabilidad de fallo del {}% a tu nivel (y lo que se paga por una fabricación fallida) y la calidad de lo que haces (estos objetos no tienen calidad, en
+1611|Menos paradas: {} tiendas en vez de {}
+1612|Para cultivar una planta grande cada vez
+1613|Para cultivar una vid grande cada vez
+1614|Para cultivar seis plantas grandes a la vez
+1615|Mejora la calidad de tu laboratorio cuando se coloca cerca, y funciona como una estación de destilería aparte
+1616|Líquidos en: {} ({} L, ×{})
+1617|Procesado y producción de objetos de metal
+1618|Calidad de los ingredientes
+1619|Calidad de tus ingredientes
+1620|Restablecer todo a los valores por defecto
+1621|Buscar fabricación de muebles…
+1622|Las tiendas que trabajan con dinero real muestran RM ({} RM = {} OC); el beneficio los cuenta a su valor en OC. Precios reales de tienda: valor base × el multiplicador de la tienda.
+1623|Las tiendas que trabajan con dinero real muestran RM ({} RM = {} OC); el beneficio los cuenta a su valor en OC. Precios reales de tienda: valor base × el multiplicador de la tienda. * Los ingredientes que ninguna tienda vende se cuentan a su valor base. Cuenta la probabilidad de fallo del {}% a tu nivel (y lo que se paga por una fabricación fallida) y la calidad de lo que haces (calidad ≈ {} en
+1624|Las tiendas que trabajan con dinero real muestran RM ({} RM = {} OC); el beneficio los cuenta a su valor en OC. Precios reales de tienda: valor base × el multiplicador de la tienda. * Los ingredientes que ninguna tienda vende se cuentan a su valor base. Cuenta la probabilidad de fallo del {}% a tu nivel (y lo que se paga por una fabricación fallida) y la calidad de lo que haces (estos objetos no tienen calidad, en
+1625|Las tiendas que trabajan con dinero real muestran RM ({} RM = {} OC); el beneficio los cuenta a su valor en OC. Precios reales de tienda: valor base × el multiplicador de la tienda. * Los ingredientes que ninguna tienda vende se cuentan a su valor base. Cuenta la probabilidad de fallo del {}% a tu nivel y la calidad de lo que haces (estos objetos no tienen calidad, en
+1626|Las tiendas que trabajan con dinero real muestran RM ({} RM = {} OC); el beneficio los cuenta a su valor en OC. Precios reales de tienda: valor base × el multiplicador de la tienda. Cuenta la probabilidad de fallo del {}% a tu nivel (y lo que se paga por una fabricación fallida) y la calidad de lo que haces (calidad ≈ {} en
+1627|Las tiendas que trabajan con dinero real muestran RM ({} RM = {} OC); el beneficio los cuenta a su valor en OC. Precios reales de tienda: valor base × el multiplicador de la tienda. Cuenta la probabilidad de fallo del {}% a tu nivel (y lo que se paga por una fabricación fallida) y la calidad de lo que haces (estos objetos no tienen calidad, en
+1628|Las tiendas que trabajan con dinero real muestran RM ({} RM = {} OC); el beneficio los cuenta a su valor en OC. Precios reales de tienda: valor base × el multiplicador de la tienda. Cuenta la probabilidad de fallo del {}% a tu nivel y la calidad de lo que haces (calidad ≈ {} en
+1629|Las tiendas que trabajan con dinero real muestran RM ({} RM = {} OC); el beneficio los cuenta a su valor en OC. Precios reales de tienda: valor base × el multiplicador de la tienda. Cuenta la probabilidad de fallo del {}% a tu nivel y la calidad de lo que haces (estos objetos no tienen calidad, en
+1630|Con esto puedes hacer recetas de destilería
+1631|falla un {}% por cada OC de valor del objeto
+1632|con {} ({} personas)
+1633|con {}, {}, {} ({} personas)
+1634|{} OC ({} RM) en {} - {}
+1635|{} OC ({} RM) cada uno en {} · {}
+1636|{} OC ({} RM) por objeto (≈ {} OC por uso) en {} · {}
+1640|{} OC cada uno ·
+1641|{} RM ({} OC) en {} - {}
+1642|{} RM ({} OC) cada uno en {} · {}
+1643|{} contenedor, la mayoría en {}
+1644|{} tipos, unos {} OC para comprar
+1645|{} receta puede dejarlo atrás cuando falla
+1646|{} receta, unos {} OC en ingredientes
+1647|{}% base, {}% para ti en {}
+1649|× {} uso de {}
+1650|≈ {} OC cada uno fabricándolo ({}) en vez de encontrarlo. Pagas ≈ {} OC por las piezas ·
+1651|≈ {} OC cada uno fabricándolo ({}) en vez de encontrarlo;
+1652|≈ {} OC cada uno fabricándolo ({}) en vez de {} OC en una tienda. Pagas ≈ {} OC por las piezas ·
+1653|≈ {} OC cada uno fabricándolo ({}) en vez de {} OC en una tienda;

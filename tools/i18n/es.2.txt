@@ -1,0 +1,330 @@
+458|Objeto n.º {}
+459|Punto de recogida de objetos
+460|Huecos de objetos
+461|Objeto a lavar
+462|Valor del objeto
+464|Objetos en {}
+466|Mantenerme centrado
+468|Escalera — sube o baja desde aquí
+469|Punto de interés del mapa del juego
+473|Última página
+477|Nivel {}
+480|Resalta todos los contenedores, tiendas y estaciones de trabajo que tengan alguno de {}, empezando por el lugar que más tenga.
+481|Enlace copiado
+482|Líquido por tanda
+483|Líquido vendido en {} ({} L, ×{}).
+484|Líquidos que cabe en una botella
+487|Líquidos en: {}
+488|Líquidos con los que puede llenar botellas
+489|Los líquidos se venden por más o por menos según el recipiente. La tienda paga el recipiente completo y lleno.
+491|En directo desde el juego.
+493|Cargar Globals.tnmt
+497|Carga el lavavajillas con varios objetos robados distintos: hace un lavado por cada uno, y cada uno necesita su propio detergente.
+498|Carga tu partida para rellenar lo que ya tienes y lo que te guarda cada contratista. Elige
+499|Cargado {} - {} tipos de objeto.
+500|Cargado {} · {}
+501|Cargado:
+503|Cerrado con llave{}
+504|Lockpick Learning
+505|Ganzúa, con testigos
+506|Ganzúa, sin testigos, cerradura fácil
+507|Ganzúa, sin testigos, cerradura difícil
+508|Forzar cerraduras:
+511|Loot Map
+513|Reduce el SMV
+514|Reduce la depresión
+517|Menor probabilidad de fallo
+518|Solo el precio más bajo
+519|Menor nivel de habilidad necesario
+520|Tirado por ahí
+521|Tirado por el mundo · {}
+523|Hecho por
+525|Te ensucia
+526|Te da más hambre
+527|Te da más sed
+528|Te cansa
+532|Materiales para {} fabricación{}
+535|Precio máximo en OC (1 RM = 10 OC)
+538|Pícalo con un pico (habilidad de Minería) · {}{} sitios así en esta zona{} — haz clic para ver detalles
+539|Pícalo con un pico (habilidad de Minería).
+541|Mapa de las minas
+544|Minar y talar
+545|Minar y talar: {} niveles por golpe, es decir, unos
+546|Las habilidades de los mods no cambian la calidad de las recetas; se muestran como referencia (Scavenging, Haggling, Stealth, Fraud y Woodcutting vienen de Skills Pack).
+547|Modificadores: {}
+549|Mods contados: {} (cámbialos en la página Tus habilidades).
+550|Los mods que cambian precios o la fabricación se cuentan en el beneficio de las páginas de recetas y en Qué fabricar. Al cargar tu partida abajo se marcan los que encuentra; también puedes marcarlos a mano. La lista de compras y las páginas de tiendas siguen mostrando los precios propios del juego.
+552|Ánimo ganado por punto de nutrición, el mejor uso del beneficio que se puede recuperar cada día.
+553|Más recetas primero
+554|Existencias más fiables
+555|Recetas más valiosas
+556|Se mudó al apartamento {} por un relé de escena
+559|Multiplica toda ganancia de habilidad
+560|Multiplica la XP de Bribery del juego por cada intento
+561|Adicción a las setas
+562|Mi lista
+563|Nombre de la lista nueva
+565|Necesita electricidad
+567|Nuevo nombre para esta lista
+568|Siguiente ›
+569|Ningún libro lo enseña y no hay ninguna tarjeta de receta por el mundo. El juego lo da de otra forma (un diálogo, el correo), que todavía no está en estos datos.
+571|Ningún contratista construye:
+572|No se encontraron datos de lavavajillas.
+575|No hace falta nivel
+577|Sin precio (no se vende)
+579|Sin etiqueta de calidad: todos son iguales, así que el precio y los efectos nunca cambian.
+585|Ninguna tienda compra: {}
+586|Ninguna tienda vende esta pieza ni ningún plano la hace en los datos del juego. Se consigue de otra forma (una recompensa, una misión o ya está en algún sitio); los datos no dicen cómo.
+588|Ninguna estación de los datos tiene estos modificadores, así que se listan todas las estaciones del tipo.
+589|No se encontró ninguna estación de trabajo ni mueble con este tipo de estación.
+593|Sin relación con Loiste Interactive. Las ilustraciones del mapa, los iconos y los datos salen de los archivos del juego
+594|Todavía no encuentro el juego.
+595|Todavía no encuentro el juego. Necesita el juego en marcha con Loot Map 0.8.7 o posterior.
+599|No reconocido: {}.
+600|No se vende en ninguna tienda del mapa · {}
+603|Todavía no hay nada. Abre una receta, o el cuadro «Cómo fabricarlo» de un objeto, y pulsa «+ Lista de compras». La lista suma cada ingrediente, incluido lo que cuesta fabricar los ingredientes, y te dice dónde encontrarlo. Solo se guarda en este navegador.
+604|Nada en los datos del juego lo produce: ni tienda, ni receta, ni contenedor colocado.
+605|Nada coincide con {}. Prueba con una palabra más corta, como «cinta» o «pila».
+607|Nada coincide. Desactiva «Solo cosas que puedes comprar» para incluir comida que encuentras o fabricas.
+608|Nada rentable con tus niveles{}. Sube una habilidad en la página Tus habilidades, o carga una partida allí.
+612|Número de fabricaciones (de 1 a {})
+613|Nutrición por día
+615|Obenseuer Loot Map
+616|Obenseuer Loot Map · {}
+618|Desactivado = la XP de recetas del propio juego
+619|En un árbol o tronco que todavía tiene madera
+620|Si falla {}%
+623|Además de la cantidad del juego
+626|Falta un ingrediente - {}
+630|Solo objetos que cambian una de tus estadísticas
+631|Solo recetas a mis niveles de habilidad
+633|Solo el mejor
+634|Solo cosas que puedes comprar en tiendas
+637|Solo estaciones de trabajo que tengo{}
+638|Open Homes Company
+639|Abrir en el mapa
+640|Abrir la página de Crimen
+641|Abrir la página del mueble
+642|Abrir la página del inquilino
+643|Abrir la página de la estación de trabajo
+644|Abrir este lugar en el mapa
+645|Abierto hasta las {}:00
+646|Abrir tu edificio en el mapa
+647|Abrir {} en la base de datos
+648|Abrir {} en el mapa
+649|Horario: {}
+651|Opcional. Usa el enlace en vivo del mod Loot Map en este ordenador (no se sube nada). Si tu navegador pide permiso para acceder a dispositivos de tu red local, permítelo.
+652|O, en el juego, abre la ventana de Loot Map y pulsa
+653|Mineral y roca (pico)
+655|Mineral y roca · {} sitios
+656|Nodo de mineral
+660|Otras formas de conseguirlo (un diálogo, el correo) todavía no están en estos datos.
+662|Es de {}. Si alguien te ve, es un delito.
+663|Con dueño{}
+664|Con dueño{} — coger sus objetos cuenta como robo
+666|Número de página
+667|Página: {} ¿Qué parece mal?
+668|Pega aquí el inventario (empieza por OBS-INV1:)
+669|Pega tu inventario desde el mod y mira qué recetas puedes hacer ahora mismo y cuáles te faltan un ingrediente.
+671|Paga OC
+672|Paga RM
+673|No paga alquiler.
+675|Por hora
+676|Por día del juego
+677|Por página
+678|Persona ·
+680|Elige un material a la izquierda para ver dónde encontrarlo, quién lo vende y cómo fabricarlo.
+681|Elige un objeto para ver el tiempo y la probabilidad de un lavado.
+682|Elige un objeto…
+683|Elige las mejoras del edificio que quieres y mira el dinero, los materiales y el tiempo de obra que cuestan.
+684|Elige el nivel que quieres para cada categoría. Los costes son los del juego, por nivel, y los materiales se valoran en la tienda más barata que los vende.
+685|Recoger
+686|Punto de recogida
+689|Colocado a mano, no sale de un contenedor.{}{}
+690|Se coloca aquí al cargar la escena. La gente se mueve, así que es donde empiezan, no donde están siempre.
+694|Lugares con vendedor
+697|Maceta / hueco de cultivo
+698|Plantar un cultivo o semillas da la misma calidad: el juego la fija al cosechar según tu habilidad y la maceta, y no usa la calidad de lo que plantas.
+699|Te lo sirven
+700|Sirve · {}
+702|Tipo de energía
+703|Consumo de energía
+705|Precio y disponibilidad
+707|Precio ↓
+709|Precio: de mayor a menor
+710|Precio: de menor a mayor
+715|El beneficio descuenta la probabilidad de fallo y lo que pagan las tiendas por la calidad que te da tu habilidad. ~ significa que ninguna tienda vende un ingrediente (se usa su valor base). Las recetas de menos de un minuto se dejan fuera de las listas por hora. Las tiendas pagan un precio fijo, así que no se modela vender muchas unidades de un objeto de golpe; mira en la receta las tiendas que lo compran.
+718|Calidad de los ingredientes {}
+719|Calidad de tus ingredientes {}
+721|Calidad {}
+722|Calidad {}+
+723|Calidad {}{}
+725|Quita la sed
+726|Sube el SMV
+727|Aumenta la depresión
+729|Botín raro
+732|Leído de los archivos del juego. La calidad del equipo multiplica la calidad de lo que fabricas y reduce la probabilidad de fallo.
+733|Leídos {} ajustes de {} archivo{}.
+735|Al leerlo enseña todas estas.
+736|Al leerlo enseña {} de estas al azar (prefiere las que aún no conoces).
+739|Receta n.º {} · {}
+740|Nombre de receta=nivel, separados por ; (Gin=4;Boiled egg=1)
+743|Receta que hace {}
+746|Recetas hasta tres niveles por encima del tuyo que pagarían más por hora que tu mejor ahora, valoradas al nivel que las desbloquea.
+748|Recetas que piensas hacer, con todo lo que necesitas y dónde encontrarlo.
+749|Recetas · {}
+750|Factor de XP por negativa
+755|Quitar {}
+756|Quitado - {}
+758|Se alquila mediante su propia conversación cuando tienes el objeto de misión «Tenement blueprint». Datos comprobados con la
+760|Informado por jugadores: el diálogo no está en los archivos del juego, así que no se puede comprobar en los datos.
+763|Restablecer todo a los valores por defecto{}
+767|Montón de rocas
+768|Invernadero de la azotea
+769|Filas por página
+770|Ejecuta tools/build_db.py.
+771|Ritmo de SMV
+772|Lugar seguro para dormir
+773|Mismo precio en la otra moneda: {}
+774|Misma receta, misma probabilidad de fallo, otra calidad. Una habilidad más alta y una estación mejor la suben.
+775|Sauna y muelle
+776|Estufa de sauna
+777|Partida cargada.
+779|Busca un objeto arriba · haz clic en un
+780|Buscar objetos
+781|Buscar objetos…
+785|Buscar {}…
+788|Vende una lista fija
+789|Vende de una lista de existencias
+790|Vende muebles
+791|Vende objetos
+792|Vender líquidos en
+797|Parte si te ven
+798|Lista compartida
+800|Baño de la tienda
+801|Mostrador de la tienda
+802|Paredes de la tienda
+805|Las tiendas se eligen según lo indicado arriba: una tienda con lista fija siempre tiene el objeto; una con lista de existencias solo lo tiene normalmente o a veces. El mejor precio para cada producto. {}Se ignoran los bienes robados y las existencias exactas de cada día.
+806|Las tiendas que trabajan con dinero real muestran RM (1 RM = 10 OC); el beneficio los cuenta a su valor en OC. Precios reales de tienda: valor base × el multiplicador de la tienda. {}{}Cuenta la probabilidad de fallo del {}% a tu nivel{} y la calidad de lo que haces ({}, en {}, fabricado en {}). Ignora la calidad de los ingredientes comprados y lo que la tienda tiene ese día.
+809|Tiendas, comerciantes, puestos y máquinas expendedoras colocados en el mundo: lo que venden y lo que te compran.
+811|Mostrar todas las estaciones de trabajo
+812|Mostrar en el mapa
+814|Mostrar al mejor comprador
+815|Mostrar la tienda más barata
+816|Mostrar la tienda
+817|Mostrar dónde está en el mapa
+818|Mostrar {} más
+820|Se muestra en el juego como: {}
+822|Habilidad (luego nivel más alto)
+828|Habilidades que piden las recetas. El nivel es el que necesita la receta; fija el tuyo en la página Tus habilidades para ver cuáles se quedan cortas.
+829|Habilidades con XP propia
+831|Frena el SMV
+832|Adicción al tabaco
+833|Vendido por {} · {} · {}
+834|Vendido por · {}
+835|Se vende en tiendas
+836|Algunos de los objetos de este grupo
+837|A veces vende
+842|Acelera el SMV
+844|Escaleras — suben o bajan desde aquí
+845|Empieza en el apartamento {}
+848|Tipo de estación {}{}{}. {}Elige la que usas: la probabilidad de éxito y el beneficio dependen de ella.
+850|Lista de existencias «{}».
+851|Listas de existencias y tablas de botín
+856|Detiene el sangrado
+858|Efecto más fuerte primero
+860|El éxito y el fallo pagan cantidades distintas
+861|Multiplicador de éxito
+864|Cambiar a inglés
+867|Sincronizar {} desde el juego
+871|Objetivo para {} en el apartamento {}
+872|Nivel objetivo de {}
+873|Enseña recetas · {}
+874|Inquilino al que puedes alquilar ·
+877|Mapa del edificio y el bazar
+878|Personalización del edificio
+879|Recursos del edificio
+882|Electricidad del edificio
+883|Sala de calefacción del edificio
+884|Fontanería del edificio
+886|Eso no es un inventario del mod.
+887|El valor del apartamento se suma a este alquiler base.
+888|La calidad media de los ingredientes que la tienen multiplica la calidad de lo que haces
+890|Las recetas más rápidas y baratas para subir cada habilidad de fabricación.
+892|No se pudo leer el archivo (el teléfono dice que es {}). Prueba a copiarlo de nuevo al teléfono.
+893|El archivo parece cortado: el teléfono dice que es {} pero solo se pudieron leer {} y termina a medias. Un Globals.tnmt completo suele ocupar unos MB, así que probablemente no se copió entero al teléfono: envíalo otra vez y espera a que termine la transferencia.
+894|La primera vez que lo abres cada día
+895|El juego hace la media de la calidad de los ingredientes que la tienen (cultivos, mosto, vino) y multiplica lo que haces por ella. Las semillas y otros objetos sin calidad no cuentan.
+897|Los archivos del juego tienen {} nodos en este punto exacto, así que es un grupo.
+898|El juego da 0,005 por golpe
+899|Las habilidades propias del juego, cambiadas por los mods
+900|El teléfono entregó un archivo vacío (0 bytes). Copia primero la partida al teléfono (descárgala entera, no la abras desde una vista previa en la nube) y vuelve a elegirla.
+901|Las piezas que vende.
+902|Las ventas cuentan tu habilidad y calidad y las fabricaciones que fallan.
+903|No se cargó el lector de partidas. Recarga la página.
+904|Las tiendas que compran esto piden un Certificado de Autenticidad, y no has aprendido la receta para falsificarlo (según tu partida). Desmarca «Solo contar recetas que he aprendido» en Tus habilidades para ver el beneficio igualmente.
+905|Los inquilinos que el juego puede ofrecer para tus apartamentos: quién se muda con ellos, qué tamaños de apartamento aceptan, su alquiler base por periodo y lo que exigen antes de mudarse.
+906|Se lava de una vez toda la pila de un objeto
+907|La estación de trabajo fija una calidad de equipo que multiplica la calidad con la que fabricas y cambia la probabilidad de fallo
+908|Robo, con testigos
+909|Robo, sin testigos, objeto barato
+910|Robo, sin testigos, objeto valioso
+911|Estas tiendas venden paquetes (como una Trash Bale) que se rellenan al azar al comprar uno. {} pueden estar dentro.
+912|Son
+913|Cosas de los datos del juego que parecen incorrectas o incoherentes. Algunas pueden ser intencionadas.
+915|Este archivo no tiene datos del edificio. Elige Globals.tnmt de una carpeta de partida.
+916|Este objeto
+918|Multiplicador del nivel 1
+919|Multiplicador del nivel 2
+920|Multiplicador del nivel 3
+921|Multiplicador del nivel 4
+922|Límites de nivel
+923|Niveles forzados
+924|Niveles de las recetas
+926|El tiempo es de {} s por cada OC del valor del objeto (como mínimo {}, como máximo {}). La probabilidad de fallo es el valor del objeto por una tasa por OC, como máximo 99%.
+927|Trabajos con horario
+928|Veces la XP del juego
+930|Para encontrar, no comprar (fuera del coste y de la ruta): {}
+931|Para tomar toda la nutrición de {} al día con comida a pleno beneficio necesitas unas {} distintas. Con menos, o con otra comida que rellene el hueco (la comida sin efecto en el ánimo no importa), aún consigues la mayor parte mientras ninguna comida se tome más de su parte.
+932|En total: unos {} puntos de nutrición y {} de ánimo al día a pleno beneficio.
+938|Restos de árbol
+939|Restos de árbol (hacha)
+940|Restos de árbol · {}
+941|Límite de XP por allanamiento en cada zona
+944|Sin testigos en un lugar donde no puedes estar
+945|Hasta el nivel {}
+946|Huecos de mejora
+948|Usa un número entero, como 5 (sin decimales ni signos).
+949|Usa un número entero.
+950|Usa solo dígitos.
+951|Usa solo dígitos: un número entero de 1 a {}.
+952|Se usa en
+953|Se usa en · {}
+954|Se usa en, como parte de un grupo · {}
+955|Con tus niveles de habilidad (una habilidad sin tocar cuenta como nivel 5) y los precios reales de las tiendas
+957|Suele vender
+958|Lo valioso paga hasta 3 veces esto
+960|Los valores son los valores base de los objetos en OC, que es lo que usan el tiempo de lavado y la probabilidad de fallo; lo que paga una tienda es distinto. Valor total = valor por la pila más grande. Por hora = lo que vale una pila completa por cada hora de lavado, contando los lavados que fallan y hay que repetir. La probabilidad de fallo usa tu nivel de Limpieza y ninguna calidad de estación (los lavavajillas no tienen).
+961|Máquinas expendedoras
+963|Versión {} a {}{}
+964|Lava pilas grandes de objetos baratos: el tiempo y la probabilidad de fallo siguen el precio de un objeto, así que 99 objetos baratos cuestan el mismo tiempo y detergente que 1.
+966|Quita el dueño a los objetos robados para que dejen de contar como robados. El juego hace una receta por cada objeto robado que metes, así que no hay una lista fija de recetas.
+967|Lavados para limpiar una pila
+969|Lavar objetos robados
+970|Lavar objetos robados: cómo funcionan los lavavajillas, cuánto tarda un lavado, la probabilidad de que falle y qué objetos compensa lavar.
+971|Fuente de agua
+972|Formas de subir y bajar · {}
+973|Efecto más débil primero
+974|Lo que enseña una ganzúa rota, como parte de un éxito (el juego usa 0,2)
+976|Lo que cambió en la última actualización del juego: objetos, recetas, muebles y tiendas.
+977|Lo que cuesta llevar cada categoría de un nivel a otro, quién lo construye y qué llevarle
+978|Lo que paga la mejor tienda por uno, según la calidad. La calidad depende de tu habilidad y estación de trabajo al fabricarlo.
+979|Para qué sirve la lista
+981|Qué fabricar para ganar dinero con las habilidades que tienes: las mejores recetas por beneficio y por beneficio por hora a precios reales de tienda, y qué niveles de habilidad desbloquearían otras mejores.
+983|Cuando se estropea
+984|Cuando almacena una botella o un bidón, puede venir lleno con uno de estos.
+985|Cuando el juego se actualiza, los datos se reconstruyen y se comparan con la versión anterior, y aquí se listan lo añadido, quitado o cambiado (objetos, recetas, precios de tiendas).
+986|Al usarlo
+988|Dónde empiezan los niveles 2, 3 y 4, como parte de las recetas de la habilidad por valor
+990|Dónde comprar · {}
+994|Dónde vender · {}

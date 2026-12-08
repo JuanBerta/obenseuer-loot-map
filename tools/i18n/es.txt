@@ -1,0 +1,310 @@
+0|(1 RM = 10 OC)
+1|(Incluye el multiplicador global {}.)
+2|(compilación de Steam {}{})
+3|(y lo que se paga por una fabricación fallida)
+4|(apartamento{}{})
+5|(antes de tu habilidad de Limpieza)
+6|(bloqueada)
+7|(cerrada)
+8|(solo el tiempo de fabricación: sin caminar ni esperar{})
+9|(ajustes por defecto)
+10|(extraído {})
+11|(de tu partida)
+12|(tiempo del juego)
+13|(juego {})
+14|(en valor de OC: {})
+15|(los ingredientes y los productos los comparten)
+16|(llave)
+17|(líquido)
+18|(cerrada con llave)
+19|(ganzúa)
+20|(la mayoría en {})
+21|(parte {})
+22|(normal)
+23|(informado por jugadores, no está en los archivos del juego)
+24|(se sirve en taza, vaso o botella)
+25|(algunos aparecen tras un evento)
+26|(se estropea al {}% de ese ritmo)
+27|(inquilino)
+28|(la lista de compras en el modo «Camino más barato» muestra cada paso)
+29|(lo que ofrece su estación de trabajo; las recetas que piden una de estas estaciones la necesitan)
+30|(vale {} OC)
+31|(tienes que hacer que te arresten para llegar)
+32|(la tuya es {})
+33|(la tuya)
+34|({} tarjetas)
+35|({} cambiados)
+36|({} fabricaciones por nivel)
+37|({} cada una, tiempo del juego)
+38|({} nodos)
+39|({} no se venden en tiendas)
+40|({} que ningún contratista construye)
+41|({}% de las fabricaciones fallan, incluido)
+42|({}{}% frente a {}, que no necesita ninguno)
+43|). El juego limita las habilidades a 10.
+44|* Los ingredientes que no vende ninguna tienda se cuentan a su valor base.
+45|* No se vende en ninguna parte, así que no cuenta en el coste: {}
+47|+{} OC/h sobre tu mejor receta de {}
+48|, unos {} OC más que la tienda más barata para cada objeto
+49|, unos {} OC en ingredientes
+50|, comprarlo cuesta ≈ {} OC
+51|, necesita {}
+52|, sin fabricaciones fallidas
+53|, ahorrado {}
+54|, varios sitios
+55|, y pégala aquí. Se queda en este navegador y nunca se sube a ningún sitio.
+56|, tienen {},
+57|, demasiado bajo
+58|, conoces {}
+59|, {} en reposo
+60|- combustible: {}
+61|- necesita un certificado por cada uno
+62|0 = nada
+63|0,05 a 2
+64|1 = hasta +100%
+65|1 {} por cada lavado
+66|1 {}{} por cada lavado
+67|1. Compra, en este orden:
+68|los días 10 y 25
+69|2. Vende, en este orden:
+70|: JuanBerta.Obenseuer.XPTiers.cfg, Haggling, Stealth, Scavenger, BriberyPlus, LockpickLearning y com.juanberta.obenseuer.woodcutting.cfg. Elige todos los que tengas a la vez.
+71|; necesita el modificador {}
+72|; no {}
+73|= {} piezas (cada fabricación hace {})
+74|Una tanda admite como máximo esta cantidad de líquido, contando el mayor entre lo que entra y lo que sale. Divídela entre los litros que usa una fabricación para saber cuántas caben de una vez.
+75|Un certificado hecho para este objeto: {}{}
+76|Un fallo torpe paga esta parte
+77|Una fabricación que falla
+78|Una fabricación que sale bien
+79|Un lavavajillas quita al dueño de los objetos
+80|Un lavado fallido devuelve los objetos y siguen siendo robados, así que un fallo te cuesta el detergente y el tiempo, no los objetos.
+81|Un lavado fallido devuelve los objetos y siguen siendo robados.
+82|Un minuto de allanamiento sin que te vean
+83|Una negativa paga esta cantidad de veces la XP de fallo del juego
+84|Un lugar seguro para dormir.
+86|Un trato, el mayor
+87|Un trato, el menor
+88|Un contenedor de basura, fácil (papelera)
+89|Un contenedor de basura, difícil (contenedor grande)
+90|Un lavavajillas es una estación de trabajo, así que también necesita la energía y el espacio que indica la página de Estaciones de trabajo.
+91|Aceptar un apartamento grande
+92|Aceptar un apartamento mediano
+93|Aceptar un apartamento pequeño
+94|Acciones por nivel
+95|Añadir una máquina
+97|Añade las máquinas que piensas usar y mira cuánta electricidad consumen y cuántos generadores necesitas.
+98|Añade las máquinas que piensas usar. Los números son el consumo propio del juego por máquina (se omiten las máquinas que solo tienen los 30 W por defecto); el precio de la electricidad en el juego no está en los archivos, así que el coste se muestra solo como energía.
+99|Añadir {}
+100|Añadido - {}
+101|Adicción al alcohol
+102|Todas las categorías
+106|Todas las estaciones
+108|Todos los niveles juntos: {} {}
+109|Todo junto
+111|Todos los tipos de estación de trabajo
+113|Ya tienes: {}.
+114|También aparece en {}, que {} no están colocadas en ninguna escena del mapa (se generan durante el juego, o no se usan).
+115|Exigir también este efecto
+116|Siempre contiene
+119|Criador de animales
+120|Vale cualquier certificado cuyo objeto valga entre 0,1 y 5 veces este ({} recetas de falsificación{}). {}{}{}
+121|Vale cualquier certificado cuyo rango de valor incluya el valor del objeto (de 0,1 a 5 veces el valor del objeto para el que se falsificó).
+123|Cualquier mueble.
+125|Cualquiera de estos vale · {}
+129|Cualquier calidad, por tienda
+132|Balcón del apartamento
+133|Balcón del apartamento (trasero)
+134|Baño del apartamento
+136|Electricidad del apartamento
+137|Ampliación del apartamento (trasera)
+138|Ampliación del apartamento (delantera)
+139|Calefacción del apartamento
+140|Cocina del apartamento
+142|Paredes del apartamento
+143|Agua del apartamento
+146|Aparece aquí tras un evento.
+147|Artisan Pay
+148|No se encontró Artisan Pay en esta partida (si lo tienes, guarda la partida una vez con el mod instalado y vuelve a elegir el archivo).
+149|Como objeto de grupo
+150|Al menos 1 fabricación.
+151|Al menos 20.
+152|Como máximo {} fabricaciones a la vez.
+153|Como máximo {}.
+155|Con tu calidad ({}), por tienda
+156|Calidad media de los cultivos, el mosto y otros ingredientes que pones en las recetas. Multiplica la calidad de lo que haces. Normal es 1.
+157|Calidad media de los ingredientes
+159|Vuelta a los valores por defecto.
+163|Valores base. Nutrición, sed, depresión y salud son lo que hace el objeto al usarlo.
+164|Valores base. El juego escala la depresión según tu estado de ánimo, y todo según la frescura y la calidad.
+165|Granja de setas del sótano
+166|Sauna del sótano
+168|Cama — aquí puedes dormir
+170|El mejor y 1 más
+171|El mejor y 2 más
+172|El mejor y 4 más
+173|Mayor beneficio de fabricación
+174|Mayor beneficio de fabricación (valores base)
+175|Mejor efecto por OC
+179|Mayor beneficio en tiendas
+182|Mejor calidad primero
+184|Mejores precios de compra y venta con la habilidad Haggling.
+185|Los tratos grandes pagan hasta 3 veces esto
+186|Grupo de planos
+187|Botín de reciclaje de botellas
+188|Lo compran · {}
+190|Rómpelo con un pico.
+191|Bribery+
+192|Soborno:
+194|Tiempo de construcción {}{}
+195|Materiales de construcción y revestimientos de pared para arreglar tu edificio, y las recetas que los hacen.
+197|Construido por {}
+198|Te lo compran
+200|Compran bienes robados
+202|Compra ≈ {} · venta ≈ {} ·
+208|Calcular para:
+209|Switch to English
+212|Provoca sangrado
+213|Las tiendas de certificados solo compensan cuando pagan más que los compradores normales por encima de lo que cuesta el certificado. El beneficio de arriba nunca las cuenta salvo que ganen por tanto.
+214|Cambia tus niveles de habilidad en
+215|Cambiado - {}
+216|Sale más barato fabricar algunas piezas tú mismo: {}. Pagas ≈ {} OC por las piezas ·
+219|Ingredientes más baratos
+220|Materiales más baratos
+221|La más barata que aún no conoces:
+222|Recetas más baratas de una habilidad
+223|Tienda más barata para cada objeto
+224|Más barato de fabricar
+226|Más barato:
+230|Te limpia
+232|Haz clic en el título de una columna para ordenar. Vuelve a hacer clic para invertir el orden.
+233|Haz clic en un tipo de contenedor para resaltarlo en el mapa, o en cualquier caja del mapa para ver su botín.
+235|Cerrado entonces.
+236|Cerrado · abre {} a las {}:00
+238|Botín común
+240|Los archivos de configuración están en
+246|Contiene alcohol
+247|Contiene nicotina
+250|Cocinar, machacar, elaborar, destilar y maltear pagan más, y más con la habilidad.
+251|Copiado ✓
+259|Coste de fabricación
+260|Cuesta OC
+261|Cuesta RM
+262|No se pudo copiar. Selecciona el texto y cópialo tú.
+263|No se pudo cargar data/db.js
+264|No se pudo cargar este lugar. Pulsa otra vez para reintentar.
+265|No se pudo leer ese archivo: {}
+268|Los recuentos salen de los contenedores colocados en cada escena. El valor de botín de una escena suma, por cada contenedor, el valor base medio de los objetos que su tabla de botín puede soltar. Es una guía, no una probabilidad de botín: los pesos por objeto del juego no están en los datos.
+272|Fabrica esto primero · {}
+273|Fabricado a partir de un plano · {}
+274|La XP de fabricación de cada receta está en su página y en la Guía para subir de nivel (activa Skills Pack: XP Tiers).
+276|Fabricar lleva ≈ {} ·
+278|Nivel actual de {}
+279|Rendimiento decreciente diario
+280|Tema oscuro
+282|Problema con los datos: {}
+286|Materiales más caros
+289|¿Eliminar la lista «{}»?
+293|Detergente para lavavajillas
+295|Objetos distintos a la venta
+296|Materiales distintos
+300|Puerta → {}
+302|Puertas interiores · {}
+303|Puerta{}
+305|Bebida por día
+306|Bebidas para alternar · {} de unas {}
+307|Bebidas con alcohol
+308|Bonificación de XP al estar borracho
+309|Parte de XP por fallo estando borracho
+310|Borracho o colocado: hasta el doble con 1
+311|Cada celda muestra lo que tiene ese apartamento ahora. «Como arriba» sigue el objetivo que elegiste para toda la categoría en la primera tabla; elige un nivel para cambiar solo ese apartamento, o «sin cambios» para dejarlo fuera.
+312|Cada fabricación entrena la habilidad en una cantidad que crece con la probabilidad de fallo de la receta y su tiempo de fabricación, así que las recetas cercanas a tu nivel mínimo entrenan más rápido y las que nunca fallan casi no entrenan. Contado para {} recetas que puedes hacer en el nivel {}. El juego no muestra la ganancia exacta de mejorar una estación, así que no se cuenta.
+313|Cada robo del día paga un poco menos
+314|Cada vez que un árbol o tronco da madera
+315|Cada trato del día paga un poco menos (0 = desactivado)
+316|Cada mejora va a un contratista, elegido para que hagas pocas visitas. Llévale los objetos indicados; el juego cobra el dinero al empezar la mejora.
+317|Cada lavado gasta 1 {}, entrena Limpieza y toma de una vez toda la pila de un objeto. El tamaño de la pila no cambia el tiempo ni la probabilidad de fallo; solo cuenta el valor del objeto.
+318|Alivia la adicción al alcohol
+319|Alivia la adicción a las setas
+320|Alivia la adicción al tabaco
+321|Comer o beber lo mismo otra vez reduce lo que te anima: cada punto de nutrición que tomas de un objeto le quita el 2% de su beneficio para el ánimo, y se recupera a razón de un 1% por hora de juego. Solo afecta a los alimentos que reducen la depresión. Así, cada objeto puede dar unos {} puntos de nutrición al día con todo su beneficio: una comida de 33 de nutrición necesita unos 3 días para recuperarse, un pastel de 5 de nutrición unas 10 horas. Tus expectativas también cambian: la comida excelente hace que toda la comida te sepa un poco peor, y la mala hace que todo te parezca mejor. Estos números salen del código del juego, no de pruebas en el juego, y suponen la dificultad por defecto.
+323|Consumo eléctrico
+324|Parada de ascensor en esta planta
+328|Introduce un número de 20 a {}.
+329|Introduce cuántas fabricaciones, de 1 a {}.
+330|Introduce tu nivel en cada habilidad. La calidad de lo que fabricas depende de él, y las tiendas pagan más por más calidad, así que el beneficio que se muestra en las recetas usa estos niveles (una habilidad sin tocar cuenta como nivel 5). Calidad ≈ nivel × 0,2 × el factor de habilidad de la receta × (1 − probabilidad de fallo), entre 0,05 y 2.
+331|Calidad del equipo
+332|La calidad del equipo multiplica la calidad de lo que fabricas y reduce la probabilidad de fallo
+333|Todos los días {}
+334|Todos los objetos del juego. ◆ se puede encontrar en contenedores o tiendas · ⚒ se puede fabricar. Usa «Cualquier efecto» para encontrar comida, bebida y medicinas según lo que hacen con la depresión, la nutrición, la sed y más.
+335|Todos los muebles que puedes fabricar a partir de un plano: lo que cuesta, dónde comprar los materiales y cuánto se tarda. Elige el número de fabricaciones para ver todo el viaje de compras.
+336|Todos los muebles, su precio, las tiendas que los venden y los compran, y lo que te permiten fabricar.
+337|Todas las recetas con sus ingredientes, estación, habilidad y tiempo.
+339|Todas las estaciones de trabajo en las que puedes fabricar. Busca por nombre o tipo de receta, y filtra por tipo, precio, calidad del equipo, si las tiendas las venden y si necesitan electricidad. 1 RM = 10 OC.
+341|Todo lo construible
+342|Todo lo que puedes construir en el edificio: una escalera de niveles por categoría, con dinero, materiales, tiempo de construcción, requisitos y los contratistas que pueden hacerlo.
+344|Los objetos caros sueltos tardan mucho y fallan a menudo. Sube primero Limpieza, o usa el lavavajillas con menor probabilidad de fallo.
+347|Fabricación fallida
+348|Multiplicador de fallos
+349|Parte de fallos
+350|Más rápido de fabricar
+352|Alimenta la adicción al alcohol
+353|Alimenta la adicción a las setas
+354|Alimenta la adicción al tabaco
+355|Menos tiendas (algo más caro)
+356|Menos paradas: {} tienda{} en vez de {}{}.
+357|Te sacia
+359|Filtrar por el nivel de habilidad que pide una receta
+362|Filtro: {}
+365|Buscar en el mapa
+366|Buscar en el mapa: {}
+368|Encontrarlo o comprarlo en vez de fabricarlo
+369|Buscar los ingredientes en el mapa
+370|Buscar la tienda
+371|Buscar {} en el mapa
+372|Terminar un plano de mueble
+373|Primera página
+379|Planta {}
+380|Seguir mi zona
+383|Comidas para alternar · {} de unas {}
+387|Se encuentra en
+388|Se encuentra en contenedores · {}
+389|Gratis desde {}
+393|Del inventario que cargaste {}.
+394|Pila completa
+396|Mueble n.º {}
+398|Fabricación de muebles{}{}
+400|Muebles a la venta · {}
+401|Muebles que puedes comprar: {}
+403|Consigue esto
+405|Te coloca
+406|Te da energía
+407|Multiplicador global
+411|Huecos de cultivo
+414|Haggling, Stealth y Scavenging suben por XP: 1000 XP es un nivel, del nivel 1 al 10 (9000 XP). Números nuevos: la primera acción de un día del juego, sin estar borracho. Lo valioso o difícil paga hasta 3 veces la base.
+415|Las cerraduras más difíciles pagan más
+419|Mayor probabilidad de fallo
+420|Nivel más alto
+421|Mayor nivel de habilidad necesario
+422|Nivel más alto que construye cada contratista, por categoría. Un guion significa que ese contratista no puede construir ningún nivel de ella.
+423|Resaltar todos los {}
+426|Horas en marcha al día
+428|Hasta dónde descomponer los ingredientes
+429|Con qué rapidez suben tus habilidades con Skills Pack y los mods de habilidades: fija sus números de XP (o cárgalos desde el juego o los archivos de configuración) y mira cuántas acciones hacen falta para un nivel.
+430|Cómo funciona
+432|Cuántos lugares mostrar por cada objeto
+434|Cuánta electricidad consumen tus máquinas y cuántos generadores necesitas
+435|Cómo elegir la tienda de cada ingrediente
+436|Cómo fabricarlo · {}
+439|ID {} · {} OC · se apila hasta {}{}{}{}
+441|Bonificación al estar afectado
+443|En un paquete
+445|En el juego, abre el panel de Loot Map y pulsa «Pegar lista desde la web»: el mod muestra lo que aún necesitas y dónde encontrarlo.
+447|Incluir recetas con un ingrediente que ninguna tienda vende
+448|Incluir la tienda de la prisión
+450|Ingredientes ≈ {} OC · valen ≈ {} OC ·
+451|Dentro de paquetes comprados en una tienda - {}
+452|Dentro de la prisión del edificio. Entrar es allanamiento: te arrestan, te devuelven tus objetos y puedes venderle al tendero antes de salir. Las listas de compras y las rutas comerciales se saltan esta tienda salvo que marques «Incluir la tienda de la prisión».
+454|Inventario cargado.
+455|Está ahí desde el principio.
+456|Tiene que ser uno hecho para ese objeto.
+457|Solo aparece tras un evento.

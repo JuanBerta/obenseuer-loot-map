@@ -27,6 +27,7 @@
     if (depth > 3 || !/\p{L}/u.test(s)) return null;
     for (const p of d.pats) {
       if (!s.includes(p.lit)) continue;
+      if (p.w < 20 && p.w < 0.4 * s.length) continue;     // a short pattern such as "{} at {}" must not swallow a long sentence
       const m = p.re.exec(s); if (!m) continue;
       const g = m.slice(1).map(x => { const t = find(d, x.trim(), depth + 1); return t == null ? x : x.replace(x.trim(), t); }); g.__i = 0;
       return fill(p.tr, g);
@@ -74,8 +75,12 @@
   }
   function run() {
     queued = false; if (!document.body) return; busy = true;
-    try { walk(document.body); if (document.title.length) { if (window.__enTitle === undefined || document.title !== window.__trTitle) window.__enTitle = document.title; const t = lang === 'en' ? null : tr(window.__enTitle); window.__trTitle = t != null ? t : window.__enTitle; document.title = window.__trTitle; } }
+    try { groups(); walk(document.body); if (document.title.length) { if (window.__enTitle === undefined || document.title !== window.__trTitle) window.__enTitle = document.title; const t = lang === 'en' ? null : tr(window.__enTitle); window.__trTitle = t != null ? t : window.__enTitle; document.title = window.__trTitle; } }
     finally { setTimeout(() => { busy = false; }, 0); }
+  }
+  function groups() {                                    // section labels drawn by CSS (content: var(--g-browse))
+    const st = document.documentElement.style;
+    for (const k of ['Browse', 'Plan', 'Reference']) { const t = lang === 'en' ? null : tr(k); if (t != null) st.setProperty('--g-' + k.toLowerCase(), JSON.stringify(t)); else st.removeProperty('--g-' + k.toLowerCase()); }
   }
   function sel() { const s = document.getElementById('langSel'); if (s) s.value = lang; }
   function load(code, then) {

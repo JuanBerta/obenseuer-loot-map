@@ -21,9 +21,9 @@ names.update(_js('data/people.js').keys())
 _rt = _js('data/renters.js'); names.update(r.get('n', '') for r in _rt.get('r', []))
 for r in _rt.get('r', []): names.update(r.get('w', []) if isinstance(r.get('w'), list) else [])
 for sc in idx['scenes']: names.update([sc.get('scene', ''), sc.get('name', '')] + list((sc.get('names') or {}).values() if isinstance(sc.get('names'), dict) else sc.get('names') or []))
-for it in db['items'].values(): names.update(it[2])
 names = sorted({n for n in names if isinstance(n, str) and len(n) > 2}, key=len, reverse=True)
-NAMERE = re.compile('|'.join(re.escape(n) for n in names))
+STOP = {'Money', 'Real Money', 'Shop', 'Shops', 'Item', 'Items', 'Fail', 'Quality', 'Food', 'Drink', 'Skill', 'Trash', 'Fresh', 'Cheap'}
+NAMERE = re.compile(r'(?<![A-Za-z])(?:' + '|'.join(re.escape(n) for n in names if n not in STOP) + r')(?![A-Za-z])')
 sections = re.findall(r"\['(\w+)', '([^']+)'\]", open('dbview.js', encoding='utf-8').read().split('const SECTIONS = [')[1].split('];')[0])
 JS = """()=>{const T=window.OBS_T,r=new Set();const skip=/^(SCRIPT|STYLE|CANVAS|TEXTAREA|CODE|PRE)$/;
 const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&skip.test(n.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
@@ -66,7 +66,7 @@ for t, tag in miss.items():
     q = NAMERE.sub('{}', t)
     q = re.sub(r'(?<![\w.])[+−-]?\d[\d.,]*(?![\w])', '{}', q)
     q = re.sub(r'(\{\}[\s·,/×x≈~%-]*){2,}', '{} ', q).strip() if re.fullmatch(r'(\{\}[\s·,/×x≈~%-]*)+', q) else q
-    if len(re.sub(r'\{\}', '', q).strip()) < 3 or not re.search(r'[A-Za-z]{2}', q.replace('{}', '')): continue
+    if q in ('OC', 'RM', 'kW', 'W', 'kWh', 'L', 's', 'h', 'd', 'x', 'KB') or not re.search(r'[A-Za-z]{2}', q.replace('{}', '')): continue
     pats.setdefault(q, tag)
 print(len(miss), 'unmatched texts ->', len(pats), 'patterns')
 json.dump(pats, open('/tmp/i18n_miss.json', 'w'), ensure_ascii=False, indent=0)

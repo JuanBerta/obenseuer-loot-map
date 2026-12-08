@@ -1,0 +1,25 @@
+1637|{} OC + {} RM
+1638|{} OC / {} RM
+1639|{} OC / {} RM/h
+1648|· {} OC / {} RM/h
+1654|◆ {} OC
+1655|◆ ⚒ {} OC
+1656|⚒ {} OC
+1657|⚒ {} OC · plano
+1658|⚒ {} RM
+1659|Explorar
+1660|Planificar
+1661|Referencia
+1662|y
+1663|en
+1664|muebles
+1665|objetos
+1666|de
+1667|o
+1668|recetas
+1669|inquilinos
+1670|edificio
+1671|a
+1672|mejoras
+1673|vendedores
+1674|estaciones de trabajo

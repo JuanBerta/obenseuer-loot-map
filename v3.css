@@ -155,9 +155,9 @@ table.dbt,table.tbl{border-radius:var(--r2)}
   .dbnav a[data-sec=level]{order:17}.dbnav a[data-sec=xp]{order:17}.dbnav a[data-sec=fcraft]{order:18}.dbnav a[data-sec=food]{order:19}.dbnav a[data-sec=list]{order:20}
   .dbnav a[data-sec=loot]{order:21;margin-top:30px}.dbnav a[data-sec=crime]{order:22}.dbnav a[data-sec=skills]{order:23}.dbnav a[data-sec=diff]{order:24}.dbnav a[data-sec=notes]{order:25}
   .dbnav a[data-sec=items]::before,.dbnav a[data-sec=now]::before,.dbnav a[data-sec=loot]::before{position:absolute;left:12px;top:-20px;font:600 .75rem var(--sans);color:var(--tx2);opacity:.75}
-  .dbnav a[data-sec=items]::before{content:"Browse"}
-  .dbnav a[data-sec=now]::before{content:"Plan"}
-  .dbnav a[data-sec=loot]::before{content:"Reference"}
+  .dbnav a[data-sec=items]::before{content:var(--g-browse,"Browse")}
+  .dbnav a[data-sec=now]::before{content:var(--g-plan,"Plan")}
+  .dbnav a[data-sec=loot]::before{content:var(--g-reference,"Reference")}
   .dbintro{margin:14px 18px 0;font-size:.8125rem;max-height:none;overflow:visible;line-height:1.4}
   .dbbar{padding:12px 16px 4px}
   .dbbar input#dbQ,.dbbar input{height:42px;padding:0 12px 0 40px;border-radius:var(--r2);background:var(--s2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3b2' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") 13px center/16px no-repeat}
