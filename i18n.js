@@ -3,7 +3,7 @@
 // or as {1}, {2}... (when the order changes). The game's own names (items, recipes, shops, skills) are English in the game, so they stay English here.
 (() => {
   const KEY = 'obs-lang', ATTRS = ['placeholder', 'aria-label', 'title'];
-  const LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['pt', 'Português']];   // add a language here once data/i18n-<code>.js exists (ru, zh, ja, ko next)
+  const LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['pt', 'Português'], ['ru', 'Русский']];   // add a language here once data/i18n-<code>.js exists (zh, ja, ko next)
   const CODES = LANGS.map(l => l[0]);
   let lang = 'en'; try { const s = localStorage.getItem(KEY); if (CODES.includes(s)) lang = s; } catch (e) {}
   const store = (window.OBS_I18N = window.OBS_I18N || {});   // code -> { exact: Map, pats: [{re, lit, tr, n}], memo: Map }
