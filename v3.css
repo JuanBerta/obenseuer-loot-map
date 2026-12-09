@@ -209,6 +209,7 @@ table.dbt,table.tbl{border-radius:var(--r2)}
 }
 
 .gtools{margin:10px 0 4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gtools .dbmore{margin:0}
 @media (max-width:600px){
   .dbhead{flex-wrap:wrap;gap:10px 14px}
   .dbhead>div{min-width:0;flex:1 1 150px}
