@@ -3032,7 +3032,7 @@ public partial class LootMapPlugin : BaseUnityPlugin
 				string title = tr.Field("title").GetValue<string>();
 				int stock = tr.Field("currentStock").GetValue<int>();
 				bool owned = w.owner != null && w.owner.ID > 1 && !w.permissionToTake;
-				list.Add(new PointData { k = "p", x = pos.x, y = pos.y, z = pos.z, n = (string.IsNullOrEmpty(title) ? "Ore" : title) + " (pickaxe)", f = outs, s = owned ? 1 : 0, live = true, empty = stock <= 0 });
+				list.Add(new PointData { k = "p", x = pos.x, y = pos.y, z = pos.z, n = (string.IsNullOrEmpty(title) ? "Ore" : title) + " (pickaxe)", f = outs, s = owned ? 1 : 0, live = true, empty = stock <= 0, have = outs.Select(id => new KeyValuePair<int, int>(id, 1)).ToList() });   // the tooltip lists 'have' for live points
 			}
 		}
 		catch (Exception ex) { Logger.LogWarning((object)("Ore scan: " + ex.Message)); }
