@@ -1,6 +1,6 @@
 """Mineable / harvestable resource nodes (WorkableResourceSource: ore rocks, deposits...) with their positions.
 Usage: python extract_ore.py <Obenseuer_Data dir> <out json>
-Output: {sceneName: [[x, y, z, title, tool, skill, [outputItemIds...], maxStock, active], ...]}"""
+Output: {sceneName: [[x, y, z, title, tool, skill, [outputItemIds...], maxStock, active, ownerNpcId, permissionToTake], ...]}"""
 import sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import usf, ser, extract
@@ -36,7 +36,8 @@ for i in range(n):
             tp = go2tr.get(go[1]); M, P = W(tp) if tp else extract.ID
             path, act = path_of(go[1])
             rows.append([round(P[0], 2), round(P[1], 2), round(P[2], 2), d.get('title') or gos.get(go[1], {}).get('name', ''), d.get('toolname') or '',
-                         d.get('skillType'), ids(d.get('outputItems')), d.get('maximumStock'), 1 if act else 0])
+                         d.get('skillType'), ids(d.get('outputItems')), d.get('maximumStock'), 1 if act else 0,
+                         (d.get('owner') or {}).get('ID', 0) if isinstance(d.get('owner'), dict) else 0, 1 if d.get('permissionToTake') else 0])
         if rows: RES[scenes[i]] = rows; total += len(rows); print(i, scenes[i], len(rows), flush=True)
     except Exception as ex: print(i, 'failed', ex)
     usf._cache.pop('level%d' % i, None)
