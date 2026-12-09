@@ -10,6 +10,7 @@ using BepInEx.Core.Logging.Interpolation;
 using BepInEx.Logging;
 using BepInEx.Unity.Mono;
 using HarmonyLib;
+using OS.Items;
 using NPC;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -19,7 +20,7 @@ using UnityEngine.UI;
 
 namespace ObenseuerLootMap;
 
-[BepInPlugin("com.juanberta.obenseuer.lootmap", "Loot Map", "0.8.8")]
+[BepInPlugin("com.juanberta.obenseuer.lootmap", "Loot Map", "0.8.9")]
 public partial class LootMapPlugin : BaseUnityPlugin
 {
 	private class GuideTarget
@@ -1303,6 +1304,7 @@ public partial class LootMapPlugin : BaseUnityPlugin
 			}
 			liveFurnShops = list5;
 			ScanLiveDoors(currentScene);
+			ScanLiveOre(list);
 			livePoints = list;
 			liveStations = list2;
 		}
@@ -3005,6 +3007,35 @@ public partial class LootMapPlugin : BaseUnityPlugin
 			return false;
 		}
 		return true;
+	}
+
+	// Ore and rock nodes (pickaxe) in the loaded scene: one pickup point per spot, with what it gives. The owner and
+	// permission are read live, so spots that become yours later (an event such as the mining permit) stop counting as stealing.
+	private void ScanLiveOre(List<PointData> list)
+	{
+		try
+		{
+			var seen = new HashSet<string>();
+			foreach (WorkableResourceSource w in Object.FindObjectsByType<WorkableResourceSource>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+			{
+				if (w == null || !w.gameObject.activeInHierarchy) continue;
+				var tr = Traverse.Create(w);
+				string tool = tr.Field("toolname").GetValue<string>();
+				if (tool == null || tool.IndexOf("Pickaxe", StringComparison.OrdinalIgnoreCase) < 0) continue;
+				var outs = new List<int>();
+				var refs = tr.Field("outputItems").GetValue<List<ItemReference>>();
+				if (refs != null) foreach (ItemReference r in refs) if (r != null && r.ID > 0 && !outs.Contains(r.ID)) outs.Add(r.ID);
+				if (outs.Count == 0) continue;
+				Vector3 pos = w.transform.position;
+				string key = Mathf.Round(pos.x * 10f) + "," + Mathf.Round(pos.z * 10f) + "," + string.Join(",", outs);
+				if (!seen.Add(key)) continue;
+				string title = tr.Field("title").GetValue<string>();
+				int stock = tr.Field("currentStock").GetValue<int>();
+				bool owned = w.owner != null && w.owner.ID > 1 && !w.permissionToTake;
+				list.Add(new PointData { k = "p", x = pos.x, y = pos.y, z = pos.z, n = (string.IsNullOrEmpty(title) ? "Ore" : title) + " (pickaxe)", f = outs, s = owned ? 1 : 0, live = true, empty = stock <= 0 });
+			}
+		}
+		catch (Exception ex) { Logger.LogWarning((object)("Ore scan: " + ex.Message)); }
 	}
 
 	internal List<PointData> PointsOf(string scene)
