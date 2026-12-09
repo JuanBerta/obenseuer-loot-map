@@ -213,3 +213,7 @@ data=dict(version=7,containers=containers,furniture=furniture,typeSkills=type_sk
 os.makedirs(os.path.dirname(os.path.abspath(out)),exist_ok=True)
 json.dump(data,open(out,'w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False)
 print(len(furniture),'furniture;',sum(1 for s in S.values() for v in s['vendors'] if 'fs' in v or 'fb' in v),'furniture shops;',sum(len(s['vendors']) for s in S.values()),'vendors',sum(len(s['doors']) for s in S.values()),'doors;',len(S),'scenes',sum(len(s['points']) for s in S.values()),'points',sum(len(s['stations']) for s in S.values()),'stations',os.path.getsize(out)//1024,'KB')
+# ore and rock spots (pickaxe nodes) as pickup points, so the mod's search finds them
+_ore=os.path.join(os.path.dirname(os.path.abspath(__file__)),'ore_nodes.json')
+if os.path.exists(_ore):
+    import subprocess; subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'add_ore_to_mod.py'),out],check=False,cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

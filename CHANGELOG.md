@@ -1,6 +1,8 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Mod: ore and rock spots are now in the in-game Loot Map. Searching "iron ore", "gold", "asbestos", "limestone" or "fatberg" marks the pickaxe spots (one marker per spot, clusters merged), as pickups. Owned spots are marked as stealing.
+- Website: 4 ore spots in the mines (120 nodes) belong to someone. Two of them are marked owned on the map (dashed ring, "owned" label) and their details say mining them is theft; the game can hand them over through an event (likely the mining permit). The other two give you permission to take what you mine.
 - Website: items now show their **quality**. Each item page has a Quality section: whether it has a quality tag (376 items do; the rest are always the same), its default quality, whether it is fixed, what the quality changes (price, depression, health...), the range loot containers give it, the 0.05 to 2 range when crafted, and the lowest and highest overall. The Items list has "Has quality" and "No quality" filters, and the table view has Min quality and Max quality columns you can sort. Read from the game's files by tools/scan_quality.py.
 - Website: the Items table, Recipe table and Crime page now use **pages** instead of "Show more". Pick the page with Previous/Next, the page box or First/Last, and set how many rows go on a page (5 to 1000, default 50). The setting is shared by the three tables and kept in your browser.
 

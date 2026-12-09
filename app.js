@@ -237,7 +237,7 @@ function loadScene(slug) {
 }
 function collapseOre(nodes) {   // the game files list many nodes at one spot (up to 30 in the mines): one marker per spot, with how many nodes it holds
   const m = new Map();
-  for (const n of nodes) { const k = n[0] + ',' + n[1] + ',' + n[2] + ',' + n[3], e = m.get(k); if (e) e.n++; else m.set(k, { kind: 'ore', x: n[0], z: n[1], t: n[2], active: !!n[3], n: 1 }); }
+  for (const n of nodes) { const k = n[0] + ',' + n[1] + ',' + n[2] + ',' + n[3] + ',' + (n[4] || 0), e = m.get(k); if (e) e.n++; else m.set(k, { kind: 'ore', x: n[0], z: n[1], t: n[2], active: !!n[3], own: n[4] || 0, n: 1 }); }
   return [...m.values()];
 }
 function prep(d) {
@@ -516,8 +516,9 @@ function drawNow() {
       if (om.has(f.t)) { ctx.globalAlpha = 1; ctx.strokeStyle = '#b3261e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r0 + 5, 0, 7); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(20,16,10,.7)'; }
       ctx.globalAlpha = f.active ? 1 : 0.5; ctx.fillStyle = OC[f.t];
       ctx.beginPath(); ctx.arc(x, y, f.t === 2 ? r0 + 1 : r0, 0, Math.PI * 2); ctx.fill(); if (r0 > 2) ctx.stroke();
+      if (f.own === 1) { ctx.save(); ctx.globalAlpha = 1; ctx.setLineDash([3, 2]); ctx.strokeStyle = '#e07a5f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r0 + 3, 0, 7); ctx.stroke(); ctx.restore(); }
       S._hits.push({ x, y, r: Math.max(8, r0 + 4), f });
-      if (s > 14 || om.has(f.t) || f === S.selF || (S.hover && S.hover.f === f)) label(OBS_ORE.types[f.t][1] + (f.n > 1 ? ' ×' + f.n : ''), x + r0 + 4, y, { font: '600 11px "IBM Plex Sans", sans-serif' }); }
+      if (s > 14 || om.has(f.t) || f === S.selF || (S.hover && S.hover.f === f)) label(OBS_ORE.types[f.t][1] + (f.n > 1 ? ' ×' + f.n : '') + (f.own === 1 ? ' (owned)' : ''), x + r0 + 4, y, { font: '600 11px "IBM Plex Sans", sans-serif' }); }
     ctx.globalAlpha = 1; }
   for (const l of lms) {
     if (l.w > 0) continue;
@@ -635,7 +636,7 @@ function hoverAt(x, y) {
   else if (h.f && h.f.kind === 'idoor') { const f = h.f, st = doorState(f), note = st === 'pick' && f.diff != null ? ` · difficulty ${f.diff < 0.25 ? 'easy' : f.diff < 0.5 ? 'moderate' : f.diff < 1 ? 'challenging' : 'difficult'}` : '';
     html = `<b>Door</b><br><small>${DOOR[st][1]}${note}${f.active ? '' : ' · appears after an event'}</small>`; }
   else if (h.f && h.f.kind === 'npc') { const t = tenantOf(h.f.name); html = `<b>${esc(h.f.name)}</b><br><small>${t ? 'Tenant you can rent to · ' : 'Person · '}${h.f.active ? 'where they stand at the start' : 'appears after an event'} — click for details</small>`; }
-  else if (h.f && h.f.kind === 'ore') { const ty = OBS_ORE.types[h.f.t][1], n = ((S.data && S.data.ore) || []).filter(o => o.t === h.f.t).length; html = `<b>${ty}</b><br><small>Mine it with a pickaxe (Mining skill) · ${h.f.n > 1 ? h.f.n + ' nodes here · ' : ''}${n.toLocaleString()} such spots in this area${h.f.active ? '' : ' · appears after an event'} — click for details</small>`; }
+  else if (h.f && h.f.kind === 'ore') { const ty = OBS_ORE.types[h.f.t][1], n = ((S.data && S.data.ore) || []).filter(o => o.t === h.f.t).length; html = `<b>${ty}</b><br><small>Mine it with a pickaxe (Mining skill) · ${h.f.n > 1 ? h.f.n + ' nodes here · ' : ''}${n.toLocaleString()} such spots in this area${h.f.active ? '' : ' · appears after an event'}${h.f.own === 1 ? ' · <b>owned: mining it is theft</b>' : h.f.own === 2 ? ' · owned, but you may take it' : ''} — click for details</small>`; }
   else if (h.f && h.f.kind === 'wood') html = `<b>Tree debris</b><br><small>Wood pile you can chop with an axe for wood${h.f.active ? '' : ' · appears after an event'}</small>`;
   else if (h.f && h.f.kind === 'vert') html = `<b>${VERT[h.f.sub]}</b><br><small>${h.f.sub === 'elevator' ? 'Elevator stop on this floor' : h.f.sub === 'ladder' ? 'Ladder — goes up or down from here' : 'Stairs — go up or down from here'}</small>`;
   else if (h.f) {
@@ -672,6 +673,7 @@ function renderDetail() {
     const f = S.selF, ty = OBS_ORE.types[f.t], same = d.ore.filter(o => o.t === f.t);
     el.innerHTML = `<button class="back" id="backBtn">← ${esc(meta.name)}</button><div class="card"><h2>${esc(ty[1])}</h2><div class="sub">${f.t === 5 ? 'Rock pile' : 'Ore node'} · ${same.length.toLocaleString()} spots in this area</div>
       <p>${f.t === 5 ? 'Break it with a pickaxe.' : 'Mine it with a pickaxe (Mining skill).'} ${f.active ? 'It is there from the start.' : 'It only appears after an event.'}${f.n > 1 ? ` The game files hold ${f.n} nodes at this exact spot, so this is a cluster.` : ''}</p>
+      ${f.own === 1 ? '<p><b>Owned.</b> These nodes belong to someone, so what you mine from them is stolen (mining it counts as theft if seen). The game can hand them over later through an event, likely the mining permit quest.</p>' : f.own === 2 ? '<p>Owned by someone, but you have permission to take what you mine here.</p>' : ''}
       <p><a class="dbl" href="#/db/items/${ty[0]}">Open ${esc(ty[1])} in the database</a></p></div>`;
     $('#backBtn').onclick = () => { S.selF = null; renderDetail(); draw(); };
     return;
