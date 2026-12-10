@@ -1895,7 +1895,7 @@ EXTRA.osrat = function () {
   <p>The ${link('items', '10720', 'Osrat')} is a handheld device that picks up signals from the "other side". Near a signal it beeps and its lights climb; use it there and you cross into the wasteland, where something is waiting.</p>
   <h3>What it needs</h3><ul>
   <li>The Osrat itself, with charged AA batteries in it (it runs on battery charge).</li>
-  <li>The <b>Black amulet</b>, a task item. Krista Annina gives it to you once you have talked with her about her dreams and tell her what you saw in the black world. Without the amulet the Osrat stays silent.</li>
+  <li>The <b>Black amulet</b>, a task item. You find it in the same place as the Osrat, so pick up both (the Osrat's item page shows where). Krista Annina also offers an amulet in one of her conversations. Without the amulet the Osrat stays silent.</li>
   <li>The Osrat in your hands: it only reacts while it is equipped and visible.</li></ul>
   <h3>Red things: ${totalG} of them, each −10 SMV</h3>
   <p>A red thing (the game calls it a wasteland glow) is a small red light. Touch it once to lower your SMV by 10; then it is gone for good, and the game counts how many you collected. Each one has its own Osrat signal, so the Osrat beeps as you get close. On the map they are the red dots (layer "OSRAT: glows and signals").</p>

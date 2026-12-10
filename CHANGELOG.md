@@ -2,7 +2,7 @@
 
 ## Unreleased
 - Mod 0.9.0: OSRAT markers in the loaded area: red things (-10 SMV; touched ones show as empty) and story signal spots. Search "red thing", "smv" or "osrat".
-- OSRAT guide (Database › Reference): what the Osrat needs (AA batteries, the Black amulet from Krista Annina), all 114 red things that lower SMV by 10 by place, and the 14 story signal spots. New map layer "OSRAT: glows and signals": red dots for red things, dashed circles for signal spots.
+- OSRAT guide (Database › Reference): what the Osrat needs (AA batteries, and the Black amulet that lies where you find the Osrat), all 114 red things that lower SMV by 10 by place, and the 14 story signal spots. New map layer "OSRAT: glows and signals": red dots for red things, dashed circles for signal spots.
 - Mod 0.8.9: ore and rock spots are found live in the loaded area (what each gives, empty or not, and whether it is owned right now), so the map shows them where you are. Searching "gold" lists them.
 - Mod: ore and rock spots are now in the in-game Loot Map data too (for other areas). Searching "iron ore", "gold", "asbestos", "limestone" or "fatberg" marks the pickaxe spots (one marker per spot, clusters merged), as pickups. Owned spots are marked as stealing.
 - Website: 4 ore spots in the mines (120 nodes) belong to someone. Two of them are marked owned on the map (dashed ring, "owned" label) and their details say mining them is theft; the game can hand them over through an event (likely the mining permit). The other two give you permission to take what you mine.
