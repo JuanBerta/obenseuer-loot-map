@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Battery devices (Osrat, flashlights, Detonator, Camera) say they can be recharged in a Charger; the Charger page lists them, and the OSRAT guide mentions it.
 - Mod 0.9.0: OSRAT markers in the loaded area: red things (-10 SMV; touched ones show as empty) and story signal spots. Search "red thing", "smv" or "osrat".
 - OSRAT guide (Database › Reference): what the Osrat needs (AA batteries, and the Black amulet that lies where you find the Osrat), all 114 red things that lower SMV by 10 by place, and the 14 story signal spots. New map layer "OSRAT: glows and signals": red dots for red things, dashed circles for signal spots.
 - Mod 0.8.9: ore and rock spots are found live in the loaded area (what each gives, empty or not, and whether it is owned right now), so the map shows them where you are. Searching "gold" lists them.

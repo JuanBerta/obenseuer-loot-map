@@ -1016,6 +1016,7 @@ function itemCard(id) {
   const [t, val, cats, desc, stack, eff, grp, wall] = it;
   let h = `<div class="card"><div class="dbhead">${iIco(id, 1)}<div><h2>${esc(t)}</h2><div class="sub">ID ${id} · ${val} OC · stacks to ${stack}${X.craftCost[id] != null ? ' · costs ≈ ' + fmt(X.craftCost[id]) + ' OC to make' : ''}${sellersOf(+id)[0] ? ' · buy from ' + pxt(sellersOf(+id)[0].v, sellersOf(+id)[0].p, true) : ''}${buyersOf(+id)[0] ? ' · sell up to ' + pxt(buyersOf(+id)[0].v, buyersOf(+id)[0].p) : ''}</div></div></div>`;
   if (desc) h += `<p>${esc(desc)}</p>`;
+  if (CHARGEABLE.has(+id)) h += `<p class="muted">Runs on batteries. Recharge it in a ${link('furniture', '203', 'Charger')} instead of buying new batteries.</p>`;
   h += `<div class="tags">${cats.map(c => `<a class="tag" href="#/db/items" data-cat="${esc(c)}">${esc(c)}</a>`).join('')}${eff.map(e => `<span class="tag teal">${e[0]} ${e[1]}</span>`).join('')}${wall ? `<span class="tag">${esc(wall)}</span>` : ''}</div>`;
   h += waysBox(id);
   const st = it[9];
@@ -1270,6 +1271,7 @@ function furnCard(id) {
   }
   if (f[10]) h += stationStats(f[10]);
   if (f[6]) h += `<p>${esc(f[6])}</p>`;
+  if (f[0] === 'Charger') h += `<p>Also recharges battery devices: ${[...CHARGEABLE].filter(i => DB.items[i]).map(i => link('items', i, DB.items[i][0])).join(', ')}.</p>`;
   if (f[7] && f[7].length) h += `<h3>Dismantling it gives</h3>${ul(f[7].map(x => `<span>${il(x[0])} <small class="muted">x ${x[1]}</small></span>`))}`;
   if (f[9] && f[9].length) h += `<p>Shown in game as: ${f[9].map(x => '"' + esc(x) + '"').join(', ')}</p>`;
   if (f[8] && f[8].length) h += `<p>Modifiers: ${f[8].map(esc).join(', ')} <small class="muted">(what its crafting station offers; recipes that say the station must be one of these need it)</small></p>`;
@@ -1884,6 +1886,7 @@ const crWash = (item, d, stk) => {
   const fail = failNow([0, '', 'Washing', 'Cleaning', 0, base, 0, [], [], [], [], [], 0, [1, 1, 0]]);
   return { v, time, base, fail, stk, worth: v * stk };
 };
+const CHARGEABLE = new Set([10570, 10590, 10720, 13980, 15250, 19180]);   // battery devices a Charger recharges
 EXTRA.osrat = function () {
   const O = window.OBS_OSRAT, I = window.OBS_INDEX;
   if (!O || !I) return '<div class="card"><h2>OSRAT guide</h2><p class="muted">No OSRAT data loaded.</p></div>';
@@ -1894,7 +1897,7 @@ EXTRA.osrat = function () {
   let h = `<div class="card"><h2>OSRAT guide</h2>
   <p>The ${link('items', '10720', 'Osrat')} is a handheld device that picks up signals from the "other side". Near a signal it beeps and its lights climb; use it there and you cross into the wasteland, where something is waiting.</p>
   <h3>What it needs</h3><ul>
-  <li>The Osrat itself, with charged AA batteries in it (it runs on battery charge).</li>
+  <li>The Osrat itself, with charge in its AA batteries. When it runs low, recharge it in a ${link('furniture', '203', 'Charger')} (the same works for flashlights and other battery devices).</li>
   <li>The <b>Black amulet</b>, a task item. You find it in the same place as the Osrat, so pick up both (the Osrat's item page shows where). Krista Annina also offers an amulet in one of her conversations. Without the amulet the Osrat stays silent.</li>
   <li>The Osrat in your hands: it only reacts while it is equipped and visible.</li></ul>
   <h3>Red things: ${totalG} of them, each −10 SMV</h3>
