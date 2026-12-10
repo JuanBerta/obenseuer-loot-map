@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Liquid amounts are shown in liters ("1 L Water", "1.5 L Plörö") instead of a count, in recipe ingredients and results, shopping lists, trade routes and furniture crafting.
 - Battery devices (Osrat, flashlights, Detonator, Camera) say they can be recharged in a Charger; the Charger page lists them, and the OSRAT guide mentions it.
 - Mod 0.9.0: OSRAT markers in the loaded area: red things (-10 SMV; touched ones show as empty) and story signal spots. Search "red thing", "smv" or "osrat".
 - OSRAT guide (Database › Reference): what the Osrat needs (AA batteries, and the Black amulet that lies where you find the Osrat), all 114 red things that lower SMV by 10 by place, and the 14 story signal spots. New map layer "OSRAT: glows and signals": red dots for red things, dashed circles for signal spots.
