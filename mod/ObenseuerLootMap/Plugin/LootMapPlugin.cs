@@ -20,7 +20,7 @@ using UnityEngine.UI;
 
 namespace ObenseuerLootMap;
 
-[BepInPlugin("com.juanberta.obenseuer.lootmap", "Loot Map", "0.8.9")]
+[BepInPlugin("com.juanberta.obenseuer.lootmap", "Loot Map", "0.9.0")]
 public partial class LootMapPlugin : BaseUnityPlugin
 {
 	private class GuideTarget
@@ -1305,6 +1305,7 @@ public partial class LootMapPlugin : BaseUnityPlugin
 			liveFurnShops = list5;
 			ScanLiveDoors(currentScene);
 			ScanLiveOre(list);
+			ScanLiveOsrat(list);
 			livePoints = list;
 			liveStations = list2;
 		}
@@ -3036,6 +3037,30 @@ public partial class LootMapPlugin : BaseUnityPlugin
 			}
 		}
 		catch (Exception ex) { Logger.LogWarning((object)("Ore scan: " + ex.Message)); }
+	}
+
+	// OSRAT: red things (WastelandGlow, touch to lower SMV by 10, once) and the story signal spots (OsratTrigger).
+	// Searching "red thing", "smv" or "osrat" finds them; a touched red thing shows as empty.
+	private void ScanLiveOsrat(List<PointData> list)
+	{
+		try
+		{
+			foreach (WastelandGlow g in Object.FindObjectsByType<WastelandGlow>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+			{
+				if (g == null) continue;
+				bool used = Traverse.Create(g).Field("used").GetValue<bool>();
+				Vector3 p = g.transform.position;
+				list.Add(new PointData { k = "p", x = p.x, y = p.y, z = p.z, n = "Red thing (OSRAT, -10 SMV)", f = new List<int>(), live = true, empty = used, have = new List<KeyValuePair<int, int>>() });
+			}
+			foreach (OsratTrigger t in Object.FindObjectsByType<OsratTrigger>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+			{
+				if (t == null || t.IsDisabled || t.gameObject.name.StartsWith("WastelandGlowTrigger")) continue;
+				Vector3 p = t.transform.position;
+				string nm = t.transform.parent != null && t.gameObject.name.IndexOf("rigger", StringComparison.OrdinalIgnoreCase) >= 0 ? t.transform.parent.name : t.gameObject.name;
+				list.Add(new PointData { k = "p", x = p.x, y = p.y, z = p.z, n = "OSRAT signal: " + nm, f = new List<int>(), live = true, have = new List<KeyValuePair<int, int>>() });
+			}
+		}
+		catch (Exception ex) { Logger.LogWarning((object)("OSRAT scan: " + ex.Message)); }
 	}
 
 	internal List<PointData> PointsOf(string scene)
