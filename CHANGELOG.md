@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Ingredients a recipe takes by the use (charges) show as uses: "10 uses Stollandia Vodka · of 15" instead of "10×". Fixed: in the "How to craft" box on item pages every ingredient wrongly said "comes back".
 - Liquid amounts are shown in liters ("1 L Water", "1.5 L Plörö") instead of a count, in recipe ingredients and results, shopping lists, trade routes and furniture crafting.
 - Battery devices (Osrat, flashlights, Detonator, Camera) say they can be recharged in a Charger; the Charger page lists them, and the OSRAT guide mentions it.
 - Mod 0.9.0: OSRAT markers in the loaded area: red things (-10 SMV; touched ones show as empty) and story signal spots. Search "red thing", "smv" or "osrat".

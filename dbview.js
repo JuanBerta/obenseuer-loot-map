@@ -1105,12 +1105,14 @@ function waysBox(id) {
 // A recipe as a short block: name and station, what goes in, what it takes.
 function craftBlock(rid, forItem) {
   const r = X.R[rid], [, n, type, skill, minS, fail, time, inp, out] = r;
-  const mk = out.find(x => x[0] === +forItem), more = mk && mk[1] > 1 ? ` <small class="muted">makes ${num(mk[1])}</small>` : '';
-  return `<div class="craft"><div class="ch">${rl(rid)}${more}</div><div class="fl">${inp.map(chipOf).join('')}</div>
+  const mk = out.find(x => x[0] === +forItem), more = mk && (mk[1] > 1 || isLiquid(mk[0])) ? ` <small class="muted">makes ${isLiquid(mk[0]) ? num(mk[1]) + ' L' : num(mk[1])}</small>` : '';
+  return `<div class="craft"><div class="ch">${rl(rid)}${more}</div><div class="fl">${inp.map(x => chipOf(x, '', null, r)).join('')}</div>
     <div class="cm muted">${esc(skill)}${minS ? ' ' + minS + '+' : ''} · ${hrs(time)} · ${Math.round(fail * 100)}% fail</div>
     <div class="cm">${econText(rid)}</div>${shopBtn(rid)}</div>`;
 }
-const chipOf = (x, k, inp) => `<span class="chip2 ${k || ''}"><b>${isLiquid(x[0]) ? num(x[1]) + ' L' : num(x[1]) + '×'}</b> ${il(x[0])}${inp && inp.some(i => i[0] === x[0]) ? ' <small class="muted">· comes back</small>' : ''}</span>`;
+const chipOf = (x, k, inp, r) => { const d = r ? X.div(r, x[0]) : 1;   // d > 1: the recipe uses charges (uses) of the item, not whole items
+  const amt = d > 1 ? `${num(x[1])} use${x[1] === 1 ? '' : 's'}` : isLiquid(x[0]) ? num(x[1]) + ' L' : num(x[1]) + '×';
+  return `<span class="chip2 ${k || ''}"${d > 1 ? ` title="${num(x[1])} of the ${d} uses in one ${esc(iname(x[0]))}"` : ''}><b>${amt}</b> ${il(x[0])}${d > 1 ? ` <small class="muted">· of ${d}</small>` : ''}${inp && inp.some(i => i[0] === x[0]) ? ' <small class="muted">· comes back</small>' : ''}</span>`; };
 // The scene with the most containers that can drop any of these items.
 function bestSceneFor(ids) {
   const per = {};
@@ -1124,7 +1126,7 @@ function recipeCard(id) {
   const ioOut = a => ul(a.map(x => `<span>${il(x[0])}${fxLine(x[0])}</span><small>${qty(x[0], x[1])}</small>`));
   const st = DB.stations[type] || [], furn = (X.furnTypes[type] || []).map(Number);
   let h = `<div class="card"><div class="dbhead">${rIco(id, 1)}<div><h2>${esc(n)}</h2><div class="sub">Recipe #${id} · ${esc(type)}</div></div></div>${shopBtn(id)}
-    <div class="flow"><div class="fl">${inp.map(x => chipOf(x)).join('')}</div><span class="arrow" aria-hidden="true">→</span><div class="fl res">${out.map(x => chipOf(x, 'ok', inp)).join('')}</div></div>
+    <div class="flow"><div class="fl">${inp.map(x => chipOf(x, '', null, r)).join('')}</div><span class="arrow" aria-hidden="true">→</span><div class="fl res">${out.map(x => chipOf(x, 'ok', inp)).join('')}</div></div>
     ${fout.length ? `<div class="flow"><span class="failtag">On fail ${Math.round(fail * 100)}%</span><div class="fl">${fout.map(x => chipOf(x, 'bad', inp)).join('')}</div></div>` : ''}
     ${out.some(x => fxLine(x[0])) ? `<ul class="items">${out.filter(x => fxLine(x[0])).map(x => `<li><span>${iname(x[0])}${fxLine(x[0])}</span></li>`).join('')}</ul>` : ''}
     <h3>Details</h3><div class="facts"><span>Skill</span><span>${esc(skill)}${minS ? ' · min ' + minS : ''}</span><span>Fail chance</span><span>${Math.round(fail * 100)}% base, ${Math.round(failNow(r) * 100)}% for you${stationFor(r) ? ' at the ' + esc(stationFor(r).n) : ''}</span>${r[3] && r[3] !== 'None' && r[8].length ? `<span>Skill XP per craft</span><span>${xpLine(r)}</span>` : ''}
