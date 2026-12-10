@@ -250,7 +250,7 @@ function prep(d) {
   const doors = [];
   for (const f of d.features.filter(f => f.kind === 'door'))
     if (!doors.find(g => g.to === f.to && Math.hypot(g.x - f.x, g.z - f.z) < 4)) doors.push(f);
-  d.doors = doors; d.idoors = d.features.filter(f => f.kind === 'idoor'); d.verts = d.features.filter(f => f.kind === 'vert'); d.people = d.features.filter(f => f.kind === 'npc'); d.wood = d.features.filter(f => f.kind === 'wood'); d.ore = collapseOre((window.OBS_ORE && OBS_ORE.nodes[d.slug]) || []); d.services = d.features.filter(f => f.kind !== 'door' && f.kind !== 'idoor' && f.kind !== 'vert' && f.kind !== 'npc' && f.kind !== 'wood');
+  d.doors = doors; d.idoors = d.features.filter(f => f.kind === 'idoor'); d.verts = d.features.filter(f => f.kind === 'vert'); d.people = d.features.filter(f => f.kind === 'npc'); d.wood = d.features.filter(f => f.kind === 'wood'); d.ore = collapseOre((window.OBS_ORE && OBS_ORE.nodes[d.slug]) || []); d.osrat = ((window.OBS_OSRAT && OBS_OSRAT.nodes[d.slug]) || []).map(n => ({ kind: 'osrat', x: n[0], z: n[1], t: n[2], str: n[3], rad: n[4], lab: n[5] })); d.services = d.features.filter(f => f.kind !== 'door' && f.kind !== 'idoor' && f.kind !== 'vert' && f.kind !== 'npc' && f.kind !== 'wood');
   return d;
 }
 function computeFloors(d) {
@@ -520,6 +520,13 @@ function drawNow() {
       S._hits.push({ x, y, r: Math.max(8, r0 + 4), f });
       if (s > 14 || om.has(f.t) || f === S.selF || (S.hover && S.hover.f === f)) label(OBS_ORE.types[f.t][1] + (f.n > 1 ? ' ×' + f.n : '') + (f.own === 1 ? ' (owned)' : ''), x + r0 + 4, y, { font: '600 11px "IBM Plex Sans", sans-serif' }); }
     ctx.globalAlpha = 1; }
+  if (L.osrat) for (const f of d.osrat || []) {   // OSRAT: wasteland glows (-SMV) and signal spots
+    const [x, y] = toScreen(f.x, f.z); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+    if (f.t === 0) { ctx.globalAlpha = 1; ctx.fillStyle = '#e0312b'; ctx.strokeStyle = '#ffd6d0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); ctx.stroke(); }
+    else { ctx.strokeStyle = f.t === 2 ? '#b07cff' : '#5ec8c0'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(x, y, Math.min(70, Math.max(7, (f.rad || 5) * s * 0.5)), 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill(); }
+    S._hits.push({ x, y, r: 9, f });
+    if (f.t === 2 || f === S.selF || (S.hover && S.hover.f === f)) label(f.t === 0 ? 'Red thing (−SMV)' : f.lab || 'OSRAT signal', x + 9, y, { font: '600 11px "IBM Plex Sans", sans-serif' });
+  }
   for (const l of lms) {
     if (l.w > 0) continue;
     const [x, y] = toScreen(l.x, l.z); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
@@ -636,6 +643,7 @@ function hoverAt(x, y) {
   else if (h.f && h.f.kind === 'idoor') { const f = h.f, st = doorState(f), note = st === 'pick' && f.diff != null ? ` · difficulty ${f.diff < 0.25 ? 'easy' : f.diff < 0.5 ? 'moderate' : f.diff < 1 ? 'challenging' : 'difficult'}` : '';
     html = `<b>Door</b><br><small>${DOOR[st][1]}${note}${f.active ? '' : ' · appears after an event'}</small>`; }
   else if (h.f && h.f.kind === 'npc') { const t = tenantOf(h.f.name); html = `<b>${esc(h.f.name)}</b><br><small>${t ? 'Tenant you can rent to · ' : 'Person · '}${h.f.active ? 'where they stand at the start' : 'appears after an event'} — click for details</small>`; }
+  else if (h.f && h.f.kind === 'osrat') html = h.f.t === 0 ? `<b>Red thing (wasteland glow)</b><br><small>Touch it to lower SMV by ${-h.f.str} (once). The OSRAT beeps when you are near one. <a href="#/db/osrat">OSRAT guide</a></small>` : `<b>${esc(h.f.lab || 'OSRAT signal')}</b><br><small>OSRAT signal spot${h.f.t === 2 ? ' with something to find on the other side' : ''} · strength ${h.f.str}/5 · reacts within about ${h.f.rad + 5} m. Needs the OSRAT (with AA batteries) and the Black amulet. <a href="#/db/osrat">OSRAT guide</a></small>`;
   else if (h.f && h.f.kind === 'ore') { const ty = OBS_ORE.types[h.f.t][1], n = ((S.data && S.data.ore) || []).filter(o => o.t === h.f.t).length; html = `<b>${ty}</b><br><small>Mine it with a pickaxe (Mining skill) · ${h.f.n > 1 ? h.f.n + ' nodes here · ' : ''}${n.toLocaleString()} such spots in this area${h.f.active ? '' : ' · appears after an event'}${h.f.own === 1 ? ' · <b>owned: mining it is theft</b>' : h.f.own === 2 ? ' · owned, but you may take it' : ''} — click for details</small>`; }
   else if (h.f && h.f.kind === 'wood') html = `<b>Tree debris</b><br><small>Wood pile you can chop with an axe for wood${h.f.active ? '' : ' · appears after an event'}</small>`;
   else if (h.f && h.f.kind === 'vert') html = `<b>${VERT[h.f.sub]}</b><br><small>${h.f.sub === 'elevator' ? 'Elevator stop on this floor' : h.f.sub === 'ladder' ? 'Ladder — goes up or down from here' : 'Stairs — go up or down from here'}</small>`;
@@ -803,7 +811,7 @@ function refresh() { renderSide(); renderDetail(); draw(); saveHash(); }
 let qt; $('#q').addEventListener('input', e => { S.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => { if (S.cat) setCat(null); else { refresh(); if (qTerm().length > 1) focusFirstMatch(); } }, 120); });
 $('#catChip').onclick = () => setCat(null);
 document.querySelectorAll('input[name=own]').forEach(r => r.addEventListener('change', () => { S.own = r.value; refresh(); }));
-const LAYERS = { furniture: 'lyFurniture', loot: 'lyLoot', pickups: 'lyPickups', noloot: 'lyNoLoot', inactive: 'lyInactive', landmarks: 'lyLandmarks', doors: 'lyDoors', wood: 'lyWood', ore: 'lyOre', people: 'lyPeople', services: 'lyServices', art: 'lyArt', plan: 'lyPlan' };
+const LAYERS = { furniture: 'lyFurniture', loot: 'lyLoot', pickups: 'lyPickups', noloot: 'lyNoLoot', inactive: 'lyInactive', landmarks: 'lyLandmarks', doors: 'lyDoors', wood: 'lyWood', ore: 'lyOre', osrat: 'lyOsrat', people: 'lyPeople', services: 'lyServices', art: 'lyArt', plan: 'lyPlan' };
 for (const [k, id] of Object.entries(LAYERS)) {
   const el = document.getElementById(id); S.layers[k] = el.checked;
   el.addEventListener('change', () => { S.layers[k] = el.checked; if (k === 'plan') S.userPlan = el.checked; draw(); });

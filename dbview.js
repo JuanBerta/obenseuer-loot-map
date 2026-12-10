@@ -8,7 +8,7 @@ const IDX = window.OBS_INDEX;
 const SCN = Object.fromEntries(IDX.scenes.map(s => [s.slug, s]));
 const SECTIONS = [
   ['items', 'Items'], ['recipes', 'Recipes'], ['vendors', 'Vendors'], ['tenement', 'Tenement'], ['upgrades', 'Upgrades'],
-  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['rtable', 'Recipe table'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['xp', 'Skill XP'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['crime', 'Crime'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
+  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['rtable', 'Recipe table'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['xp', 'Skill XP'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['crime', 'Crime'], ['osrat', 'OSRAT guide'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
 ];
 let DB = null, X = null;                       // raw data, derived indexes
 const V = { sec: 'items', key: null, q: '', f: '', e: '', e2: '', min: '', w: '', sk: '', lv: '', view: 'list', col: '', dir: 1, sort: 'name', lim: 300, init: false };
@@ -632,6 +632,7 @@ function secIcon(k) {
     case 'tenement': case 'upgrades': return imgIco(placeIcon('Tenement'));
     case 'tenants': { const t = DB.tenants.find(t => DB.icons && DB.icons.people && DB.icons.people[t[0]] != null); return t ? pIco(t[0]) : imgIco(placeIcon('Open Homes Company')); }
     case 'stations': case 'furniture': case 'fcraft': return imgIco(placeIcon('Möbelmann Furnitures', 'Commercial Furniture Shop'));
+    case 'osrat': return DB.icons && DB.icons.items && DB.icons.items[10720] != null ? iIco(10720) : '';
     case 'notes': { const r = Object.keys(DB.items).find(id => DB.items[id][2].includes('Readable')); return r ? iIco(r) : ''; }
   }
   return '';
@@ -922,13 +923,14 @@ const sort = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</
   if (V.sec === 'vendors') return `<select id="dbF" aria-label="Filter vendors"><option value="">All vendors</option>${[['items', 'Sell items'], ['buys', 'Buy from you'], ['furniture', 'Furniture'], ['vending', 'Vending machines']].map(([k, t]) => `<option value="${k}" ${V.f === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return '';
 }
-const BARE = new Set(['rtable', 'notes', 'list', 'food', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'crime', 'xp', 'power', 'diff']);
+const BARE = new Set(['rtable', 'notes', 'list', 'food', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'crime', 'osrat', 'xp', 'power', 'diff']);
 const INTRO = {
   now: 'Paste your inventory from the mod and see which recipes you can make right now, and which are one ingredient away.',
   level: 'The fastest and cheapest recipes to raise each crafting skill.',
   tcalc: 'Pick the tenement upgrades you want and see the money, materials and build time they cost.',
   loot: 'Which places hold the most loot, and what a place holds.',
   xp: 'How fast your skills level with the Skills Pack and the skill mods: set their XP numbers (or load them from the game or the config files) and see how many actions make a level.',
+  osrat: 'The OSRAT: what it needs, every red thing that lowers SMV, and the signal spots where something waits on the other side.',
   crime: 'Washing stolen items: how the dishwashers work, how long a wash takes, the chance it fails, and which items are worth washing.',
   power: 'Add the machines you plan to run and see their electricity draw and how many generators you need.',
   diff: 'What changed in the last game update: items, recipes, furniture and shops.',
@@ -1881,6 +1883,28 @@ const crWash = (item, d, stk) => {
   const v = item[1], time = Math.max(d[2], Math.min(d[3], Math.floor(v * d[0]))), base = Math.max(0, Math.min(0.99, v * d[1]));
   const fail = failNow([0, '', 'Washing', 'Cleaning', 0, base, 0, [], [], [], [], [], 0, [1, 1, 0]]);
   return { v, time, base, fail, stk, worth: v * stk };
+};
+EXTRA.osrat = function () {
+  const O = window.OBS_OSRAT, I = window.OBS_INDEX;
+  if (!O || !I) return '<div class="card"><h2>OSRAT guide</h2><p class="muted">No OSRAT data loaded.</p></div>';
+  const nameOf = {}; I.scenes.forEach(sc => { nameOf[sc.slug] = sc.name; });
+  const places = Object.entries(O.nodes).map(([slug, ns]) => ({ slug, name: nameOf[slug] || slug, glows: ns.filter(n => n[2] === 0), story: ns.filter(n => n[2] === 2) }));
+  const totalG = places.reduce((a, p) => a + p.glows.length, 0), totalS = places.reduce((a, p) => a + p.story.length, 0);
+  const pl = p => `<a class="dbl" href="#/${encodeURIComponent(p.slug)}">${esc(p.name)}</a>`;
+  let h = `<div class="card"><h2>OSRAT guide</h2>
+  <p>The ${link('items', '10720', 'Osrat')} is a handheld device that picks up signals from the "other side". Near a signal it beeps and its lights climb; use it there and you cross into the wasteland, where something is waiting.</p>
+  <h3>What it needs</h3><ul>
+  <li>The Osrat itself, with charged AA batteries in it (it runs on battery charge).</li>
+  <li>The <b>Black amulet</b>, a task item. Krista Annina gives it to you once you have talked with her about her dreams and tell her what you saw in the black world. Without the amulet the Osrat stays silent.</li>
+  <li>The Osrat in your hands: it only reacts while it is equipped and visible.</li></ul>
+  <h3>Red things: ${totalG} of them, each −10 SMV</h3>
+  <p>A red thing (the game calls it a wasteland glow) is a small red light. Touch it once to lower your SMV by 10; then it is gone for good, and the game counts how many you collected. Each one has its own Osrat signal, so the Osrat beeps as you get close. On the map they are the red dots (layer "OSRAT: glows and signals").</p>
+  <p>${places.filter(p => p.glows.length).sort((a, b) => b.glows.length - a.glows.length || a.name.localeCompare(b.name)).map(p => `${pl(p)} ×${p.glows.length}`).join(' · ')}</p>
+  <h3>Signal spots with something on the other side: ${totalS}</h3>
+  <p>These signals are part of the story: people and places you can only reach through the Osrat, such as the dead. Purple dashed circles on the map; the circle is about where the Osrat starts to react.</p>
+  <ul>${places.flatMap(p => p.story.map(n => `<li><b>${esc(n[5])}</b> · ${pl(p)}</li>`)).join('')}</ul>
+  <p class="muted">Names of the story spots come from the game files, not from the dialogue, so a few are rough (for example "Shadow blob"). Positions and counts are from the game data; some spots only switch on at a certain point of the story.</p></div>`;
+  return h;
 };
 EXTRA.crime = function () {
   const ws = crWashers(); if (!ws.length) return '<div class="card"><h2>Crime</h2><p class="muted">No dishwasher data found.</p></div>';
