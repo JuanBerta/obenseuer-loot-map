@@ -180,10 +180,10 @@ const stationFor = r => { const l = stationsOf(r); if (!l.length) return null;
   if (eqTmp && eqTmp.rid === r[0]) { const t = l.find(x => x.id === eqTmp.id); if (t) return t; }
   return l.find(x => x.id === String(stationRec[r[0]])) || l.find(x => x.id === String(stationPick[r[2]])) || l[0]; };
 const eqOf = r => { const s = stationFor(r); return s ? s.q : 1; };
-const stInfo = x => `quality ${+x.q.toFixed(2)}${x.mods.length ? ' \u00b7 ' + x.mods.join(', ') : ''}`;
+const stInfo = x => `efficiency ${effPct(x.q)}${x.mods.length ? ' \u00b7 ' + x.mods.join(', ') : ''}`;
 const stationSelect = r => { const l = stationsOf(r); if (!l.length) return ''; const cur = stationFor(r).id;
   if (l.length < 2) return `${esc(l[0].n)} <small class="muted">(${esc(stInfo(l[0]))})</small>`;
-  return `<select data-station="${r[0]}" aria-label="Workstation for ${esc(r[1])}" title="The workstation sets an equipment quality that multiplies the quality you craft at and changes the fail chance">${l.map(x => `<option value="${x.id}" ${x.id === cur ? 'selected' : ''}>${esc(x.n)} \u00b7 ${esc(stInfo(x))}</option>`).join('')}</select>`; };
+  return `<select data-station="${r[0]}" aria-label="Workstation for ${esc(r[1])}" title="The workstation's efficiency multiplies the quality you craft at and changes the fail chance">${l.map(x => `<option value="${x.id}" ${x.id === cur ? 'selected' : ''}>${esc(x.n)} \u00b7 ${esc(stInfo(x))}</option>`).join('')}</select>`; };
 function setStation(rid, id) { stationRec[rid] = id; try { localStorage.setItem('obs-stations-r', JSON.stringify(stationRec)); } catch (e) {} clearRP(); if (V.sec === 'recipes' || V.sec === 'items') renderList(); renderDetail(); }
 // The average quality of the ingredients that have one multiplies the result (the game's CraftingBase.GetQualityFactor); items without a quality, like seeds, are left out of that average.
 let IQ = 1; try { const v = +localStorage.getItem('obs-iq'); if (v >= 0.25 && v <= 2) IQ = v; } catch (e) {}
@@ -808,6 +808,7 @@ const fxLine = id => { const st = DB.items[id] && DB.items[id][9]; if (!st) retu
 const lvOk = r => { if (!V.lv) return true; const need = r[4] || 0; return V.lv === 'me' ? need <= lvlOf(r[3]) : need <= +V.lv; };
 // ---------- lists ----------
 let STNREC = null; const stnSoldMemo = {};
+const effPct = q => Math.round(q * 100) + '%';   // the game shows equipment quality as "Efficiency: N%"
 const stnQ = f => f[5] && f[5].length ? Math.max(...f[5].map(x => x[9] || 1)) : 1;   // equipment quality of a workstation
 const stnSold = id => stnSoldMemo[id] != null ? stnSoldMemo[id] : (stnSoldMemo[id] = DB.vendors.some(v => furnSells(v, +id)));
 function rows() {
@@ -871,7 +872,7 @@ function rows() {
         && (!V.w.includes('s') || stnSold(id)) && (!V.w.includes('b') || (DB.bp && DB.bp.f[id])) && (!V.w.includes('p') || powerOf(f).some(e => e[0] === 0)));
       const cmp = { pricelo: (a, b) => oc(a[1]) - oc(b[1]), pricehi: (a, b) => oc(b[1]) - oc(a[1]), value: (a, b) => oc(b[1]) - oc(a[1]), qual: (a, b) => stnQ(b[1]) - stnQ(a[1]), recipes: (a, b) => nRec(b[1]) - nRec(a[1]) }[V.sort];
       return list.sort((a, b) => (cmp ? cmp(a, b) : 0) || a[1][0].localeCompare(b[1][0]))
-        .map(([id, f]) => [id, f[0], f[4].join(', ') + ' \u00b7 quality ' + fmt(stnQ(f)) + ' \u00b7 ' + price(f) + (DB.bp && DB.bp.f[id] && !stnSold(id) ? ' \u00b7 blueprint' : ''), fIco(id)]);
+        .map(([id, f]) => [id, f[0], f[4].join(', ') + ' \u00b7 efficiency ' + effPct(stnQ(f)) + ' \u00b7 ' + price(f) + (DB.bp && DB.bp.f[id] && !stnSold(id) ? ' \u00b7 blueprint' : ''), fIco(id)]);
     }
     case 'fcraft': { const sk = V.sk, lst = V.f;
       return Object.keys(DB.bp.f).filter(id => DB.furniture[id] && (m(DB.furniture[id][0]) || (DB.furniture[id][9] || []).some(m)) && (!lst || DB.bp.f[id][0][7] === lst) && (!sk || DB.bp.f[id][0][1] === sk))
@@ -906,11 +907,11 @@ const sort = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</
   if (V.sec === 'tenants') return `<select id="dbF" aria-label="Filter tenants"><option value="">All tenants</option>${[['Small', 'Accept a small apartment'], ['Medium', 'Accept a medium apartment'], ['Large', 'Accept a large apartment'], ['OC', 'Pay OC'], ['RM', 'Pay RM']].map(([k, t]) => `<option value="${k}" ${V.f === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   if (V.sec === 'stations') {
     const types = Object.keys(X.furnTypes).filter(k => X.furnTypes[k].some(id => DB.furniture[id] && DB.furniture[id][4] && DB.furniture[id][4].length)).sort();
-    const sortS = `<select id="dbSort" aria-label="Sort"><option value="name">A\u2013Z</option>${so('pricelo', 'Price: low to high')}${so('pricehi', 'Price: high to low')}${so('qual', 'Best quality first')}${so('recipes', 'Most recipes first')}</select>`;
+    const sortS = `<select id="dbSort" aria-label="Sort"><option value="name">A\u2013Z</option>${so('pricelo', 'Price: low to high')}${so('pricehi', 'Price: high to low')}${so('qual', 'Best efficiency first')}${so('recipes', 'Most recipes first')}</select>`;
     const chipsS = [['s', 'Sold in shops'], ['b', 'Has a blueprint'], ['p', 'Needs electricity']].map(([k, t]) => `<button type="button" class="tg${V.w.includes(k) ? ' on' : ''}" data-w="${k}" aria-pressed="${V.w.includes(k)}">${t}</button>`).join('');
     return opt(types, 'All workstation types') + sortS
       + `<select id="dbSP" aria-label="Price"><option value="">Any price</option>${[['free', 'No price (not sold)'], ['oc', 'Costs OC'], ['rm', 'Costs RM']].map(([k, t]) => `<option value="${k}" ${V.e === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`
-      + `<select id="dbSQ" aria-label="Minimum quality" title="Equipment quality multiplies the quality of what you craft and cuts the fail chance"><option value="">Any quality</option>${['1', '1.5', '2', '3', '4'].map(q => `<option value="${q}" ${V.e2 === q ? 'selected' : ''}>Quality ${q}+</option>`).join('')}</select>`
+      + `<select id="dbSQ" aria-label="Minimum efficiency" title="Efficiency (the game's tooltip on a workstation): affects working speed, output quality and fuel economy"><option value="">Any efficiency</option>${['1', '1.5', '2', '3', '4'].map(q => `<option value="${q}" ${V.e2 === q ? 'selected' : ''}>Efficiency ${Math.round(q * 100)}%+</option>`).join('')}</select>`
       + `<input id="dbMin" type="number" min="0" step="any" inputmode="decimal" placeholder="Max price (OC)" aria-label="Maximum price in OC (1 RM = 10 OC)" value="${esc(V.min)}">`
       + `<div class="chips">${chipsS}</div>`;
   }
@@ -946,7 +947,7 @@ const INTRO = {
   furniture: 'Every piece of furniture, its price, the shops that sell and buy it, and what it lets you craft.',
   food: 'Which foods and drinks keep lifting your mood, and how many different ones to rotate.',
   fcraft: 'Every piece of furniture you can craft from a blueprint: what it costs, where to buy the materials and how long it takes. Pick the number of crafts to see the whole shopping trip.',
-  stations: 'Every workstation you can craft at. Search by name or recipe type, and filter by type, price, equipment quality, whether shops sell it and whether it needs electricity. 1 RM = 10 OC.',
+  stations: 'Every workstation you can craft at. Search by name or recipe type, and filter by type, price, efficiency, whether shops sell it and whether it needs electricity. 1 RM = 10 OC.',
   list: 'Recipes you plan to make, with everything you need and where to find it.',
   notes: 'Things in the game data that look wrong or inconsistent. Some may be intentional.',
 };
@@ -1193,10 +1194,10 @@ function powerBlock(list) {
     if (use > 0 && gen <= 0) r.push([kind === 0 ? 'Electricity use' : 'Power use', w(use) + (idle >= 0 ? ` · ${w(idle)} idle` : '')]);
     if (fuel || fuels.length) r.push(['Fuel', (fuel ? 'burns ' : 'accepts ') + (fuels.join(', ') || 'fuel') + (liquid ? ' (liquid)' : '')]);
     if (kind === 0 && !grid) r.push(['Grid', 'not connected to the building grid']);
-    r.push(['Equipment quality', String(q)]); if (up) r.push(['Upgrade slots', String(up)]);
+    if (gen <= 0) r.push(['Efficiency', effPct(q || 1)]); if (up) r.push(['Upgrade slots', String(up)]);
     return r.map(([a, b]) => { const o = [a + t, b]; t = ''; return o; });
   });
-  return `<h3>Stats</h3><div class="facts">${rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</div><p class="muted">Read from the game's files. Equipment quality multiplies the quality of what you craft and lowers the fail chance.</p>`;
+  return `<h3>Stats</h3><div class="facts">${rows.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('')}</div><p class="muted">Read from the game's files. Efficiency is what the game shows in the station's window: it affects working speed, output quality and fuel economy, and lowers the fail chance.</p>`;
 }
 // ---------- Furniture crafting: what a blueprint costs, where to buy the materials, how long it takes ----------
 let fcQ = {}; try { fcQ = JSON.parse(localStorage.getItem('obs-fcq') || '{}') || {}; } catch (e) { fcQ = {}; }
@@ -1270,7 +1271,7 @@ function furnCard(id) {
   h += `<p><b>Price:</b> ${priceBoth(f)} <small class="muted">(1 RM = 10 OC)</small></p>`;
   if (types.length) {
     const rs = DB.recipes.filter(r => types.includes(r[2])).sort((a, b) => a[1].localeCompare(b[1]));
-    h += `<p>Workstation: ${types.map(esc).join(', ')}${sk.length ? ' · trains ' + sk.map(esc).join(', ') : ''}</p>${rs.length ? `<h3>Recipes · ${rs.length}</h3>${ul(rs.map(r => rl(r[0])))}` : ''}`;
+    h += `<p>Workstation: ${types.map(esc).join(', ')}${sk.length ? ' · trains ' + sk.map(esc).join(', ') : ''}${f[5] && f[5].length ? ` · <b>efficiency ${effPct(stnQ(f))}</b> <small class="muted">(working speed, output quality and fuel economy)</small>` : ''}</p>${rs.length ? `<h3>Recipes · ${rs.length}</h3>${ul(rs.map(r => rl(r[0])))}` : ''}`;
   }
   if (f[10]) h += stationStats(f[10]);
   if (f[6]) h += `<p>${esc(f[6])}</p>`;
