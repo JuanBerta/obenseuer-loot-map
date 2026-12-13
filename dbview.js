@@ -1016,7 +1016,7 @@ function learnedBy(r) {
   // a recipe card lying in the world: picking it up teaches the recipe (owned ones count as stealing)
   const cards = (DB.rc && DB.rc[r[0]]) || [], per = {};
   cards.forEach(([sl, , , ow]) => { const e = per[sl] || (per[sl] = { n: 0, own: false }); e.n++; if (ow) e.own = true; });
-  booksFor(r[0]).forEach(([sl, x, y, z, ow, nm, mx, ids]) => rows.push(`<span>Take a book</span><span>${esc(nm)} recipes in ${esc(sceneName(sl))} <small class="muted">${bookOdds(mx, ids.length)}${ow ? ' · owned by ' + esc(ow) + ', so taking it is stealing' : ''}</small> ${mapBtn(sl, '', 'Open on the map', '@' + x + ',' + z + ',' + y)}</span>`));
+  booksFor(r[0]).forEach(([sl, x, y, z, ow, nm, mx, ids]) => rows.push(`<span>Take a book</span><span>${esc(bookKind(nm))} book in ${esc(sceneName(sl))} <small class="muted">${bookOdds(mx, ids.length)}${ow ? ' · owned by ' + esc(ow) + ', so taking it is stealing' : ''}</small> ${mapBtn(sl, '', 'Open on the map', '@' + x + ',' + z + ',' + y)}</span>`));
   Object.entries(per).forEach(([sl, e]) => rows.push(`<span>Pick up</span><span>${esc(sceneName(sl))}${e.n > 1 ? ' <small class="muted">(' + e.n + ' cards)</small>' : ''}${e.own ? ' <small class="muted">owned, so taking it is stealing</small>' : ''} ${mapBtn(sl, '', 'Open on the map')}</span>`));
   return `<h3>Learned by</h3>${mine}${rows.length ? `<div class="facts">${rows.join('')}</div>` : ''}<p class="muted">${rows.length ? 'Other ways to get it (a dialogue, mail) are not in this data yet.' : 'No book teaches it and no recipe card lies in the world. The game hands it out some other way (a dialogue, mail), which is not in this data yet.'}</p>`;
 }
@@ -1920,42 +1920,69 @@ EXTRA.osrat = function () {
   <p class="muted">Names of the story spots come from the game files, not from the dialogue, so a few are rough (for example "Shadow blob"). Positions and counts are from the game data; some spots only switch on at a certain point of the story.</p></div>`;
   return h;
 };
+// Readable book kind: "Cooking Basic (Levels 0-3) (2)" -> "Cooking Basic (skill 0-3)"
+const bookKind = nm => nm.replace(/_/g, ' ').replace(/(\s*\(\d+\)|\s+\d+)+$/, '').replace(/\(Levels (\d+-\d+)\)/, '(skill $1)').replace(/^\w/, c => c.toUpperCase());
+let RSQ = '';
+document.addEventListener('input', e => { if (e.target.id !== 'rsQ') return; RSQ = e.target.value; clearTimeout(rsT); rsT = setTimeout(() => { renderDetail(); const i = $('#rsQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); });
+let rsT;
 EXTRA.rsrc = function () {
   const B = DB.rb || [], C = DB.rc || {};
-  const pl = (sl, x, y, z) => `${esc(sceneName(sl))} ${mapBtn(sl, '', 'Show', x != null ? '@' + x + ',' + z + (y != null ? ',' + y : '') : '')}`;
-  const ownTxt = ow => ow ? ` <small class="bad">owned by ${esc(ow)}: taking it is stealing</small>` : '';
-  const CERT = Object.values(X.R).filter(r => r[8].some(o => o[0] === 19030) || /Certificate of Authenticity/.test(r[1])).map(r => r[0]);
-  const certSet = new Set(CERT);
+  const foc = (x, y, z) => '@' + x + ',' + z + (y != null ? ',' + y : '');
+  const at = (sl, x, y, z, t) => `<a href="#" class="dbl" data-map="${esc(sl)}" data-q="" data-focus="${foc(x, y, z)}">${esc(t || 'map')}</a>`;
+  const own = ow => ow ? ` <small class="bad">${/^(\?|Default .*)$/.test(ow) ? 'owned' : 'owned by ' + esc(ow)}, stealing</small>` : '';
+  const chance = (mx, n) => mx > 0 && mx < n ? `1 random recipe out of ${n}` : `all ${n} recipes`;
+  const pct = (mx, n) => mx > 0 && mx < n ? ` <small class="muted">(${Math.max(1, Math.round(mx / n * 100))}% chance it is this one)</small>` : '';
+  // every way to learn one recipe
+  const waysOf = rid => {
+    const w = [];
+    const cs = {}; (C[rid] || []).forEach(c => (cs[c[0]] = cs[c[0]] || []).push(c));
+    Object.entries(cs).forEach(([sl, l]) => w.push({ sure: 1, sl, h: `<b>Card</b> in ${esc(sceneName(sl))}${l.length > 1 ? ' ×' + l.length : ''} · ${l.map(([, x, z, ow], i) => at(sl, x, null, z, l.length > 1 ? 'map ' + (i + 1) : 'map') + own(ow)).join(' · ')}` }));
+    B.filter(b => b[7].includes(rid)).forEach(([sl, x, y, z, ow, nm, mx, ids]) => w.push({ sure: mx > 0 && mx < ids.length ? 0 : 1, sl, h: `<b>${esc(bookKind(nm))} book</b> in ${esc(sceneName(sl))} · ${at(sl, x, y, z)}${own(ow)} <small class="muted">· ${chance(mx, ids.length)}</small>${pct(mx, ids.length)}` }));
+    (X.R[rid][16] || []).forEach(([bk, n, mx]) => w.push({ sure: mx > 0 && mx < n ? 0 : 1, sl: '', h: `<b>Read</b> ${il(bk)} <small class="muted">${mx > 0 && mx < n ? `teaches ${mx} random recipes out of ${n}` : 'teaches it'} · find or buy it, its page says where</small>` }));
+    return w.sort((p, q) => q.sure - p.sure || sceneName(p.sl).localeCompare(sceneName(q.sl)));
+  };
+  const recBlock = rid => { if (!X.R[rid][12]) return `<li>${rl(rid)} <small class="good">no need to learn it: every workstation of its type shows it from the start</small></li>`; const w = waysOf(rid); return `<li>${rl(rid)}${w.length ? `<ul>${w.map(x => `<li>${x.h}</li>`).join('')}</ul>` : ' <small class="muted">no book, card or magazine found: it comes from a dialogue, mail or a task</small>'}</li>`; };
+  const learnable = Object.values(X.R).filter(r => r[12]);
   let h = `<div class="card"><h2>Recipe sources</h2>
-  <p>Recipes marked "must be learned" only show up at a workstation once you know them. You learn them from <b>recipe books</b> and <b>recipe cards</b> lying in the world (take them; an owned one counts as stealing) and from <b>books and magazines</b> you read. Each recipe's page also lists where it comes from.</p>`;
+  <p>Recipes marked "must be learned" only appear at a workstation once you know them. There are three ways to learn one:</p>
+  <ul><li><b>Recipe card</b>: lying somewhere, teaches one recipe for sure.</li>
+  <li><b>Recipe book</b>: lying somewhere, teaches <b>one random recipe</b> from a list. The pick is redone each time the book respawns, so you can come back. Many lists also hold recipes everyone has from the start, which teach nothing new.</li>
+  <li><b>Book or magazine</b> you carry and read from your inventory.</li></ul>
+  <p>Owned ones count as stealing. Each "map" link opens the place and zooms to the exact spot. Search a recipe below to see every place it comes from.</p>
+  <p><input id="rsQ" type="search" placeholder="Where do I learn… e.g. certificate, soup, beer" value="${esc(RSQ)}" autocomplete="off" aria-label="Search a recipe" style="width:min(100%,32em)"></p>`;
+  const q = RSQ.trim().toLowerCase();
+  if (q) {
+    const hits = Object.values(X.R).filter(r => r[1].toLowerCase().includes(q)).sort((a, c) => c[12] - a[12] || a[1].localeCompare(c[1]));
+    h += `<h3>${hits.length} recipe${hits.length === 1 ? '' : 's'} matching "${esc(RSQ)}"</h3>${hits.length ? `<ul>${hits.slice(0, 60).map(r => recBlock(r[0])).join('')}</ul>${hits.length > 60 ? '<p class="muted">First 60 shown; type more to narrow it down.</p>' : ''}` : '<p class="muted">No recipe matches.</p>'}`;
+    return h + '</div>';
+  }
   // certificates first
-  const cBooks = B.filter(b => b[7].some(i => certSet.has(i)));
-  const cCards = CERT.flatMap(id => (C[id] || []).map(c => [id, c]));
-  const cRead = {}; CERT.forEach(id => (X.R[id][16] || []).forEach(([bk, n, mx]) => { (cRead[bk] = cRead[bk] || { n, mx, ids: [] }).ids.push(id); }));
-  h += `<h3>Certificates of Authenticity (forgery) · ${CERT.length} recipes</h3>
-  <p>Forging a ${link('items', '19030', 'Certificate of Authenticity')} is what some shops want before they buy gold and silver items. You make the certificates at a paperwork station with the Special modifier.</p><ul>`;
-  cBooks.forEach(([sl, x, y, z, ow, nm, mx, ids]) => { const k = ids.filter(i => certSet.has(i)).length; h += `<li><b>${esc(nm)} recipe book</b> in ${pl(sl, x, y, z)}${ownTxt(ow)}<br><small class="muted">${bookOdds(mx, ids.length)}; ${k} of them are certificate recipes. The pick is redone when the book respawns, so come back if you got one you know.</small></li>`; });
-  Object.entries(cRead).forEach(([bk, o]) => { h += `<li>Read ${il(bk)} <small class="muted">${o.mx > 0 ? `teaches ${o.mx} of its ${o.n} recipes at random; ${o.ids.length} of them are certificates (the silver ones)` : 'teaches its recipes'}. Its page shows where to find or buy it.</small></li>`; });
-  cCards.forEach(([id, [sl, x, z, ow]]) => { h += `<li>Recipe card: ${rl(id)} in ${pl(sl, x, null, z)}${ownTxt(ow)}</li>`; });
-  const none = CERT.filter(id => !cBooks.some(b => b[7].includes(id)) && !(X.R[id][16] || []).length && !(C[id] || []).length);
-  h += `</ul>${none.length ? `<p class="muted">No world source found for: ${none.map(id => esc(X.R[id][1])).join(', ')}.</p>` : ''}`;
-  // every book in the world, grouped by kind
-  const kinds = {}; B.forEach(b => { (kinds[b[5]] = kinds[b[5]] || []).push(b); });
-  h += `<h3>Recipe books in the world · ${B.length}</h3><p class="muted">Each book picks its recipes at random from a list (by workstation type, tag and skill level) when the place loads, and again when it respawns. Open a kind to see the places and every recipe it can teach.</p>`;
-  Object.keys(kinds).sort().forEach(k => {
-    const bs = kinds[k], ids = [...new Set(bs.flatMap(b => b[7]))].filter(i => X.R[i]).sort((a, c) => X.R[a][1].localeCompare(X.R[c][1]));
-    h += `<details><summary><b>${esc(k)}</b> · ${bs.length} book${bs.length > 1 ? 's' : ''} · ${bookOdds(bs[0][6], bs[0][7].length)}</summary><ul>${bs.map(([sl, x, y, z, ow]) => `<li>${pl(sl, x, y, z)}${ownTxt(ow)}</li>`).join('')}</ul><p class="muted">Can teach:</p>${ul(ids.map(rl))}</details>`;
-  });
-  // recipe cards, by place
-  const byScene = {}; Object.entries(C).forEach(([id, cs]) => cs.forEach(([sl, x, z, ow]) => { (byScene[sl] = byScene[sl] || []).push([+id, x, z, ow]); }));
-  const nCards = Object.values(byScene).reduce((a, l) => a + l.length, 0);
-  h += `<h3>Recipe cards in the world · ${nCards}</h3><p class="muted">A card teaches one recipe for sure.</p>`;
-  Object.keys(byScene).sort((a, c) => sceneName(a).localeCompare(sceneName(c))).forEach(sl => {
-    h += `<details><summary><b>${esc(sceneName(sl))}</b> · ${byScene[sl].length}</summary><ul>${byScene[sl].filter(([id]) => X.R[id]).map(([id, x, z, ow]) => `<li>${rl(id)} ${mapBtn(sl, '', 'Show', '@' + x + ',' + z)}${ownTxt(ow)}</li>`).join('')}</ul></details>`;
+  const CERT = learnable.filter(r => /Certificate of Authenticity/.test(r[1])).map(r => r[0]);
+  if (CERT.length) {
+    const fb = B.filter(b => b[7].some(i => CERT.includes(i)));
+    h += `<h3>Certificates of Authenticity (forgery)</h3><p>Some shops only buy gold and silver items with a ${link('items', '19030', 'Certificate of Authenticity')}. You forge them at a paperwork station with the Special modifier. All ${CERT.length} recipes come from these places:</p><ul>`;
+    fb.forEach(([sl, x, y, z, ow, nm, mx, ids]) => { h += `<li><b>${esc(bookKind(nm))} book</b> in ${esc(sceneName(sl))}${own(ow)} ${at(sl, x, y, z)}<br><small class="muted">teaches ${chance(mx, ids.length)}; ${ids.filter(i => CERT.includes(i)).length} of them are certificates (all ${CERT.length}). Take it, and if it was one you know, come back after it respawns.</small></li>`; });
+    const mags = {}; CERT.forEach(id => (X.R[id][16] || []).forEach(([bk, n, mx]) => { (mags[bk] = mags[bk] || { n, mx, c: 0 }).c++; }));
+    Object.entries(mags).forEach(([bk, o]) => { h += `<li><b>Read</b> ${il(bk)}<br><small class="muted">teaches ${o.mx} random recipes out of ${o.n}; ${o.c} of them are certificates (silver only).</small></li>`; });
+    h += `</ul><p class="muted">Search "certificate" above for each recipe one by one.</p>`;
+  }
+  // by place
+  const places = {};
+  const P = sl => places[sl] || (places[sl] = { cards: [], books: [] });
+  Object.entries(C).forEach(([id, cs]) => cs.forEach(([sl, x, z, ow]) => { if (X.R[id]) P(sl).cards.push([+id, x, z, ow]); }));
+  B.forEach(b => P(b[0]).books.push(b));
+  h += `<h3>By place</h3><p class="muted">Open a place to see each card and book in it. Cards tell you the exact recipe; books list what they might teach.</p>`;
+  Object.keys(places).sort((a, c) => sceneName(a).localeCompare(sceneName(c))).forEach(sl => {
+    const pc = places[sl];
+    const parts = [pc.cards.length ? pc.cards.length + ' card' + (pc.cards.length > 1 ? 's' : '') : '', pc.books.length ? pc.books.length + ' book' + (pc.books.length > 1 ? 's' : '') : ''].filter(Boolean).join(', ');
+    h += `<details><summary><b>${esc(sceneName(sl))}</b> · ${parts}</summary>`;
+    if (pc.cards.length) h += `<p><b>Recipe cards</b></p><ul>${pc.cards.sort((a, c) => X.R[a[0]][1].localeCompare(X.R[c[0]][1])).map(([id, x, z, ow]) => `<li>${rl(id)}${own(ow)} ${at(sl, x, null, z)}</li>`).join('')}</ul>`;
+    if (pc.books.length) h += `<p><b>Recipe books</b> <small class="muted">(each teaches one random recipe from its list)</small></p><ul>${pc.books.map(([, x, y, z, ow, nm, mx, ids]) => { const rs = ids.filter(i => X.R[i]).sort((a, c) => X.R[a][1].localeCompare(X.R[c][1])); const need = rs.filter(i => X.R[i][12]); return `<li>${esc(bookKind(nm))} book${own(ow)} ${at(sl, x, y, z)}<details><summary><small>Can teach ${chance(mx, rs.length)}${need.length < rs.length ? ` · ${need.length} of them must be learned` : ''}</small></summary>${need.length ? ul(need.map(rl)) : '<p class="muted">None that must be learned.</p>'}${need.length < rs.length ? `<p class="muted">The other ${rs.length - need.length} are recipes you already have from the start, so drawing one of them teaches nothing new.</p>` : ''}</details></li>`; }).join('')}</ul>`;
+    h += `</details>`;
   });
   // readables
   const rd = {}; Object.values(X.R).forEach(r => (r[16] || []).forEach(([bk, n, mx]) => { (rd[bk] = rd[bk] || { n, mx, c: 0 }).c++; }));
-  h += `<h3>Books and magazines to read · ${Object.keys(rd).length}</h3><p class="muted">Items: find or buy them, then read them from your inventory. Their pages show where they turn up.</p>${ul(Object.entries(rd).sort((a, c) => c[1].c - a[1].c).map(([bk, o]) => `${il(bk)} <small class="muted">${o.mx > 0 ? `teaches ${o.mx} of ${o.c} at random` : `teaches ${o.c}`}</small>`))}`;
+  h += `<h3>Books and magazines to read</h3>${ul(Object.entries(rd).sort((a, c) => c[1].c - a[1].c).map(([bk, o]) => `${il(bk)} <small class="muted">${o.mx > 0 && o.mx < o.c ? `teaches ${o.mx} random recipes out of ${o.c}` : `teaches ${o.c} recipes`}</small>`))}`;
   h += `<p class="muted">From the game files (every recipe book and card placed in the scenes). Recipes given by dialogue, mail or tasks are not in this data.</p>`;
   return h + '</div>';
 };
