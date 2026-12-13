@@ -952,11 +952,15 @@ else { try { if (localStorage.getItem('obs-live') === '1') setTimeout(() => live
 
 // Used by the database pages (dbview.js) to jump to a scene, optionally with a search.
 window.OBS_MAP = { show(slug, q, focus) {
+  // focus "@x,z[,y]" zooms to a spot (e.g. a recipe book); any other text selects the shop or person with that name
+  const at = /^@(-?[\d.]+),(-?[\d.]+)(?:,(-?[\d.]+))?$/.exec(focus || '');
+  if (at) { focus = null; S.pendingFocus = { x: +at[1], z: +at[2], y: at[3] != null ? +at[3] : null }; }
   S.pendingShop = focus || null;
   S.cat = null; $('#catChip').classList.add('hidden'); S.q = q || ''; $('#q').value = S.q; S.sel = null; S.selF = null;
   if (SC[slug]) S.region = SC[slug].group; renderTabs(); resizeNow();
   if (S.scene === slug && S.data) {
-    fit(); refresh(); if (!S.pendingShop && searching()) focusFirstMatch();
+    fit(); refresh(); if (!S.pendingShop && !S.pendingFocus && searching()) focusFirstMatch();
+    if (S.pendingFocus) { const f = S.pendingFocus; S.pendingFocus = null; showFloorOf(f); S.view = { cx: f.x, cz: f.z, s: 9 }; S.autoFit = false; draw(); }
     if (S.pendingShop) { const f = S.data.services.find(x => x.kind === 'vendor' && x.title === S.pendingShop) || (S.data.people || []).find(x => x.name === S.pendingShop); S.pendingShop = null; if (f) { S.selF = f; showFloorOf(f); S.view = { cx: f.x, cz: f.z, s: 9 }; S.autoFit = false; renderDetail(); draw(); $('#detail').classList.add('open'); } }
   } else openScene(slug);
 } };
