@@ -1,0 +1,22 @@
+"""Writes data/recipes.js (window.OBS_RECIPES = {nodes: {sceneSlug: [[x, z, y, kind, label, owned, recipeId], ...]}}) for the map's Recipes layer.
+kind 0 = recipe card (label = the recipe), 1 = recipe book (label = its kind, teaches one random recipe of its list).
+From tools/recipe_cards.json (cards, with height) and data/db.js rb (books). Run from the repo root after patch_recipe_books.py."""
+import json, os, re
+here = os.path.dirname(os.path.abspath(__file__)); site = os.path.join(here, '..')
+def load(p):
+    s = open(p, encoding='utf-8').read(); return json.loads(s[s.index('{'):s.rindex('}') + 1])
+IDX = load(os.path.join(site, 'data', 'index.js')); D = load(os.path.join(site, 'data', 'db.js'))
+slug_of = {x['scene']: x['slug'] for x in IDX['scenes']}
+R = {r[0]: r for r in D['recipes']}
+nodes = {}
+for c in json.load(open(os.path.join(here, 'recipe_cards.json'))):
+    sl = slug_of.get(c['scene'])
+    if not sl or not c.get('active', True): continue
+    x, y, z = c['pos']
+    for rid in c['ids']:
+        if rid in R: nodes.setdefault(sl, []).append([round(x, 2), round(z, 2), round(y, 2), 0, R[rid][1], 1 if c.get('ownerId', 0) > 1 else 0, rid])
+kind = lambda nm: re.sub(r'\(Levels (\d+-\d+)\)', r'(skill \1)', re.sub(r'(\s*\(\d+\)|\s+\d+)+$', '', nm.replace('_', ' '))).strip()
+for sl, x, y, z, ow, nm, mx, ids in D.get('rb', []):
+    nodes.setdefault(sl, []).append([x, z, y, 1, kind(nm)[:1].upper() + kind(nm)[1:], 1 if ow else 0, 0])
+open(os.path.join(site, 'data', 'recipes.js'), 'w', encoding='utf-8').write('window.OBS_RECIPES=' + json.dumps({'nodes': nodes}, ensure_ascii=False, separators=(',', ':')) + ';')
+print(sum(len(v) for v in nodes.values()), 'recipe spots in', len(nodes), 'places')

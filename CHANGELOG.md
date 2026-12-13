@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Map: new **Recipe cards & books** layer (Layers menu, on by default). Cards are a small "R" card, books a brown book; hover for what it teaches. Owned ones have a red border.
 - New **Recipe sources** page (Database): every recipe book and recipe card lying in the world, and the magazines that teach recipes, with "Show" buttons that zoom the map to the spot. Forged Certificates of Authenticity come first (the Forgery book in Mentti A, next to Passmore's Contrabands, and the Open Sewer Magazine). Recipe pages now list the recipe books that can teach them too.
 - Workstations now show **Efficiency** (as the game calls it, e.g. "Efficiency 150%") on the list, on each station page and in the recipe workstation picker; sort and filter by it.
 - Ingredients a recipe takes by the use (charges) show as uses: "10 uses Stollandia Vodka · of 15" instead of "10×". Fixed: in the "How to craft" box on item pages every ingredient wrongly said "comes back".
