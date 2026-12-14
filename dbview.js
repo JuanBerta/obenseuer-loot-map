@@ -257,12 +257,15 @@ const modLevel = xp => xp > 0 ? Math.floor(Math.min(10, 1 + xp / 1000)) : 0;   /
 // Artisan Pay writes its settings into the save (a small marker); Haggling is read from its skill XP. Both can also be switched on by hand.
 const ART_GUID = 'JuanBerta_ArtisanPay_Save_001';
 const ART_DEF = { on: true, skills: 'Cooking,Mashing,Brewing,Distilling,Malting', food: 1.5, alc: 1.8, skillBonus: 0.06, skipQ: true, buy: false, loop: true, mwMin: 7, mwChance: 0.1, mwBonus: 0.4, mwMax: 2.5, yield: 0.025, save: 0.03 };
-const HAG_RATE = 0.012;   // Haggling: 1.2% per level, both ways (its default setting)
+// Haggling: per level, its config (Prices.DiscountPerLevel when you buy, Prices.SellBonusPerLevel when you sell; 0.012 = 1.2%)
+const hagBuyRate = () => { try { return xn('hg/Prices.DiscountPerLevel'); } catch (e) { return 0.012; } };
+const hagSellRate = () => { try { return xn('hg/Prices.SellBonusPerLevel'); } catch (e) { return 0.012; } };
 let modState = { artisan: { on: false, cfg: Object.assign({}, ART_DEF), fromSave: false }, haggling: { on: false, lvl: 0, fromSave: false } };
 try { const m = JSON.parse(localStorage.getItem('obs-mods') || 'null'); if (m && m.artisan && m.haggling) modState = { artisan: Object.assign(modState.artisan, m.artisan, { cfg: Object.assign({}, ART_DEF, m.artisan.cfg) }), haggling: Object.assign(modState.haggling, m.haggling) }; } catch (e) {}
 const saveMods = () => { try { localStorage.setItem('obs-mods', JSON.stringify(modState)); } catch (e) {} };
 const artOn = () => modState.artisan.on && modState.artisan.cfg.on !== false;
-const hagDisc = () => modState.haggling.on ? Math.min(0.5, HAG_RATE * (modState.haggling.lvl || 0)) : 0;
+const hagDisc = () => modState.haggling.on ? Math.min(0.5, hagBuyRate() * (modState.haggling.lvl || 0)) : 0;
+const hagBonus = () => modState.haggling.on ? Math.min(0.5, hagSellRate() * (modState.haggling.lvl || 0)) : 0;
 const modsApplied = () => [artOn() ? 'Artisan Pay' : '', modState.haggling.on && modState.haggling.lvl > 0 ? 'Haggling' : ''].filter(Boolean);
 const artSkills = () => new Set(String(modState.artisan.cfg.skills || '').split(',').map(x => x.trim()).filter(Boolean));
 let mkKey = '', mkMap = {};
@@ -281,13 +284,13 @@ function modSell(id, p0) {   // what a shop pays you for this item once the mods
     p = p0 * m;
     if (c.loop) { const bc = buyCostBase(id); if (bc.shop) p = Math.min(p, Math.max(p0, bc.p * (c.buy ? base : 1) * 0.95)); }
   }
-  if (modState.haggling.on) p *= 1 + Math.min(0.5, HAG_RATE * (modState.haggling.lvl || 0));
+  if (modState.haggling.on) p *= 1 + hagBonus();
   return p;
 }
 function setMod(k, on) { modState[k].on = on; modState[k].fromSave = false; saveMods(); clearRP(); if (V.sec === 'recipes' || V.sec === 'items') renderList(); renderDetail(); }
 function setHagLvl(v) { modState.haggling.lvl = v; modState.haggling.fromSave = false; saveMods(); clearRP(); renderDetail(); }
 // On item pages: the Haggling switch and level right above the shop lists
-const hagLine = hd => `<p class="muted"><label><input type="checkbox" data-modon="haggling" ${modState.haggling.on ? 'checked' : ''}> Skills Pack <b>Haggling</b></label>${modState.haggling.on ? ` · level <input type="number" min="0" max="10" step="1" inputmode="numeric" data-hagl value="${modState.haggling.lvl || 0}" aria-label="Haggling level" style="width:3.5em"> · shop prices below are ${Math.round(hd * 100)}% better (you pay less, shops pay more)` : ' · off: shop prices without the mod'}</p>`;
+const hagLine = (hd, hb) => `<p class="muted"><label><input type="checkbox" data-modon="haggling" ${modState.haggling.on ? 'checked' : ''}> Skills Pack <b>Haggling</b></label>${modState.haggling.on ? ` · level <input type="number" min="0" max="10" step="1" inputmode="numeric" data-hagl value="${modState.haggling.lvl || 0}" aria-label="Haggling level" style="width:3.5em"> · you pay ${+(hd * 100).toFixed(1)}% less, shops pay you ${+(hb * 100).toFixed(1)}% more · <a href="#/db/xp">your Haggling settings</a>` : ' · off: shop prices without the mod'}</p>`;
 const modsNote = () => modsApplied().length ? `<p class="muted">Mods counted: ${modsApplied().join(', ')} (change them on the Your skills page).</p>` : '';
 let saveInfo = null; try { saveInfo = JSON.parse(localStorage.getItem('obs-saveinfo') || 'null'); } catch (e) {}
 let saveMsg = '';
@@ -366,7 +369,8 @@ const XSET = [
     ['Recipes.DrunkBonus', 1, 'Drunk bonus', 'Extra crafting XP while drunk: ×(1 + this × alcohol). 1 = up to double'], ['Recipes.IgnoreDrunkness', false, 'Ignore drunkenness', 'On = drinking gives no extra crafting XP'],
     ['Activities.Mining', 8, 'Mining and chopping', 'The game gives 0.005 per hit'], ['Activities.Jobs', 3, 'Jobs', 'Timed jobs'], ['Activities.Sauna', 6, 'Sauna', 'While in a hot sauna'], ['Activities.Drinking', 1, 'Drinking', 'Drinks with alcohol'], ['Activities.Building', 2, 'Building', 'Finishing a furniture blueprint'] ] },
   { g: 'hg', title: 'Haggling', file: 'JuanBerta.Obenseuer.Haggling', rows: [
-    ['Skill.XpMultiplier', 1, 'XP multiplier', ''], ['Skill.XpPerTrade', 12, 'XP per trade', 'Bigger trades pay up to 3 times this'], ['Skill.DailyDiminishing', 0.04, 'Daily diminishing', 'Each trade of the day pays a bit less (0 = off)'], ['State.MaxDrunkXpBonus', 1, 'Drunk XP bonus', '1 = up to +100%'] ] },
+    ['Skill.XpMultiplier', 1, 'XP multiplier', ''], ['Skill.XpPerTrade', 12, 'XP per trade', 'Bigger trades pay up to 3 times this'], ['Skill.DailyDiminishing', 0.04, 'Daily diminishing', 'Each trade of the day pays a bit less (0 = off)'], ['State.MaxDrunkXpBonus', 1, 'Drunk XP bonus', '1 = up to +100%'],
+    ['Prices.DiscountPerLevel', 0.012, 'Discount per level', 'Traders sell to you this much cheaper per level (0.012 = 1.2%)'], ['Prices.SellBonusPerLevel', 0.012, 'Sell bonus per level', 'Traders pay you this much more per level (0.012 = 1.2%)'] ] },
   { g: 'sl', title: 'Stealth', file: 'JuanBerta.Obenseuer.Stealth', rows: [
     ['Skill.XpMultiplier', 1, 'XP multiplier', ''], ['Skill.XpPerTheft', 13, 'XP per theft', 'Valuable things pay up to 3 times this'], ['Skill.XpPerLockpick', 20, 'XP per lockpick', 'Harder locks pay more'], ['Skill.XpWhenSeenShare', 0.3, 'Share when seen', '0 = nothing'],
     ['Skill.XpPerTrespassMinute', 6, 'XP per trespass minute', 'Unseen in a place you are not allowed in'], ['Skill.MaxTrespassXpPerArea', 30, 'Trespass XP cap per area', 'Per in-game day'], ['Skill.DailyDiminishing', 0.03, 'Daily diminishing', 'Each theft of the day pays a bit less'], ['State.MaxDrunkXpBonus', 1, 'Drunk XP bonus', ''] ] },
@@ -430,7 +434,7 @@ const xpToggle = () => `<label><input type="checkbox" data-xptiers ${xpOn ? 'che
 function modsCard() {
   const a = modState.artisan, h = modState.haggling, c = a.cfg, src = x => x.fromSave ? 'found in your save' : 'set by hand';
   const art = `<span><label><input type="checkbox" data-modon="artisan" ${a.on ? 'checked' : ''}> <b>Artisan Pay</b></label> <small class="muted">${a.on ? src(a) : 'off'}${a.v ? ' · v' + esc(a.v) : ''}</small></span><span><small class="muted">${a.on ? `food ×${c.food}, alcohol ×${c.alc}, +${Math.round(c.skillBonus * 100)}% per level for ${esc(c.skills)}; Masterwork from level ${c.mwMin}; +${+(c.yield * 100).toFixed(1)}% output and ${Math.round(c.save * 100)}% ingredient saving per level${a.fromSave ? '' : ' (default settings)'}` : 'Cooking, mashing, brewing, distilling and malting pay more, and more with skill.'}</small></span>`;
-  const hag = `<span><label><input type="checkbox" data-modon="haggling" ${h.on ? 'checked' : ''}> <b>Haggling</b></label> <small class="muted">${h.on ? src(h) : 'off'}</small></span><span>${h.on ? `Level <input type="number" min="0" max="10" step="1" inputmode="numeric" data-hagl value="${h.lvl || 0}" aria-label="Haggling level" style="width:3.5em"> <small class="muted">−${(HAG_RATE * 100 * (h.lvl || 0)).toFixed(1)}% when you buy, +${(HAG_RATE * 100 * (h.lvl || 0)).toFixed(1)}% when you sell</small>` : '<small class="muted">Better buy and sell prices with the Haggling skill.</small>'}</span>`;
+  const hag = `<span><label><input type="checkbox" data-modon="haggling" ${h.on ? 'checked' : ''}> <b>Haggling</b></label> <small class="muted">${h.on ? src(h) : 'off'}</small></span><span>${h.on ? `Level <input type="number" min="0" max="10" step="1" inputmode="numeric" data-hagl value="${h.lvl || 0}" aria-label="Haggling level" style="width:3.5em"> <small class="muted">−${(hagSellRate() * 100 * (h.lvl || 0)).toFixed(1)}% when you buy, +${(hagSellRate() * 100 * (h.lvl || 0)).toFixed(1)}% when you sell</small>` : '<small class="muted">Better buy and sell prices with the Haggling skill.</small>'}</span>`;
   return `<h3>Mods</h3><p class="muted">Mods that change prices or crafting are counted in the profit on recipe pages and in What to craft. Loading your save below ticks the ones it finds; you can also tick them by hand. The shopping list and shop pages still show the game's own prices.</p><div class="facts">${art}${hag}<span>${xpToggle()}</span><span><small class="muted">Only changes the XP shown on recipe pages and the levelling guide.</small></span></div>`;
 }
 const knownForges = () => { const F = forgeMap(), ids = Object.values(F); return ids.filter(rid => KNOWN && KNOWN.has(rid)).length + ' of ' + ids.length + ' certificate forges'; };
@@ -1089,9 +1093,9 @@ function itemCard(id) {
   h += worldBlock(id, t);
   ((DB.ks && DB.ks[id]) || []).forEach(k => { h += `<h3>Free from ${esc(k.where)}</h3><p>${esc(k.text)} ${mapBtn(k.scene, '', 'Open on the map')}</p><p class="muted">Reported from play: dialogue is not in the game files, so this can't be checked in the data.</p>`; });
   // Haggling (Skills Pack): shops charge you less and pay you more, by your level
-  const hd = modState.haggling.on ? Math.min(0.5, HAG_RATE * (modState.haggling.lvl || 0)) : 0;
-  const sv = sellersOf(+id).map(x => hd ? { v: x.v, p: Math.max(1, Math.round(x.p * (1 - hd))) } : x), bv = buyersOf(+id).map(x => hd ? { v: x.v, p: Math.round(x.p * (1 + hd)) } : x);
-  h += hagLine(hd);
+  const hd = hagDisc(), hb = hagBonus();
+  const sv = sellersOf(+id).map(x => hd ? { v: x.v, p: Math.max(1, Math.round(x.p * (1 - hd))) } : x), bv = buyersOf(+id).map(x => hb ? { v: x.v, p: Math.round(x.p * (1 + hb)) } : x);
+  h += hagLine(hd, hb);
   h += `<h3>Where to buy · ${sv.length}</h3>${sv.length ? `<p class="muted">Cheapest first. The shop's price is the base value × its multiplier.</p>` : ''}${ul(sv.map((x, i) => vl(x.v) + ' ' + curTag(x.v, true) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p, true)}</small>` + qPriceRange(id, x.v, x.p, true) + packNote(x.v, +id)))}${sv.length ? mapBtn(sv[0].v.sc, t, 'Show the cheapest shop', sv[0].v.n) : ''}`;
   // An item group (Metal Recycle counts nails and tin cans): where each member is sold. Shops that sell packages (a Trash Bale) fill them at random from a loot table when you buy one.
   const members = DB.items[id][6] || [], baleIds = members.length ? members : [+id];

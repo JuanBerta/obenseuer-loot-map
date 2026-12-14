@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Haggling price settings are now on the Skill XP page with the other mod settings: Discount per level and Sell bonus per level (type them, or load them from your Haggling .cfg file or the live game). Item and recipe prices use your numbers.
 - Item pages: a Skills Pack **Haggling** switch and level above the shop lists. When on, every shop price (Where to buy, Where to sell, price by quality) counts your Haggling bonus (1.2% per level, up to 12% at level 10). It is the same setting as on the Your skills page.
 - Where to buy / Where to sell: each shop also shows its price range by quality (from the lowest to the highest quality the item can have), for items whose quality changes the price.
 - Item and furniture pages: each shop under Where to buy / Where to sell (and Sold by / Bought by) has a tag with its currency: "pay in OC" / "pay in RM" for buying, "pays OC" / "pays RM" for selling.
