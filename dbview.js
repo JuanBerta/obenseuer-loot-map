@@ -226,6 +226,13 @@ function qRange(id) {
   if (!isFinite(lo)) { lo = hi = def; }
   return QC[id] = { def, fixed: !!fixed, mods: mods ? mods.split(',').filter(Boolean).map(m => QFLAG[m] || m) : [], lo, hi, loot, found, ranged, craft };
 }
+// A shop's price across the quality the item can have (only when quality changes its price): "q 0.05–2: 13 – 2080 OC"
+const qPriceRange = (id, v, p, buying) => {
+  const q = hasQuality(+id) && qRange(+id); if (!q || q.fixed || q.lo === q.hi || !q.mods.includes('price')) return '';
+  const sf = buying ? 1 : saleF(+id), lo = Math.max(1, Math.round(p * qualityValue(q.lo) * sf)), hi = Math.max(1, Math.round(p * qualityValue(q.hi) * sf));
+  const one = x => isRm(v, buying) ? rmf(x) + ' RM' : fmt(x) + ' OC';
+  return `<br><small class="muted">by quality ${+q.lo.toFixed(2)}–${+q.hi.toFixed(2)}: <b>${one(lo)}</b> to <b>${one(hi)}</b></small>`;
+};
 const qTxt = q => q.lo === q.hi ? String(+q.lo.toFixed(2)) : +q.lo.toFixed(2) + ' to ' + +q.hi.toFixed(2);
 function qualityCard(id) {
   const it = DB.items[id]; if (!it || it[6].length) return '';
@@ -1080,7 +1087,7 @@ function itemCard(id) {
   h += worldBlock(id, t);
   ((DB.ks && DB.ks[id]) || []).forEach(k => { h += `<h3>Free from ${esc(k.where)}</h3><p>${esc(k.text)} ${mapBtn(k.scene, '', 'Open on the map')}</p><p class="muted">Reported from play: dialogue is not in the game files, so this can't be checked in the data.</p>`; });
   const sv = sellersOf(+id), bv = buyersOf(+id);
-  h += `<h3>Where to buy · ${sv.length}</h3>${sv.length ? `<p class="muted">Cheapest first. The shop's price is the base value × its multiplier.</p>` : ''}${ul(sv.map((x, i) => vl(x.v) + ' ' + curTag(x.v, true) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p, true)}</small>` + packNote(x.v, +id)))}${sv.length ? mapBtn(sv[0].v.sc, t, 'Show the cheapest shop', sv[0].v.n) : ''}`;
+  h += `<h3>Where to buy · ${sv.length}</h3>${sv.length ? `<p class="muted">Cheapest first. The shop's price is the base value × its multiplier.</p>` : ''}${ul(sv.map((x, i) => vl(x.v) + ' ' + curTag(x.v, true) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p, true)}</small>` + qPriceRange(id, x.v, x.p, true) + packNote(x.v, +id)))}${sv.length ? mapBtn(sv[0].v.sc, t, 'Show the cheapest shop', sv[0].v.n) : ''}`;
   // An item group (Metal Recycle counts nails and tin cans): where each member is sold. Shops that sell packages (a Trash Bale) fill them at random from a loot table when you buy one.
   const members = DB.items[id][6] || [], baleIds = members.length ? members : [+id];
   if (members.length) h += `<h3>Where to buy the items in this group</h3><p class="muted">Any one of them counts.</p>${ul(members.map(m => { const s0 = sellersOf(m)[0]; return `<span>${il(m)}</span><small>${s0 ? `${pxt(s0.v, s0.p, true)} at ${esc(s0.v.n)} - ${esc(sceneName(s0.v.sc))}` : 'no shop sells it'}</small>`; }))}`;
@@ -1088,7 +1095,7 @@ function itemCard(id) {
   if (bales.length) h += `<h3>Inside packages bought from a shop - ${bales.length}</h3><p class="muted">These shops sell packages (like a Trash Bale) that are filled at random when you buy one. ${members.length ? 'Some of the items in this group' : 'This item'} can be inside.</p>${ul(bales.map(v => vl(v)))}${mapBtn(bales[0].sc, t, 'Show the shop', bales[0].n)}`;
   h += qualityCard(+id);
   if (hasQuality(+id) && bv.length) { const sf = saleF(+id); h += `<h3>Price by quality</h3><div class="facts">${[0.25, 0.5, 0.75, 1, 1.5, 2].map(t => `<span>Quality ${t}</span><span>${fmt(Math.max(1, Math.round(bv[0].p * qualityValue(t) * sf)))} OC <small class="muted">at ${esc(bv[0].v.n)}</small></span>`).join('')}</div><p class="muted">What the best shop pays for one, by quality. Quality comes from your skill and workstation when you craft it.</p>`; }
-    h += `<h3>Where to sell · ${bv.length}</h3>${bv.length ? `<p class="muted">Best price first.</p>` : ''}${ul(bv.map((x, i) => vl(x.v) + ' ' + curTag(x.v, false) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p)}</small>` + (x.v.bs ? ' <small class="muted">· buys stolen</small>' : '') + (x.v.ct ? ' <small class="muted">· needs a Certificate of Authenticity for each</small>' : '')))}${bv.length ? mapBtn(bv[0].v.sc, t, 'Show the best buyer', bv[0].v.n) : ''}`;
+    h += `<h3>Where to sell · ${bv.length}</h3>${bv.length ? `<p class="muted">Best price first.</p>` : ''}${ul(bv.map((x, i) => vl(x.v) + ' ' + curTag(x.v, false) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p)}</small>` + qPriceRange(id, x.v, x.p, false) + (x.v.bs ? ' <small class="muted">· buys stolen</small>' : '') + (x.v.ct ? ' <small class="muted">· needs a Certificate of Authenticity for each</small>' : '')))}${bv.length ? mapBtn(bv[0].v.sc, t, 'Show the best buyer', bv[0].v.n) : ''}`;
   const via = new Set(); (X.groupsOf[id] || []).forEach(g => (X.uses[g] || []).forEach(r => via.add(r)));
   if (X.fails[id]) h += `<h3>Comes out of a failed</h3>${ul(recipesOf(X.fails[id]))}`;
   h += `<h3>Used in · ${(X.uses[id] || []).size || 0}</h3>${ul(recipesOf(X.uses[id]))}`;

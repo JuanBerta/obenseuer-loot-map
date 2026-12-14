@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Where to buy / Where to sell: each shop also shows its price range by quality (from the lowest to the highest quality the item can have), for items whose quality changes the price.
 - Item and furniture pages: each shop under Where to buy / Where to sell (and Sold by / Bought by) has a tag with its currency: "pay in OC" / "pay in RM" for buying, "pays OC" / "pays RM" for selling.
 - Fix: byproducts (Slag and the like) no longer show up as top "Best craft profit" / "Cheapest to make" items. A recipe's cost and profit now count only for its main output, the one worth the most.
 - Skills Pack 1.8.0 XP Tiers: crafting XP is now counted as drunk > high fail chance > failed craft > success (new defaults Success 1.5, Failed 2, new DrunkBonus and IgnoreDrunkness settings on the Skill XP page). Recipe pages note how much more a drunk craft pays.
