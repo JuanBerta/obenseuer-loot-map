@@ -1005,6 +1005,14 @@ function teachBlock(id) {
 }
 // Recipe books lying in the world (data/db.js rb, from tools/patch_recipe_books.py). Each picks recipes at random from its list when the scene loads
 // (and again when it respawns), so a book can teach a recipe, not always will.
+// Daily recipe spots (data/db.js rsp, tools/scan_recipe_spawners.py): about once a day each puts ONE random thing from its list on the spot
+// (chance per day, usually 80%): a recipe card or a recipe book. Odds that a spot gives a recipe on a given day:
+const spotEntOdds = (e, rid) => e[0] === 'c' ? (e[1] === rid ? 1 : 0) : (e[3].includes(rid) ? (e[2] > 0 && e[2] < e[3].length ? e[2] / e[3].length : 1) : 0);
+const spotOdds = (sp, rid) => sp[5] * sp[7].reduce((a, e) => a + spotEntOdds(e, rid), 0) / sp[7].length;
+const spotsFor = rid => (DB.rsp || []).filter(sp => spotOdds(sp, rid) > 0);
+const tagName = t => (t || 'mixed').replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase());
+const spotDesc = sp => { const c = sp[7].filter(e => e[0] === 'c').length, b = sp[7].filter(e => e[0] === 'b'); return [c ? c + ' recipe card' + (c > 1 ? 's' : '') : '', b.length ? b.map(e => tagName(e[1]) + ' book').join(', ') : ''].filter(Boolean).join(' or '); };
+const dayPct = v => (v >= 0.995 ? 100 : Math.max(1, Math.round(v * 100))) + '%';
 const booksFor = rid => (DB.rb || []).filter(b => b[7].includes(rid));
 const bookOdds = (mx, n) => mx > 0 && mx < n ? `teaches ${mx} of ${n} possible recipes, picked at random` : `teaches all ${n} of its recipes`;
 // Where a recipe that has to be learned comes from.
@@ -1016,6 +1024,7 @@ function learnedBy(r) {
   // a recipe card lying in the world: picking it up teaches the recipe (owned ones count as stealing)
   const cards = (DB.rc && DB.rc[r[0]]) || [], per = {};
   cards.forEach(([sl, , , ow]) => { const e = per[sl] || (per[sl] = { n: 0, own: false }); e.n++; if (ow) e.own = true; });
+  spotsFor(r[0]).forEach(sp => rows.push(`<span>Daily spot</span><span>${esc(sceneName(sp[0]))} <small class="muted">· about ${dayPct(spotOdds(sp, r[0]))} chance a day it is this recipe${sp[4] ? ' · owned by ' + esc(sp[4]) + ', so taking it is stealing' : ''}</small> ${mapBtn(sp[0], '', 'Open on the map', '@' + sp[1] + ',' + sp[3] + ',' + sp[2])}</span>`));
   booksFor(r[0]).forEach(([sl, x, y, z, ow, nm, mx, ids]) => rows.push(`<span>Take a book</span><span>${esc(bookKind(nm))} book in ${esc(sceneName(sl))} <small class="muted">${bookOdds(mx, ids.length)}${ow ? ' · owned by ' + esc(ow) + ', so taking it is stealing' : ''}</small> ${mapBtn(sl, '', 'Open on the map', '@' + x + ',' + z + ',' + y)}</span>`));
   Object.entries(per).forEach(([sl, e]) => rows.push(`<span>Pick up</span><span>${esc(sceneName(sl))}${e.n > 1 ? ' <small class="muted">(' + e.n + ' cards)</small>' : ''}${e.own ? ' <small class="muted">owned, so taking it is stealing</small>' : ''} ${mapBtn(sl, '', 'Open on the map')}</span>`));
   return `<h3>Learned by</h3>${mine}${rows.length ? `<div class="facts">${rows.join('')}</div>` : ''}<p class="muted">${rows.length ? 'Other ways to get it (a dialogue, mail) are not in this data yet.' : 'No book teaches it and no recipe card lies in the world. The game hands it out some other way (a dialogue, mail), which is not in this data yet.'}</p>`;
@@ -1938,15 +1947,17 @@ EXTRA.rsrc = function () {
     const cs = {}; (C[rid] || []).forEach(c => (cs[c[0]] = cs[c[0]] || []).push(c));
     Object.entries(cs).forEach(([sl, l]) => w.push({ sure: 1, sl, h: `<b>Card</b> in ${esc(sceneName(sl))}${l.length > 1 ? ' ×' + l.length : ''} · ${l.map(([, x, z, ow], i) => at(sl, x, null, z, l.length > 1 ? 'map ' + (i + 1) : 'map') + own(ow)).join(' · ')}` }));
     B.filter(b => b[7].includes(rid)).forEach(([sl, x, y, z, ow, nm, mx, ids]) => w.push({ sure: mx > 0 && mx < ids.length ? 0 : 1, sl, h: `<b>${esc(bookKind(nm))} book</b> in ${esc(sceneName(sl))} · ${at(sl, x, y, z)}${own(ow)} <small class="muted">· ${chance(mx, ids.length)}</small>${pct(mx, ids.length)}` }));
+    spotsFor(rid).forEach(sp => w.push({ sure: 0, sl: sp[0], h: `<b>Daily spot</b> in ${esc(sceneName(sp[0]))} · ${at(sp[0], sp[1], sp[2], sp[3])}${own(sp[4])} <small class="muted">· ${dayPct(spotOdds(sp, rid))} chance a day it is this one</small>` }));
     (X.R[rid][16] || []).forEach(([bk, n, mx]) => w.push({ sure: mx > 0 && mx < n ? 0 : 1, sl: '', h: `<b>Read</b> ${il(bk)} <small class="muted">${mx > 0 && mx < n ? `teaches ${mx} random recipes out of ${n}` : 'teaches it'} · find or buy it, its page says where</small>` }));
     return w.sort((p, q) => q.sure - p.sure || sceneName(p.sl).localeCompare(sceneName(q.sl)));
   };
   const recBlock = rid => { if (!X.R[rid][12]) return `<li>${rl(rid)} <small class="good">no need to learn it: every workstation of its type shows it from the start</small></li>`; const w = waysOf(rid); return `<li>${rl(rid)}${w.length ? `<ul>${w.map(x => `<li>${x.h}</li>`).join('')}</ul>` : ' <small class="muted">no book, card or magazine found: it comes from a dialogue, mail or a task</small>'}</li>`; };
   const learnable = Object.values(X.R).filter(r => r[12]);
   let h = `<div class="card"><h2>Recipe sources</h2>
-  <p>Recipes marked "must be learned" only appear at a workstation once you know them. There are three ways to learn one:</p>
+  <p>Recipes marked "must be learned" only appear at a workstation once you know them. There are four ways to learn one:</p>
   <ul><li><b>Recipe card</b>: lying somewhere, teaches one recipe for sure.</li>
   <li><b>Recipe book</b>: lying somewhere, teaches <b>one random recipe</b> from a list. The pick is redone each time the book respawns, so you can come back. Many lists also hold recipes everyone has from the start, which teach nothing new.</li>
+  <li><b>Daily recipe spot</b>: a table or shelf where a new card or book appears about once a day (usually 80% chance), one random pick from its own list. These are the best places to farm a recipe.</li>
   <li><b>Book or magazine</b> you carry and read from your inventory.</li></ul>
   <p>Owned ones count as stealing. Each "map" link opens the place and zooms to the exact spot. Search a recipe below to see every place it comes from.</p>
   <p><input id="rsQ" type="search" placeholder="Where do I learn… e.g. certificate, soup, beer" value="${esc(RSQ)}" autocomplete="off" aria-label="Search a recipe" style="width:min(100%,32em)"></p>`;
@@ -1960,8 +1971,10 @@ EXTRA.rsrc = function () {
   const CERT = learnable.filter(r => /Certificate of Authenticity/.test(r[1])).map(r => r[0]);
   if (CERT.length) {
     const fb = B.filter(b => b[7].some(i => CERT.includes(i)));
+    const fs = (DB.rsp || []).filter(sp => CERT.some(i => spotOdds(sp, i) > 0));
     h += `<h3>Certificates of Authenticity (forgery)</h3><p>Some shops only buy gold and silver items with a ${link('items', '19030', 'Certificate of Authenticity')}. You forge them at a paperwork station with the Special modifier. All ${CERT.length} recipes come from these places:</p><ul>`;
-    fb.forEach(([sl, x, y, z, ow, nm, mx, ids]) => { h += `<li><b>${esc(bookKind(nm))} book</b> in ${esc(sceneName(sl))}${own(ow)} ${at(sl, x, y, z)}<br><small class="muted">teaches ${chance(mx, ids.length)}; ${ids.filter(i => CERT.includes(i)).length} of them are certificates (all ${CERT.length}). It respawns every day with a new random pick, so keep coming back until you have them all.</small></li>`; });
+    fs.forEach(sp => { const pc = CERT.reduce((a, i) => a + spotOdds(sp, i), 0); h += `<li><b>Daily spot</b> in ${esc(sceneName(sp[0]))}${own(sp[4])} ${at(sp[0], sp[1], sp[2], sp[3])}<br><small class="muted">a new ${esc(spotDesc(sp))} about once a day; about ${dayPct(pc)} chance a day of a certificate recipe.</small></li>`; });
+    fb.forEach(([sl, x, y, z, ow, nm, mx, ids]) => { h += `<li><b>${esc(bookKind(nm))} book</b> in ${esc(sceneName(sl))}${own(ow)} ${at(sl, x, y, z)}<br><small class="muted">teaches ${chance(mx, ids.length)}; ${ids.filter(i => CERT.includes(i)).length} of them are certificates (all ${CERT.length}). It picks again when it respawns, so you can come back for others.</small></li>`; });
     const mags = {}; CERT.forEach(id => (X.R[id][16] || []).forEach(([bk, n, mx]) => { (mags[bk] = mags[bk] || { n, mx, c: 0 }).c++; }));
     Object.entries(mags).forEach(([bk, o]) => { h += `<li><b>Read</b> ${il(bk)}<br><small class="muted">teaches ${o.mx} random recipes out of ${o.n}; ${o.c} of them are certificates (silver only).</small></li>`; });
     const cm = learnable.find(r => r[1] === 'Counterfeit Money');
@@ -1973,11 +1986,13 @@ EXTRA.rsrc = function () {
   const P = sl => places[sl] || (places[sl] = { cards: [], books: [] });
   Object.entries(C).forEach(([id, cs]) => cs.forEach(([sl, x, z, ow]) => { if (X.R[id]) P(sl).cards.push([+id, x, z, ow]); }));
   B.forEach(b => P(b[0]).books.push(b));
+  (DB.rsp || []).forEach(sp => (P(sp[0]).spots = P(sp[0]).spots || []).push(sp));
   h += `<h3>By place</h3><p class="muted">Open a place to see each card and book in it. Cards tell you the exact recipe; books list what they might teach.</p>`;
   Object.keys(places).sort((a, c) => sceneName(a).localeCompare(sceneName(c))).forEach(sl => {
     const pc = places[sl];
-    const parts = [pc.cards.length ? pc.cards.length + ' card' + (pc.cards.length > 1 ? 's' : '') : '', pc.books.length ? pc.books.length + ' book' + (pc.books.length > 1 ? 's' : '') : ''].filter(Boolean).join(', ');
+    const parts = [pc.cards.length ? pc.cards.length + ' card' + (pc.cards.length > 1 ? 's' : '') : '', pc.books.length ? pc.books.length + ' book' + (pc.books.length > 1 ? 's' : '') : '', pc.spots ? pc.spots.length + ' daily spot' + (pc.spots.length > 1 ? 's' : '') : ''].filter(Boolean).join(', ');
     h += `<details><summary><b>${esc(sceneName(sl))}</b> · ${parts}</summary>`;
+    if (pc.spots) h += `<p><b>Daily recipe spots</b> <small class="muted">(a new random card or book about once a day)</small></p><ul>${pc.spots.map(sp => { const cs = [...new Set(sp[7].filter(e => e[0] === 'c').map(e => e[1]))].filter(i => X.R[i]); const bs = sp[7].filter(e => e[0] === 'b'); return `<li>${esc(spotDesc(sp))}${own(sp[4])} ${at(sp[0], sp[1], sp[2], sp[3])} <small class="muted">· ${dayPct(sp[5])} a day</small><details><summary><small>Can give</small></summary>${cs.length ? ul(cs.map(rl)) : ''}${bs.map(e => `<p class="muted">${esc(tagName(e[1]))} book: one of</p>${ul(e[3].filter(i => X.R[i] && X.R[i][12]).map(rl))}`).join('')}</details></li>`; }).join('')}</ul>`;
     if (pc.cards.length) h += `<p><b>Recipe cards</b></p><ul>${pc.cards.sort((a, c) => X.R[a[0]][1].localeCompare(X.R[c[0]][1])).map(([id, x, z, ow]) => `<li>${rl(id)}${own(ow)} ${at(sl, x, null, z)}</li>`).join('')}</ul>`;
     if (pc.books.length) h += `<p><b>Recipe books</b> <small class="muted">(each teaches one random recipe from its list)</small></p><ul>${pc.books.map(([, x, y, z, ow, nm, mx, ids]) => { const rs = ids.filter(i => X.R[i]).sort((a, c) => X.R[a][1].localeCompare(X.R[c][1])); const need = rs.filter(i => X.R[i][12]); return `<li>${esc(bookKind(nm))} book${own(ow)} ${at(sl, x, y, z)}<details><summary><small>Can teach ${chance(mx, rs.length)}${need.length < rs.length ? ` · ${need.length} of them must be learned` : ''}</small></summary>${need.length ? ul(need.map(rl)) : '<p class="muted">None that must be learned.</p>'}${need.length < rs.length ? `<p class="muted">The other ${rs.length - need.length} are recipes you already have from the start, so drawing one of them teaches nothing new.</p>` : ''}</details></li>`; }).join('')}</ul>`;
     h += `</details>`;

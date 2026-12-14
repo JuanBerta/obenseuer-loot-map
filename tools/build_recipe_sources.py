@@ -53,3 +53,24 @@ json.dump(res, open(os.path.join(here, 'recipe_books.json'), 'w'), separators=('
 print(len(res), 'books;', sum(1 for b in res if any(i in range(10807, 10828) for i in b['ids'])), 'with certificate recipes')
 for b in res:
     if any(10807 <= i <= 10827 for i in b['ids']): print(b)
+
+# Recipe spawners (PrefabSpawner with recipe card / book prefabs; scan_recipe_spawners.py -> tools/recipe_spawners_raw.json).
+# Each one puts ONE random prefab from its list on its spot (spawnChance, 80%), and respawns about once a day.
+sp_path = os.path.join(here, 'recipe_spawners_raw.json')
+if os.path.exists(sp_path):
+    out = []
+    for s in json.load(open(sp_path)):
+        if s.get('active') is False: continue
+        ent = []
+        for p in s['prefabs']:
+            if p['cls'] == 'CollectibleRecipe' and p.get('recipe'): ent.append(['c', p['recipe']['ID']])
+            elif p['cls'] == 'CollectibleRecipes': ent += [['c', r['ID']] for r in p.get('recipes') or []]
+            elif p['cls'] == 'CollectibleRecipeBook':
+                types = [TYPE[i] for i in (p.get('Recipes') or [])]; mods = [COND[i] for i in (p.get('Modifiers') or [])]; sr = p.get('SkillRange') or [0, 10]
+                ids = [r['ID'] for r in fetch(types, mods, p.get('RecipeTag'), p.get('TagMode') or 0, sr[0], sr[1])]
+                if ids: ent.append(['b', p.get('RecipeTag') or '', p.get('maxRecipes', -1), ids])
+        if ent: out.append(dict(level=s['level'], name=s['name'], x=s['x'], y=s['y'], z=s['z'], owner=s.get('owner') if (s.get('ownerId') or 0) > 1 else '', chance=s.get('chance'), respawn=s.get('respawn'), ent=ent))
+    json.dump(out, open(os.path.join(here, 'recipe_spawners.json'), 'w'), separators=(',', ':'))
+    print(len(out), 'recipe spawners')
+    for o in out:
+        if any(e[0] == 'b' and e[1] == 'Forgery' for e in o['ent']): print(' forgery spawner', o['level'], o['name'], o['owner'], o['x'], o['z'])
