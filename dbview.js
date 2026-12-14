@@ -34,6 +34,8 @@ function load() {
     s.onload = () => { DB = window.OBS_DB; index(); res(); }; s.onerror = rej; document.head.appendChild(s);
   });
 }
+// The output a recipe is made for: the one worth the most in total (value x amount); the first one if none has a value.
+function mainOut(r) { const I = DB.items; let best = r[8][0] ? r[8][0][0] : null, bv = -1; for (const o of r[8]) { const v = (I[o[0]] ? I[o[0]][1] : 0) * o[1]; if (v > bv) { bv = v; best = o[0]; } } return best; }
 function index() {
   const I = DB.items, R = {}, makes = {}, uses = {}, fails = {}, groupsOf = {}, inTables = {}, tableCount = {}, tableScenes = {};
   const add = (o, k, v) => (o[k] || (o[k] = new Set())).add(v);
@@ -71,7 +73,10 @@ function index() {
   for (const r of DB.recipes) {
     const cost = r[7].reduce((a, x) => a + unit(x[0]) * x[1] / X.div(r, x[0]), 0), worth = r[8].reduce((a, x) => a + (I[x[0]] ? I[x[0]][1] : 0) * x[1], 0);
     X.RC[r[0]] = { cost, worth, profit: worth - cost };
+    // only the main output (the one worth the most) carries the recipe's cost and profit; byproducts such as Slag do not
+    const mo = mainOut(r);
     for (const o of r[8]) {
+      if (o[0] !== mo) continue;
       const per = cost / Math.max(o[1], 1), pr = (I[o[0]] ? I[o[0]][1] : 0) - per;
       if (X.craftCost[o[0]] == null || per < X.craftCost[o[0]]) X.craftCost[o[0]] = per;
       if (X.craftProfit0[o[0]] == null || pr > X.craftProfit0[o[0]]) X.craftProfit0[o[0]] = pr;
@@ -447,7 +452,7 @@ const saleF = id => { const c = isLiquid(id) && saleCont(); return c ? c[2] : 1;
 const RPmemo = {}, CPmemo = {}, WAY = {};
 const clearRP = () => { for (const k in RPmemo) delete RPmemo[k]; for (const k in CPmemo) delete CPmemo[k]; for (const k in WAY) delete WAY[k]; };
 // Profit per unit of an item when you craft it: at real shop prices, your skill and quality when a shop buys it, base values otherwise (so the sign matches the recipe's own numbers).
-const craftProfitOf = id => { if (id in CPmemo) return CPmemo[id]; let best = null; for (const rid of X.makes[id] || []) { const p = realProfit(rid), o = X.R[rid][8].find(x => x[0] === +id), n = Math.max(o ? o[1] : 1, 1), v = p.sellable ? p.profit / n : X.craftProfit0[id]; if (best == null || v > best) best = v; } return CPmemo[id] = best; };
+const craftProfitOf = id => { if (id in CPmemo) return CPmemo[id]; let best = null; for (const rid of X.makes[id] || []) { if (mainOut(X.R[rid]) !== +id) continue; const p = realProfit(rid), o = X.R[rid][8].find(x => x[0] === +id), n = Math.max(o ? o[1] : 1, 1), v = p.sellable ? p.profit / n : X.craftProfit0[id]; if (best == null || v > best) best = v; } return CPmemo[id] = best; };
 const recipeProfit = rid => { const p = realProfit(rid); return p.sellable ? p.profit : X.RC[rid].profit; };
 function realProfit(rid, qo, mode) {   // mode 'best' / 'worst': the best or worst shops for buying and selling (a profit range)
   if (qo == null && !mode && !eqTmp && RPmemo[rid]) return RPmemo[rid];

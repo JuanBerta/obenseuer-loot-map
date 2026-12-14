@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Fix: byproducts (Slag and the like) no longer show up as top "Best craft profit" / "Cheapest to make" items. A recipe's cost and profit now count only for its main output, the one worth the most.
 - Skills Pack 1.8.0 XP Tiers: crafting XP is now counted as drunk > high fail chance > failed craft > success (new defaults Success 1.5, Failed 2, new DrunkBonus and IgnoreDrunkness settings on the Skill XP page). Recipe pages note how much more a drunk craft pays.
 - **Daily recipe spots**: 129 tables and shelves where a new recipe card or book appears about once a day (80% chance), found in the game files. Shown on the Recipe sources page, on recipe pages and on the map as a yellow star. Certificates of Authenticity come from 9 of them, e.g. Eliana Passmore's place in Kolhola (owned, so stealing). 124 "cards" that were only those spots' previews were removed.
 - Map: new **Recipe cards & books** layer (Layers menu, on by default). Cards are a small "R" card, books a brown book; hover for what it teaches. Owned ones have a red border.
