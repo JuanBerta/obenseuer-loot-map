@@ -1961,9 +1961,11 @@ EXTRA.rsrc = function () {
   if (CERT.length) {
     const fb = B.filter(b => b[7].some(i => CERT.includes(i)));
     h += `<h3>Certificates of Authenticity (forgery)</h3><p>Some shops only buy gold and silver items with a ${link('items', '19030', 'Certificate of Authenticity')}. You forge them at a paperwork station with the Special modifier. All ${CERT.length} recipes come from these places:</p><ul>`;
-    fb.forEach(([sl, x, y, z, ow, nm, mx, ids]) => { h += `<li><b>${esc(bookKind(nm))} book</b> in ${esc(sceneName(sl))}${own(ow)} ${at(sl, x, y, z)}<br><small class="muted">teaches ${chance(mx, ids.length)}; ${ids.filter(i => CERT.includes(i)).length} of them are certificates (all ${CERT.length}). Take it, and if it was one you know, come back after it respawns.</small></li>`; });
+    fb.forEach(([sl, x, y, z, ow, nm, mx, ids]) => { h += `<li><b>${esc(bookKind(nm))} book</b> in ${esc(sceneName(sl))}${own(ow)} ${at(sl, x, y, z)}<br><small class="muted">teaches ${chance(mx, ids.length)}; ${ids.filter(i => CERT.includes(i)).length} of them are certificates (all ${CERT.length}). It respawns every day with a new random pick, so keep coming back until you have them all.</small></li>`; });
     const mags = {}; CERT.forEach(id => (X.R[id][16] || []).forEach(([bk, n, mx]) => { (mags[bk] = mags[bk] || { n, mx, c: 0 }).c++; }));
     Object.entries(mags).forEach(([bk, o]) => { h += `<li><b>Read</b> ${il(bk)}<br><small class="muted">teaches ${o.mx} random recipes out of ${o.n}; ${o.c} of them are certificates (silver only).</small></li>`; });
+    const cm = learnable.find(r => r[1] === 'Counterfeit Money');
+    if (cm && (C[cm[0]] || []).length) h += `<li><b>Related:</b> the ${rl(cm[0])} recipe is a one-time card (Printing Plates) in ${C[cm[0]].map(([sl, x, z]) => esc(sceneName(sl)) + ' ' + at(sl, x, null, z)).join(', ')}.</li>`;
     h += `</ul><p class="muted">Search "certificate" above for each recipe one by one.</p>`;
   }
   // by place
