@@ -250,7 +250,7 @@ function prep(d) {
   const doors = [];
   for (const f of d.features.filter(f => f.kind === 'door'))
     if (!doors.find(g => g.to === f.to && Math.hypot(g.x - f.x, g.z - f.z) < 4)) doors.push(f);
-  d.doors = doors; d.idoors = d.features.filter(f => f.kind === 'idoor'); d.verts = d.features.filter(f => f.kind === 'vert'); d.people = d.features.filter(f => f.kind === 'npc'); d.wood = d.features.filter(f => f.kind === 'wood'); d.ore = collapseOre((window.OBS_ORE && OBS_ORE.nodes[d.slug]) || []); d.osrat = ((window.OBS_OSRAT && OBS_OSRAT.nodes[d.slug]) || []).map(n => ({ kind: 'osrat', x: n[0], z: n[1], t: n[2], str: n[3], rad: n[4], lab: n[5] })); d.recipes = ((window.OBS_RECIPES && OBS_RECIPES.nodes[d.slug]) || []).map(n => ({ kind: 'recipe', x: n[0], z: n[1], y: n[2], t: n[3], lab: n[4], own: n[5], rid: n[6] })); d.services = d.features.filter(f => f.kind !== 'door' && f.kind !== 'idoor' && f.kind !== 'vert' && f.kind !== 'npc' && f.kind !== 'wood');
+  d.doors = doors; d.idoors = d.features.filter(f => f.kind === 'idoor'); d.verts = d.features.filter(f => f.kind === 'vert'); d.people = d.features.filter(f => f.kind === 'npc'); d.wood = d.features.filter(f => f.kind === 'wood'); d.ore = collapseOre((window.OBS_ORE && OBS_ORE.nodes[d.slug]) || []); d.osrat = ((window.OBS_OSRAT && OBS_OSRAT.nodes[d.slug]) || []).map(n => ({ kind: 'osrat', x: n[0], z: n[1], t: n[2], str: n[3], rad: n[4], lab: n[5] })); d.recipes = ((window.OBS_RECIPES && OBS_RECIPES.nodes[d.slug]) || []).map(n => ({ kind: 'recipe', x: n[0], z: n[1], y: n[2], t: n[3], lab: n[4], own: n[5], rid: n[6], info: n[7] })); d.services = d.features.filter(f => f.kind !== 'door' && f.kind !== 'idoor' && f.kind !== 'vert' && f.kind !== 'npc' && f.kind !== 'wood');
   return d;
 }
 function computeFloors(d) {
@@ -654,7 +654,7 @@ function hoverAt(x, y) {
   else if (h.f && h.f.kind === 'idoor') { const f = h.f, st = doorState(f), note = st === 'pick' && f.diff != null ? ` · difficulty ${f.diff < 0.25 ? 'easy' : f.diff < 0.5 ? 'moderate' : f.diff < 1 ? 'challenging' : 'difficult'}` : '';
     html = `<b>Door</b><br><small>${DOOR[st][1]}${note}${f.active ? '' : ' · appears after an event'}</small>`; }
   else if (h.f && h.f.kind === 'npc') { const t = tenantOf(h.f.name); html = `<b>${esc(h.f.name)}</b><br><small>${t ? 'Tenant you can rent to · ' : 'Person · '}${h.f.active ? 'where they stand at the start' : 'appears after an event'} — click for details</small>`; }
-  else if (h.f && h.f.kind === 'recipe' && h.f.t === 2) html = `<b>Daily recipe spot</b><br><small>About once a day (usually 80% chance) a new recipe card or book appears here, one random pick from: ${esc(h.f.lab)}${h.f.own ? ' · owned, so taking it is stealing' : ''}. <a href="#/db/rsrc">Details</a></small>`;
+  else if (h.f && h.f.kind === 'recipe' && h.f.t === 2) html = `<b>Daily recipe spot</b><br><small>About once a day (usually 80% chance) a new recipe card or book appears here, one random pick from: ${esc(h.f.lab)}${h.f.own ? ' · owned, so taking it is stealing' : ''} — click for the full list</small>`;
   else if (h.f && h.f.kind === 'recipe') html = h.f.t === 0 ? `<b>Recipe card: ${esc(h.f.lab)}</b><br><small>Pick it up to learn this recipe${h.f.own ? ' · owned, so taking it is stealing' : ''}. <a href="#/db/recipes/${h.f.rid}">Recipe</a> · <a href="#/db/rsrc">All recipe sources</a></small>` : `<b>${esc(h.f.lab)} recipe book</b><br><small>Take it to learn one random recipe from its list (picked again when it respawns)${h.f.own ? ' · owned, so taking it is stealing' : ''}. <a href="#/db/rsrc">See what it can teach</a></small>`;
   else if (h.f && h.f.kind === 'osrat') html = h.f.t === 0 ? `<b>Red thing (wasteland glow)</b><br><small>Touch it to lower SMV by ${-h.f.str} (once). The OSRAT beeps when you are near one. <a href="#/db/osrat">OSRAT guide</a></small>` : `<b>${esc(h.f.lab || 'OSRAT signal')}</b><br><small>OSRAT signal spot${h.f.t === 2 ? ' with something to find on the other side' : ''} · strength ${h.f.str}/5 · reacts within about ${h.f.rad + 5} m. Needs the OSRAT (with AA batteries) and the Black amulet. <a href="#/db/osrat">OSRAT guide</a></small>`;
   else if (h.f && h.f.kind === 'ore') { const ty = OBS_ORE.types[h.f.t][1], n = ((S.data && S.data.ore) || []).filter(o => o.t === h.f.t).length; html = `<b>${ty}</b><br><small>Mine it with a pickaxe (Mining skill) · ${h.f.n > 1 ? h.f.n + ' nodes here · ' : ''}${n.toLocaleString()} such spots in this area${h.f.active ? '' : ' · appears after an event'}${h.f.own === 1 ? ' · <b>owned: mining it is theft</b>' : h.f.own === 2 ? ' · owned, but you may take it' : ''} — click for details</small>`; }
@@ -690,6 +690,20 @@ function lootList(ids, label, q) {
 function renderDetail() {
   const el = $('#detail'), d = S.data; if (!d) { el.innerHTML = ''; return; }
   const meta = SC[S.scene], q = S.cat ? '' : qTerm();
+  if (S.selF && S.selF.kind === 'recipe') {   // a recipe card, book or daily recipe spot: what it can teach
+    const f = S.selF, N = (OBS_RECIPES && OBS_RECIPES.names) || {}, own = f.own ? '<p><b>Owned' + (f.info && f.info[0] && !/^Default/.test(f.info[0]) ? ' by ' + esc(f.info[0]) : '') + '.</b> Taking it is stealing if someone sees you.</p>' : '<p>Free to take.</p>';
+    const rlist = ids => { const need = ids.filter(i => N[i] && N[i][1]), rest = ids.length - need.length; return '<ul>' + need.sort((a, b) => N[a][0].localeCompare(N[b][0])).map(i => `<li><a class="dbl" href="#/db/recipes/${i}">${esc(N[i][0])}</a></li>`).join('') + '</ul>' + (rest ? `<p class="muted">Plus ${rest} recipe${rest > 1 ? 's' : ''} everyone has from the start (drawing one teaches nothing new).</p>` : ''); };
+    let title, body;
+    if (f.t === 0) { title = 'Recipe card'; body = `<p>Pick it up to learn <a class="dbl" href="#/db/recipes/${f.rid}">${esc(f.lab)}</a>. It is always there until you take it.</p>${own}`; }
+    else if (f.t === 1) { const [, mx, ids] = f.info; title = f.lab + ' recipe book'; body = `<p>Take it to learn ${mx > 0 && mx < ids.length ? 'one random recipe' : 'all the recipes'} from this list. It picks again when it respawns.</p>${own}<h3>Can teach</h3>${rlist(ids)}`; }
+    else { const [, ch, ent] = f.info, cards = [...new Set(ent.filter(e => e[0] === 'c').map(e => e[1]))], books = ent.filter(e => e[0] === 'b');
+      title = 'Daily recipe spot'; body = `<p>About once a day a new item may appear here (${Math.round(ch * 100)}% chance)${ent.length > 1 ? `: one random pick from the ${ent.length} below` : ''}. Take it before the next day; it gets replaced.</p>${own}`
+        + (cards.length ? `<h3>Recipe cards it can put here</h3>${rlist(cards)}` : '')
+        + books.map(e => `<h3>${esc((e[1] || 'Mixed').replace(/_/g, ' '))} book</h3><p class="muted">Teaches ${e[2] > 0 && e[2] < e[3].length ? 'one random recipe' : 'all recipes'} of:</p>${rlist(e[3])}`).join(''); }
+    el.innerHTML = `<button class="back" id="backBtn">← ${esc(meta.name)}</button><div class="card"><h2>${esc(title)}</h2>${body}<p><a class="dbl" href="#/db/rsrc">All recipe sources</a></p></div>`;
+    $('#backBtn').onclick = () => { S.selF = null; renderDetail(); draw(); };
+    return;
+  }
   if (S.selF && S.selF.kind === 'ore' && (d.ore || []).includes(S.selF)) {   // a mineable node: what it gives and where else it is
     const f = S.selF, ty = OBS_ORE.types[f.t], same = d.ore.filter(o => o.t === f.t);
     el.innerHTML = `<button class="back" id="backBtn">← ${esc(meta.name)}</button><div class="card"><h2>${esc(ty[1])}</h2><div class="sub">${f.t === 5 ? 'Rock pile' : 'Ore node'} · ${same.length.toLocaleString()} spots in this area</div>

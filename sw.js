@@ -1,5 +1,5 @@
 // Keeps what you have opened so the site works offline. Pages and scripts are fetched fresh when you are online.
-const CACHE = 'obs-loot-map-v3';
+const CACHE = 'obs-loot-map-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
