@@ -114,6 +114,8 @@ main{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
 .items li>span{min-width:0;overflow-wrap:anywhere}
 .items li>span small{white-space:normal}
 .items li>button,.items li>.go{flex:none;white-space:nowrap;align-self:center}
+.items li>span.lk{flex-shrink:0;overflow-wrap:normal;max-width:100%}
+.items li{flex-wrap:wrap}
 .items em{color:var(--red);font-style:normal;font-size:0.8125rem;margin-left:5px;font-family:var(--mono)}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;margin:0 -6px;cursor:pointer;border-radius:2px;font-size:0.8438rem}
