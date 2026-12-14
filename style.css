@@ -635,3 +635,5 @@ html.screen #live{top:auto;bottom:12px}
 :root[data-theme=light] .cur.rm{color:#8a5a00}
 .mk.rcp{background:#fff4d6;border:2px solid #d9822b;border-radius:2px}
 .mk.osr{background:#e0312b;border-color:#ffd6d0;border-radius:50%}
+/* number fields: room for two or three digits plus the spinner arrows, whatever the font */
+input[type=number]{min-width:4.8em;box-sizing:border-box}
