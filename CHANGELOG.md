@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- Skills Pack 1.8.0 XP Tiers: crafting XP is now counted as drunk > high fail chance > failed craft > success (new defaults Success 1.5, Failed 2, new DrunkBonus and IgnoreDrunkness settings on the Skill XP page). Recipe pages note how much more a drunk craft pays.
 - **Daily recipe spots**: 129 tables and shelves where a new recipe card or book appears about once a day (80% chance), found in the game files. Shown on the Recipe sources page, on recipe pages and on the map as a yellow star. Certificates of Authenticity come from 9 of them, e.g. Eliana Passmore's place in Kolhola (owned, so stealing). 124 "cards" that were only those spots' previews were removed.
 - Map: new **Recipe cards & books** layer (Layers menu, on by default). Cards are a small "R" card, books a brown book; hover for what it teaches. Owned ones have a red border.
 - New **Recipe sources** page (Database): every recipe book and recipe card lying in the world, and the magazines that teach recipes, with "Show" buttons that zoom the map to the spot. Forged Certificates of Authenticity come first (the Forgery book in Mentti A, next to Passmore's Contrabands, and the Open Sewer Magazine). Recipe pages now list the recipe books that can teach them too.

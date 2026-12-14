@@ -345,8 +345,9 @@ const XSET = [
     ['Recipes.Tier1Multiplier', 1, 'Tier 1 multiplier', 'Cheapest recipes of a skill'], ['Recipes.Tier2Multiplier', 1.5, 'Tier 2 multiplier', ''], ['Recipes.Tier3Multiplier', 2.5, 'Tier 3 multiplier', ''], ['Recipes.Tier4Multiplier', 4, 'Tier 4 multiplier', 'Most valuable recipes'],
     ['Recipes.TierCutoffs', '0.4,0.7,0.9', 'Tier cutoffs', 'Where tiers 2, 3 and 4 start, as a share of the skill’s recipes by value'],
     ['Recipes.Overrides', '', 'Tier overrides', 'Recipe name=tier, separated by ; (Gin=4;Boiled egg=1)'],
-    ['Recipes.OutcomeXP', true, 'XP depends on the outcome', 'Success and fail pay different amounts'],
-    ['Recipes.SuccessMultiplier', 3, 'Success multiplier', 'A craft that succeeds'], ['Recipes.FailedMultiplier', 1.8, 'Failed multiplier', 'A craft that fails'],
+    ['Recipes.OutcomeXP', true, 'XP depends on the outcome', 'Most to least XP: drunk > high fail chance > failed craft > success'],
+    ['Recipes.SuccessMultiplier', 1.5, 'Success multiplier', 'A craft that succeeds (keep it below the failed one)'], ['Recipes.FailedMultiplier', 2, 'Failed multiplier', 'A craft that fails'],
+    ['Recipes.DrunkBonus', 1, 'Drunk bonus', 'Extra crafting XP while drunk: ×(1 + this × alcohol). 1 = up to double'], ['Recipes.IgnoreDrunkness', false, 'Ignore drunkenness', 'On = drinking gives no extra crafting XP'],
     ['Activities.Mining', 8, 'Mining and chopping', 'The game gives 0.005 per hit'], ['Activities.Jobs', 3, 'Jobs', 'Timed jobs'], ['Activities.Sauna', 6, 'Sauna', 'While in a hot sauna'], ['Activities.Drinking', 1, 'Drinking', 'Drinks with alcohol'], ['Activities.Building', 2, 'Building', 'Finishing a furniture blueprint'] ] },
   { g: 'hg', title: 'Haggling', file: 'JuanBerta.Obenseuer.Haggling', rows: [
     ['Skill.XpMultiplier', 1, 'XP multiplier', ''], ['Skill.XpPerTrade', 12, 'XP per trade', 'Bigger trades pay up to 3 times this'], ['Skill.DailyDiminishing', 0.04, 'Daily diminishing', 'Each trade of the day pays a bit less (0 = off)'], ['State.MaxDrunkXpBonus', 1, 'Drunk XP bonus', '1 = up to +100%'] ] },
@@ -399,16 +400,17 @@ function xpTier(r) {
   let below = 0; while (below < pool.length && pool[below] < v) below++;
   const sh = below / pool.length; return sh >= XPT.cut[2] ? 4 : sh >= XPT.cut[1] ? 3 : sh >= XPT.cut[0] ? 2 : 1;
 }
-// Levels one craft gives. Vanilla: the station adds 0.1 x gain x fail, the roll adds time/1800 x gain x 0.1 (success) or 0.05 (failure) x fail. With XP Tiers a success pays x3 and a failure x1.8, times the recipe's tier; drunkenness is ignored.
+// Levels one craft gives, sober. Vanilla: the station adds 0.1 x gain x fail, the roll adds time/1800 x gain x 0.1 (success) or 0.05 (failure) x fail.
+// With XP Tiers (1.8.0+) the roll pays 0.1 x fail for both outcomes, times SuccessMultiplier or FailedMultiplier, times the recipe's tier; drunk adds DrunkBonus on top.
 function xpCraft(r, withMod) {
   const f = failNow(r), sg = (r[15] == null ? 1 : r[15]), v = Math.max(0.05, Math.min(5, (r[6] || 0) / 1800)), F = Math.max(f, 0.01);
   if (!withMod) return sg * F * (0.1 + v * ((1 - f) * 0.1 + f * 0.05));
   const t = XPT.mult[xpTier(r) - 1];
-  return XPT.glob * t * sg * F * (0.1 * ((1 - f) * XPT.ok + f * XPT.bad) + v * ((1 - f) * 0.1 * XPT.ok + f * 0.05 * XPT.bad));
+  return XPT.glob * t * sg * F * (0.1 * ((1 - f) * XPT.ok + f * XPT.bad) + v * 0.1 * ((1 - f) * XPT.ok + f * XPT.bad));
 }
-const xpLine = r => { const g = xpCraft(r, xpOn); let t = '≈ ' + (g < 0.01 ? g.toFixed(4) : g.toFixed(3)) + ' levels' + (g > 0 ? ' (' + fmt(Math.round(1 / g)) + ' crafts per level)' : ''); if (xpOn) { const k = xpTier(r); t += ` · XP tier ${k} (×${XPT.mult[k - 1]}) <small class="muted">vs ${xpCraft(r, false).toFixed(3)} in the game</small>`; } return t; };
+const xpLine = r => { const g = xpCraft(r, xpOn); let t = '≈ ' + (g < 0.01 ? g.toFixed(4) : g.toFixed(3)) + ' levels' + (g > 0 ? ' (' + fmt(Math.round(1 / g)) + ' crafts per level)' : ''); if (xpOn) { const k = xpTier(r), db = xb('xt/Recipes.IgnoreDrunkness') ? 0 : xn('xt/Recipes.DrunkBonus'); t += ` · XP tier ${k} (×${XPT.mult[k - 1]}) <small class="muted">vs ${xpCraft(r, false).toFixed(3)} in the game${db > 0 ? ` · sober; completely drunk pays up to ×${+(1 + db).toFixed(2)} more, plus the higher fail chance` : ''}</small>`; } return t; };
 function setXpOn(on) { xpOn = on; try { localStorage.setItem('obs-xptiers', on ? '1' : '0'); } catch (e) {} if (V.sec === 'recipes' || V.sec === 'items' || V.sec === 'rtable') renderList(); renderDetail(); }
-const xpToggle = () => `<label><input type="checkbox" data-xptiers ${xpOn ? 'checked' : ''}> <b>Skills Pack: XP Tiers</b></label> <small class="muted">${xpOn ? 'on: XP per craft counted with the mod (successes pay more, drunkenness ignored, rarer results pay up to ×4)' : 'off: the game’s own XP'}</small>`;
+const xpToggle = () => `<label><input type="checkbox" data-xptiers ${xpOn ? 'checked' : ''}> <b>Skills Pack: XP Tiers</b></label> <small class="muted">${xpOn ? 'on: XP per craft counted with the mod (drunk > high fail chance > failed craft > success; rarer results pay up to ×4)' : 'off: the game’s own XP'}</small>`;
 function modsCard() {
   const a = modState.artisan, h = modState.haggling, c = a.cfg, src = x => x.fromSave ? 'found in your save' : 'set by hand';
   const art = `<span><label><input type="checkbox" data-modon="artisan" ${a.on ? 'checked' : ''}> <b>Artisan Pay</b></label> <small class="muted">${a.on ? src(a) : 'off'}${a.v ? ' · v' + esc(a.v) : ''}</small></span><span><small class="muted">${a.on ? `food ×${c.food}, alcohol ×${c.alc}, +${Math.round(c.skillBonus * 100)}% per level for ${esc(c.skills)}; Masterwork from level ${c.mwMin}; +${+(c.yield * 100).toFixed(1)}% output and ${Math.round(c.save * 100)}% ingredient saving per level${a.fromSave ? '' : ' (default settings)'}` : 'Cooking, mashing, brewing, distilling and malting pay more, and more with skill.'}</small></span>`;
