@@ -286,6 +286,8 @@ function modSell(id, p0) {   // what a shop pays you for this item once the mods
 }
 function setMod(k, on) { modState[k].on = on; modState[k].fromSave = false; saveMods(); clearRP(); if (V.sec === 'recipes' || V.sec === 'items') renderList(); renderDetail(); }
 function setHagLvl(v) { modState.haggling.lvl = v; modState.haggling.fromSave = false; saveMods(); clearRP(); renderDetail(); }
+// On item pages: the Haggling switch and level right above the shop lists
+const hagLine = hd => `<p class="muted"><label><input type="checkbox" data-modon="haggling" ${modState.haggling.on ? 'checked' : ''}> Skills Pack <b>Haggling</b></label>${modState.haggling.on ? ` · level <input type="number" min="0" max="10" step="1" inputmode="numeric" data-hagl value="${modState.haggling.lvl || 0}" aria-label="Haggling level" style="width:3.5em"> · shop prices below are ${Math.round(hd * 100)}% better (you pay less, shops pay more)` : ' · off: shop prices without the mod'}</p>`;
 const modsNote = () => modsApplied().length ? `<p class="muted">Mods counted: ${modsApplied().join(', ')} (change them on the Your skills page).</p>` : '';
 let saveInfo = null; try { saveInfo = JSON.parse(localStorage.getItem('obs-saveinfo') || 'null'); } catch (e) {}
 let saveMsg = '';
@@ -1086,7 +1088,10 @@ function itemCard(id) {
   if (unplaced.length) h += `<p class="muted">Also listed in ${[...new Set(unplaced.map(([n]) => n.trim()))].map(esc).join(', ')}, which ${unplaced.length > 1 ? 'are' : 'is'} not placed in any scene on the map (spawned at runtime, or unused).</p>`;
   h += worldBlock(id, t);
   ((DB.ks && DB.ks[id]) || []).forEach(k => { h += `<h3>Free from ${esc(k.where)}</h3><p>${esc(k.text)} ${mapBtn(k.scene, '', 'Open on the map')}</p><p class="muted">Reported from play: dialogue is not in the game files, so this can't be checked in the data.</p>`; });
-  const sv = sellersOf(+id), bv = buyersOf(+id);
+  // Haggling (Skills Pack): shops charge you less and pay you more, by your level
+  const hd = modState.haggling.on ? Math.min(0.5, HAG_RATE * (modState.haggling.lvl || 0)) : 0;
+  const sv = sellersOf(+id).map(x => hd ? { v: x.v, p: Math.max(1, Math.round(x.p * (1 - hd))) } : x), bv = buyersOf(+id).map(x => hd ? { v: x.v, p: Math.round(x.p * (1 + hd)) } : x);
+  h += hagLine(hd);
   h += `<h3>Where to buy · ${sv.length}</h3>${sv.length ? `<p class="muted">Cheapest first. The shop's price is the base value × its multiplier.</p>` : ''}${ul(sv.map((x, i) => vl(x.v) + ' ' + curTag(x.v, true) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p, true)}</small>` + qPriceRange(id, x.v, x.p, true) + packNote(x.v, +id)))}${sv.length ? mapBtn(sv[0].v.sc, t, 'Show the cheapest shop', sv[0].v.n) : ''}`;
   // An item group (Metal Recycle counts nails and tin cans): where each member is sold. Shops that sell packages (a Trash Bale) fill them at random from a loot table when you buy one.
   const members = DB.items[id][6] || [], baleIds = members.length ? members : [+id];
