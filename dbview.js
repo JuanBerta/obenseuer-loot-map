@@ -113,6 +113,8 @@ const mixTxt = (tot, rm) => { rm = rm || 0; const oc = tot - rm; if (rm <= 0.000
 const netMix = (oc, rm) => [Math.abs(oc) > 0.0005 && (oc > 0 ? '+' : '-') + fmt(Math.abs(oc)) + ' OC', Math.abs(rm) > 0.0005 && (rm > 0 ? '+' : '-') + +(Math.abs(rm) * RMX).toFixed(2) + ' RM'].filter(Boolean).join(' and ') || '0';
 // When an OC shop and an RM shop pay the same for an item, show both: the best buyer in the other currency at the same price
 const altBuyer = id => { const bl = buyersOf(id), b0 = bl[0]; return b0 ? bl.find(x => isRm(x.v) !== isRm(b0.v) && x.p >= b0.p) : null; };
+// Which money a shop takes (buying) or pays (selling), as a small tag
+const curTag = (v, buying) => isRm(v, buying) ? `<span class="cur rm" title="${buying ? 'You pay this shop in Real Money' : 'This shop pays you in Real Money'}">${buying ? 'pay in RM' : 'pays RM'}</span>` : `<span class="cur oc" title="${buying ? 'You pay this shop in OC' : 'This shop pays you in OC'}">${buying ? 'pay in OC' : 'pays OC'}</span>`;
 const pxt = (v, p, buying) => isRm(v, buying) ? `${rmf(p)} RM (${fmt(p)} OC)` : `${fmt(p)} OC (${rmf(p)} RM)`;
 // The shop inside the tenement prison (the Gatehouse): you can only get in by being arrested, so trade runs leave it out unless you tick the box.
 const isPrisonShop = v => v.t === 'PrisonHole';
@@ -1078,7 +1080,7 @@ function itemCard(id) {
   h += worldBlock(id, t);
   ((DB.ks && DB.ks[id]) || []).forEach(k => { h += `<h3>Free from ${esc(k.where)}</h3><p>${esc(k.text)} ${mapBtn(k.scene, '', 'Open on the map')}</p><p class="muted">Reported from play: dialogue is not in the game files, so this can't be checked in the data.</p>`; });
   const sv = sellersOf(+id), bv = buyersOf(+id);
-  h += `<h3>Where to buy · ${sv.length}</h3>${sv.length ? `<p class="muted">Cheapest first. The shop's price is the base value × its multiplier.</p>` : ''}${ul(sv.map((x, i) => vl(x.v) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p, true)}</small>` + packNote(x.v, +id)))}${sv.length ? mapBtn(sv[0].v.sc, t, 'Show the cheapest shop', sv[0].v.n) : ''}`;
+  h += `<h3>Where to buy · ${sv.length}</h3>${sv.length ? `<p class="muted">Cheapest first. The shop's price is the base value × its multiplier.</p>` : ''}${ul(sv.map((x, i) => vl(x.v) + ' ' + curTag(x.v, true) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p, true)}</small>` + packNote(x.v, +id)))}${sv.length ? mapBtn(sv[0].v.sc, t, 'Show the cheapest shop', sv[0].v.n) : ''}`;
   // An item group (Metal Recycle counts nails and tin cans): where each member is sold. Shops that sell packages (a Trash Bale) fill them at random from a loot table when you buy one.
   const members = DB.items[id][6] || [], baleIds = members.length ? members : [+id];
   if (members.length) h += `<h3>Where to buy the items in this group</h3><p class="muted">Any one of them counts.</p>${ul(members.map(m => { const s0 = sellersOf(m)[0]; return `<span>${il(m)}</span><small>${s0 ? `${pxt(s0.v, s0.p, true)} at ${esc(s0.v.n)} - ${esc(sceneName(s0.v.sc))}` : 'no shop sells it'}</small>`; }))}`;
@@ -1086,7 +1088,7 @@ function itemCard(id) {
   if (bales.length) h += `<h3>Inside packages bought from a shop - ${bales.length}</h3><p class="muted">These shops sell packages (like a Trash Bale) that are filled at random when you buy one. ${members.length ? 'Some of the items in this group' : 'This item'} can be inside.</p>${ul(bales.map(v => vl(v)))}${mapBtn(bales[0].sc, t, 'Show the shop', bales[0].n)}`;
   h += qualityCard(+id);
   if (hasQuality(+id) && bv.length) { const sf = saleF(+id); h += `<h3>Price by quality</h3><div class="facts">${[0.25, 0.5, 0.75, 1, 1.5, 2].map(t => `<span>Quality ${t}</span><span>${fmt(Math.max(1, Math.round(bv[0].p * qualityValue(t) * sf)))} OC <small class="muted">at ${esc(bv[0].v.n)}</small></span>`).join('')}</div><p class="muted">What the best shop pays for one, by quality. Quality comes from your skill and workstation when you craft it.</p>`; }
-    h += `<h3>Where to sell · ${bv.length}</h3>${bv.length ? `<p class="muted">Best price first.</p>` : ''}${ul(bv.map((x, i) => vl(x.v) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p)}</small>` + (x.v.bs ? ' <small class="muted">· buys stolen</small>' : '') + (x.v.ct ? ' <small class="muted">· needs a Certificate of Authenticity for each</small>' : '')))}${bv.length ? mapBtn(bv[0].v.sc, t, 'Show the best buyer', bv[0].v.n) : ''}`;
+    h += `<h3>Where to sell · ${bv.length}</h3>${bv.length ? `<p class="muted">Best price first.</p>` : ''}${ul(bv.map((x, i) => vl(x.v) + ' ' + curTag(x.v, false) + ` <small class="${i ? 'muted' : 'good'}">· ${pxt(x.v, x.p)}</small>` + (x.v.bs ? ' <small class="muted">· buys stolen</small>' : '') + (x.v.ct ? ' <small class="muted">· needs a Certificate of Authenticity for each</small>' : '')))}${bv.length ? mapBtn(bv[0].v.sc, t, 'Show the best buyer', bv[0].v.n) : ''}`;
   const via = new Set(); (X.groupsOf[id] || []).forEach(g => (X.uses[g] || []).forEach(r => via.add(r)));
   if (X.fails[id]) h += `<h3>Comes out of a failed</h3>${ul(recipesOf(X.fails[id]))}`;
   h += `<h3>Used in · ${(X.uses[id] || []).size || 0}</h3>${ul(recipesOf(X.uses[id]))}`;
@@ -1305,9 +1307,9 @@ function furnCard(id) {
   if (f[5] && f[5].length) h += powerBlock(f[5]);
   const bps = (DB.bp && DB.bp.f[id]) || [];
   if (bps.length) h += `<p><a class="fcgo" href="#/db/fcraft/${id}">Plan crafting: cost, shops and time</a></p>`;
-  h += `<h3>Sold by · ${sv.length}</h3>${sv.length ? ul(sv.map(v => vl(v) + ` <small class="muted">· ${priceBoth(f)}</small>`)) : bps.length ? '<p class="muted">No shop sells this piece.</p>' : '<p class="muted">No shop sells this piece and no blueprint makes it in the game data. You get it some other way (a reward, a quest or already in a place); the data does not say how.</p>'}`;
+  h += `<h3>Sold by · ${sv.length}</h3>${sv.length ? ul(sv.map(v => vl(v) + ' ' + (f[3] > 0 && !(f[2] > 0) ? '<span class="cur rm" title="This piece is priced in Real Money">pay in RM</span>' : f[2] > 0 && f[3] > 0 ? '<span class="cur rm" title="This piece costs both OC and RM">pay OC + RM</span>' : '<span class="cur oc" title="This piece is priced in OC">pay in OC</span>') + ` <small class="muted">· ${priceBoth(f)}</small>`)) : bps.length ? '<p class="muted">No shop sells this piece.</p>' : '<p class="muted">No shop sells this piece and no blueprint makes it in the game data. You get it some other way (a reward, a quest or already in a place); the data does not say how.</p>'}`;
   if (bps.length) h += blueprintBlock(bps);
-  h += `<h3>Bought by · ${bv.length}</h3>${ul(bv.map(vl))}`;
+  h += `<h3>Bought by · ${bv.length}</h3>${ul(bv.map(v => vl(v) + ' ' + curTag(v, false)))}`;
   return h + '</div>';
 }
 
