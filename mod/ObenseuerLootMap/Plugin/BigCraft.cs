@@ -13,7 +13,7 @@ namespace ObenseuerLootMap
     {
         class CNode
         {
-            public int id, depth, have, crafts; public float need; public string how, recipe, station, vendor; public float price; public List<string> opts; public int optIdx;
+            public int id, depth, have, crafts; public float need, made; public string how, recipe, station, vendor; public float price; public List<string> opts; public int optIdx;
             public List<CNode> kids = new List<CNode>();
         }
 
@@ -86,10 +86,12 @@ namespace ObenseuerLootMap
             {
                 string key = forceKey ?? (choice != null && choice != BuyOpt ? choice : keys[0]);
                 JArray r; if (!Db.trade.TryGetValue(key, out r)) { n.how = "find"; return n; }
-                float outPer = 1f;
-                foreach (JArray x in (JArray)r[5]) if ((int)x[0] == id) outPer = Mathf.Max(1f, (float)x[1]);
+                // what one craft gives: liquid recipes give fractions of a litre (0.4 from a still, 0.1 from a barrel), so this must not be rounded up to 1
+                float outPer = 0f;
+                foreach (JArray x in (JArray)r[5]) if ((int)x[0] == id) outPer += (float)x[1];
+                if (outPer <= 0f) outPer = 1f;
                 n.crafts = Mathf.Max(1, Mathf.CeilToInt(need / outPer - 0.001f));
-                n.how = "craft"; n.recipe = (string)r[0]; n.station = (string)r[1];
+                n.how = "craft"; n.recipe = (string)r[0]; n.station = (string)r[1]; n.made = n.crafts * outPer;
                 var next = new HashSet<int>(path) { id };
                 bool ammo = r.Count > 10 && Convert.ToInt32(r[10]) == 1;
                 foreach (JArray x in (JArray)r[4])
@@ -109,7 +111,8 @@ namespace ObenseuerLootMap
             if (n.how == "craft")
             {
                 foreach (var k in n.kids) Collect(k);
-                craftSteps.Add(new KeyValuePair<string, int>(n.recipe, n.crafts));
+                // liquid steps say how many litres they make, since one craft is only a fraction of a litre
+                craftSteps.Add(new KeyValuePair<string, int>(Db.IsLiquid(n.id) ? n.recipe + " (" + n.made.ToString("0.#") + " L)" : n.recipe, n.crafts));
             }
             else if (n.how == "buy" || n.how == "find")
             {
@@ -144,7 +147,7 @@ namespace ObenseuerLootMap
             GUILayout.BeginVertical();
             GUILayout.Label(Mathf.CeilToInt(n.need - 0.001f) + "×  " + Db.AmtName(n.id) + (n.have > 0 && n.how != "have" ? "   <color=#9fdc8a>you have " + n.have + "</color>" : ""), bigName);
             string detail = n.how == "buy" ? n.vendor + "  ·  " + n.price.ToString("0.#") + " OC each"
-                : n.how == "craft" ? n.recipe + "  ×" + n.crafts + "  ·  at " + n.station
+                : n.how == "craft" ? n.recipe + "  ×" + n.crafts + (Db.IsLiquid(n.id) ? " crafts = " + n.made.ToString("0.#") + " L" : "") + "  ·  at " + n.station
                 : n.how == "have" ? "already in your inventory"
                 : "loot or pickup, not sold anywhere";
             GUILayout.Label(detail, smallStyle);
@@ -216,23 +219,26 @@ namespace ObenseuerLootMap
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             if (lowSkill) GUILayout.Label("<color=#e07a5f>Your skill is below this recipe's minimum, so it fails more and may give poor quality.</color>", bigWrap);
-            DrawStations(craftKey, r);
 
-            // How many.
+            // How many (litres for a drink).
+            bool liquid = Db.IsLiquid(craftId);
+            var stepStyle = new GUIStyle(bigTabOff) { padding = new RectOffset(0, 0, 6, 6) };   // the tab padding left no room for the − and + signs
             GUILayout.Space(6);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("How many", labelStyle, GUILayout.Width(84));
-            if (GUILayout.Button("−", bigTabOff, GUILayout.Width(34))) craftQty = Mathf.Max(1, craftQty - (Event.current.shift ? 10 : 1));
+            GUILayout.Label(liquid ? "How many liters" : "How many", labelStyle, GUILayout.Width(liquid ? 130 : 84));
+            if (GUILayout.Button("−", stepStyle, GUILayout.Width(34))) craftQty = Mathf.Max(1, craftQty - (Event.current.shift ? 10 : 1));
             GUI.SetNextControlName("lootmap_big_qty");
             string typed = GUILayout.TextField(craftQty.ToString(), 5, fieldStyle, GUILayout.Width(74));
             int parsed; if (int.TryParse(typed, out parsed)) craftQty = Mathf.Clamp(parsed, 1, 9999);
-            if (GUILayout.Button("+", bigTabOff, GUILayout.Width(34))) craftQty = Mathf.Min(9999, craftQty + (Event.current.shift ? 10 : 1));
+            if (GUILayout.Button("+", stepStyle, GUILayout.Width(34))) craftQty = Mathf.Min(9999, craftQty + (Event.current.shift ? 10 : 1));
             GUILayout.Space(8);
-            foreach (int q in new[] { 10, 50, 100 }) if (GUILayout.Button(q.ToString(), bigTabOff, GUILayout.Width(52))) craftQty = q;
+            foreach (int q in new[] { 10, 50, 100 }) if (GUILayout.Button(q.ToString(), stepStyle, GUILayout.Width(52))) craftQty = q;
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
 
+            // the stations scroll together with the plan, so a long station list can no longer squeeze it away
             craftScroll = GUILayout.BeginScrollView(craftScroll);
+            DrawStations(craftKey, r);
             Section("What you need");
             if (craftRoot != null) DrawNode(craftRoot);
 
@@ -298,7 +304,7 @@ namespace ObenseuerLootMap
             try
             {
                 var l = new ShopList();
-                l.recipes.Add(new KeyValuePair<string, int>(Db.ItemName(craftId), craftQty));
+                l.recipes.Add(new KeyValuePair<string, int>(Db.AmtName(craftId), craftQty));
                 l.steps.AddRange(craftSteps);
                 foreach (var kv in craftRaw) l.raw.Add(new KeyValuePair<int, int>(kv.Key, Mathf.CeilToInt(kv.Value - 0.001f)));
                 shopList = l; trackList = false;

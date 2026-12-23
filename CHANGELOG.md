@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Fix (mod): brought back the 0.8.9 fix that was missing from this source. The big window now opens only while you walk around, so pressing Home over a menu or while writing no longer leaves menus unusable.
+- Fix (mod, craft plan): amounts for drinks were far too small (a craft of 0.4 L or 0.1 L counted as 1). The quantity now says liters, the station list is folded to the one in use so "What you need" is visible, and Esc closes the big window.
 - **Alcohol tab** (mod, big window): the same list in game, using your live skill levels, with Craft and Find buttons.
 - **Best alcohol** (website, new Database page): every Alcohol Good drink traced back to what you plant, priced at the quality your skill levels, workstation and mash water give, split into what you can make now and what needs higher levels.
 - Haggling price settings are now on the Skill XP page with the other mod settings: Discount per level and Sell bonus per level (type them, or load them from your Haggling .cfg file or the live game). Item and recipe prices use your numbers.

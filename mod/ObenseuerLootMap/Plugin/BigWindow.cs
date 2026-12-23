@@ -14,7 +14,7 @@ namespace ObenseuerLootMap
         ConfigEntry<KeyCode> cfgBigKey; ConfigEntry<float> cfgBigScale; float bigScaleApplied = -1f;
         int FS(int n) => Mathf.Max(8, Mathf.RoundToInt(n * (cfgBigScale != null ? cfgBigScale.Value : 1f)));   // text size of the big window
         bool bigOpen, bigTyping, bigPrevVis; int bigTab, bigSort; Vector2 bigScroll; string bigSearch = "";
-        Rect bigRect; List<TradeRow> bigRows; GameObject bigHolder; CursorLockMode bigPrevLock;
+        Rect bigRect; List<TradeRow> bigRows; GameObject bigHolder; CursorLockMode bigPrevLock; bool bigUnfocus;
         GUIStyle bigWrap;
 
         void BindBigConfig()
@@ -76,7 +76,14 @@ namespace ObenseuerLootMap
 
         void LateUpdate()
         {
-            if (bigOpen) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            if (!bigOpen) return;
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+            // Esc is read here because closing on the window's own key event did not work in game. LateUpdate runs after the game's Update, which ignores Esc
+            // while the window holds the controls, so closing now cannot open the pause menu with the same key press.
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (bigTyping) { bigTyping = false; bigUnfocus = true; } else SetBig(false);
+            }
         }
 
         // Called at the start of OnGUI.
@@ -92,12 +99,7 @@ namespace ObenseuerLootMap
             }
             if (bigOpen && !InGameNow()) SetBig(false);
             if (!bigOpen) return;
-            if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
-            {
-                if (bigTyping) GUI.FocusControl(null); else SetBig(false);
-                e.Use();
-                return;
-            }
+            if (bigUnfocus) { bigUnfocus = false; GUI.FocusControl(null); }   // GUI calls only work inside OnGUI
             InitStyles();
             float w = Mathf.Min(780f, Screen.width - 60f), h = Mathf.Min(660f, Screen.height - 80f);
             if (bigRect.width < 1f) bigRect = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);

@@ -665,6 +665,7 @@ namespace ObenseuerLootMap
             string price = st.oc > 0f ? st.oc.ToString("0.#") + " OC" : st.rm > 0f ? st.rm.ToString("0.#") + " RM" : null;
             return stationWhereMemo[st.id] = (price != null ? price + "  \u00b7  " : "") + (sh.Count > 0 ? "sold by " + string.Join(", ", sh) : "not sold in shops");
         }
+        bool allStations;   // the list shows only the station in use until you ask for the others
         // The Craft plan's station list: every station that can make the recipe, with its success chance, profit and profit per hour, and a button to use it.
         void DrawStations(string key, JArray r)
         {
@@ -672,9 +673,11 @@ namespace ObenseuerLootMap
             var cur = StationFor(r); var req = ModList(r, 13); var ex = ModList(r, 14);
             GUILayout.Space(4);
             GUILayout.Label("Workstation  \u00b7  " + (string)r[1] + (req.Count > 0 ? ", needs " + string.Join(", ", req) : "") + (ex.Count > 0 ? ", not " + string.Join(", ", ex) : "") + (sts[0].loose ? "  (no station has these modifiers in the data, so all are listed)" : ""), labelStyle);
+            if (sts.Count > 1 && GUILayout.Button(allStations ? "Show only the one I use" : "Change workstation (" + sts.Count + ")", bigTabOff, GUILayout.ExpandWidth(false))) allStations = !allStations;
             foreach (var st in sts)
             {
                 var n = NumsAt(key, r, st); bool sel = st == cur;
+                if (!allStations && !sel) continue;
                 GUILayout.BeginHorizontal(bigCard);
                 GUILayout.BeginVertical();
                 GUILayout.Label("<b>" + st.name + "</b>  quality " + st.q.ToString("0.##") + (st.mods.Count > 0 ? "  \u00b7  " + string.Join(", ", st.mods) : ""), bigWrap);
