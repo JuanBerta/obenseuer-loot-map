@@ -14,7 +14,7 @@ namespace ObenseuerLootMap
         ConfigEntry<KeyCode> cfgBigKey; ConfigEntry<float> cfgBigScale; float bigScaleApplied = -1f;
         int FS(int n) => Mathf.Max(8, Mathf.RoundToInt(n * (cfgBigScale != null ? cfgBigScale.Value : 1f)));   // text size of the big window
         bool bigOpen, bigTyping, bigPrevVis; int bigTab, bigSort; Vector2 bigScroll; string bigSearch = "";
-        Rect bigRect; List<TradeRow> bigRows; GameObject bigHolder; CursorLockMode bigPrevLock; UnityEngine.EventSystems.EventSystem bigEvents;
+        Rect bigRect; List<TradeRow> bigRows; GameObject bigHolder; CursorLockMode bigPrevLock;
         GUIStyle bigWrap;
 
         void BindBigConfig()
@@ -25,18 +25,37 @@ namespace ObenseuerLootMap
 
         static bool InGameNow() { return PlayerStats.instance != null && SceneManager.GetActiveScene().name != "Main Menu"; }
 
+        // The window may only open while you walk around. Opened over a game menu, the pause menu or a note being written,
+        // it took that screen's controls and left its buttons and text boxes unusable afterwards (the 0.8.9 fix).
+        static bool CanOpenBig()
+        {
+            try
+            {
+                if (Time.timeScale < 0.01f) return false;   // paused
+                if (GameUIController.instance != null && GameUIController.instance.IsMenuVisible) return false;
+                if (GameController.instance != null && GameController.instance.keysDisabled) return false;   // another screen holds the controls
+                var es = UnityEngine.EventSystems.EventSystem.current;
+                var sel = es != null ? es.currentSelectedGameObject : null;
+                if (sel != null)
+                    foreach (var c in sel.GetComponents<Component>())   // a focused text box: Home is a text key there
+                    {
+                        if (c == null) continue;
+                        var n = c.GetType().Name;
+                        if (n != "TMP_InputField" && n != "InputField") continue;
+                        var focused = c.GetType().GetProperty("isFocused");
+                        if (focused != null && (bool)focused.GetValue(c, null)) return false;
+                    }
+            }
+            catch (Exception) { }
+            return true;
+        }
+
         void SetBig(bool open)
         {
             if (open == bigOpen) return;
             if (open)
             {
                 bigPrevLock = Cursor.lockState; bigPrevVis = Cursor.visible;
-                try
-                {
-                    bigEvents = UnityEngine.EventSystems.EventSystem.current;
-                    if (bigEvents != null && bigEvents.enabled) bigEvents.enabled = false; else bigEvents = null;
-                }
-                catch (Exception) { bigEvents = null; }
                 try
                 {
                     if (bigHolder == null) { bigHolder = new GameObject("LootMap_BigWindow"); DontDestroyOnLoad(bigHolder); }
@@ -47,8 +66,6 @@ namespace ObenseuerLootMap
             }
             else
             {
-                try { if (bigEvents != null) bigEvents.enabled = true; } catch (Exception) { }
-                bigEvents = null;
                 try { if (bigHolder != null && GameController.instance != null) GameController.instance.ControlsEnabled(bigHolder); } catch (Exception) { }
                 Cursor.lockState = bigPrevLock; Cursor.visible = bigPrevVis;
                 GUI.FocusControl(null);
@@ -69,8 +86,9 @@ namespace ObenseuerLootMap
             Event e = Event.current;
             if (e.type == EventType.KeyDown && cfgBigKey.Value != KeyCode.None && e.keyCode == cfgBigKey.Value && !Typing && !bigTyping)
             {
-                if (bigOpen) SetBig(false); else if (InGameNow()) SetBig(true);
-                e.Use();
+                // the key is only used up when the window reacts, so it still works as Home in a text box
+                if (bigOpen) { SetBig(false); e.Use(); }
+                else if (InGameNow() && CanOpenBig()) { SetBig(true); e.Use(); }
             }
             if (bigOpen && !InGameNow()) SetBig(false);
             if (!bigOpen) return;
