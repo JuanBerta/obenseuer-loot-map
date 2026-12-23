@@ -1,6 +1,6 @@
 # Changelog - Loot Map (in-game mod)
 
-## Unreleased
+## 0.9.0
 - Fix (mod): brought back the 0.8.9 fix that was missing from this source. The big window now opens only while you walk around, so pressing Home over a menu or while writing no longer leaves menus unusable.
 - Fix (mod, craft plan): amounts for drinks were far too small (a craft of 0.4 L or 0.1 L counted as 1). The quantity now says liters, the station list is folded to the one in use so "What you need" is visible, and Esc closes the big window.
 - Fix (mod): the shopping list and craft plan now count Malts, Yeast and Water you own (any kind of each), including the backpack and bank; the plan only makes what you are missing, and shows what shops pay for the result instead of its plain base value.
@@ -26,6 +26,11 @@
 - Website: 4 ore spots in the mines (120 nodes) belong to someone. Two of them are marked owned on the map (dashed ring, "owned" label) and their details say mining them is theft; the game can hand them over through an event (likely the mining permit). The other two give you permission to take what you mine.
 - Website: items now show their **quality**. Each item page has a Quality section: whether it has a quality tag (376 items do; the rest are always the same), its default quality, whether it is fixed, what the quality changes (price, depression, health...), the range loot containers give it, the 0.05 to 2 range when crafted, and the lowest and highest overall. The Items list has "Has quality" and "No quality" filters, and the table view has Min quality and Max quality columns you can sort. Read from the game's files by tools/scan_quality.py.
 - Website: the Items table, Recipe table and Crime page now use **pages** instead of "Show more". Pick the page with Previous/Next, the page box or First/Last, and set how many rows go on a page (5 to 1000, default 50). The setting is shared by the three tables and kept in your browser.
+
+## 0.8.9
+- Fixed: pressing Home (the big window key) while a menu was open, a note was being written or the game was paused left menus and text boxes unusable. The window now opens only while you walk around, and Home keeps working as a text key in notes.
+- The big window no longer switches the game's UI input off and on.
+- The Live link and the Skill XP upload are included in this build again.
 
 ## 0.8.8
 - Website: new **Skill XP** page. Every XP setting of the Skills Pack and the skill mods (XP Tiers, Haggling, Stealth, Scavenging, Bribery+, Lockpick Learning, Woodcutting) with its default, editable, loadable from the mods' .cfg files or from the running game (Live), and what they mean: XP per action and actions per level for the skills that level by XP, hits per level for mining, and the activity multipliers. The recipe XP (Skills Pack: XP Tiers) now uses your tier multipliers, cutoffs, overrides, success/fail multipliers and global multiplier.
