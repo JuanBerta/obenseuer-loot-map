@@ -8,7 +8,7 @@ const IDX = window.OBS_INDEX;
 const SCN = Object.fromEntries(IDX.scenes.map(s => [s.slug, s]));
 const SECTIONS = [
   ['items', 'Items'], ['recipes', 'Recipes'], ['vendors', 'Vendors'], ['tenement', 'Tenement'], ['upgrades', 'Upgrades'],
-  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['rtable', 'Recipe table'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['xp', 'Skill XP'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['crime', 'Crime'], ['rsrc', 'Recipe sources'], ['osrat', 'OSRAT guide'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
+  ['tenants', 'Tenants'], ['furniture', 'Furniture'], ['stations', 'Workstations'], ['best', 'What to craft'], ['alc', 'Best alcohol'], ['fcraft', 'Furniture crafting'], ['food', 'Food planner'], ['rtable', 'Recipe table'], ['now', 'What can I craft now'], ['level', 'Levelling guide'], ['xp', 'Skill XP'], ['tcalc', 'Tenement cost'], ['loot', 'Loot ranking'], ['crime', 'Crime'], ['rsrc', 'Recipe sources'], ['osrat', 'OSRAT guide'], ['power', 'Power planner'], ['diff', 'Patch changes'], ['skills', 'Your skills'], ['list', 'Shopping list'], ['notes', 'Data notes'],
 ];
 let DB = null, X = null;                       // raw data, derived indexes
 const V = { sec: 'items', key: null, q: '', f: '', e: '', e2: '', min: '', w: '', sk: '', lv: '', view: 'list', col: '', dir: 1, sort: 'name', lim: 300, init: false };
@@ -650,6 +650,7 @@ function secIcon(k) {
   switch (k) {
     case 'items': { const I = DB.icons && DB.icons.items; return iIco(I && I[35100] == null ? Object.keys(I)[0] : 35100); }
     case 'recipes': return rIco(0);
+    case 'alc': return iIco(14510);
     case 'vendors': return imgIco(placeIcon('One Stop Shop'));
     case 'tenement': case 'upgrades': return imgIco(placeIcon('Tenement'));
     case 'tenants': { const t = DB.tenants.find(t => DB.icons && DB.icons.people && DB.icons.people[t[0]] != null); return t ? pIco(t[0]) : imgIco(placeIcon('Open Homes Company')); }
@@ -948,7 +949,7 @@ const sort = `<select id="dbSort" aria-label="Sort"><option value="name">A–Z</
   if (V.sec === 'vendors') return `<select id="dbF" aria-label="Filter vendors"><option value="">All vendors</option>${[['items', 'Sell items'], ['buys', 'Buy from you'], ['furniture', 'Furniture'], ['vending', 'Vending machines']].map(([k, t]) => `<option value="${k}" ${V.f === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return '';
 }
-const BARE = new Set(['rtable', 'notes', 'list', 'food', 'skills', 'best', 'now', 'level', 'tcalc', 'loot', 'crime', 'rsrc', 'osrat', 'xp', 'power', 'diff']);
+const BARE = new Set(['rtable', 'notes', 'list', 'food', 'skills', 'best', 'alc', 'now', 'level', 'tcalc', 'loot', 'crime', 'rsrc', 'osrat', 'xp', 'power', 'diff']);
 const INTRO = {
   now: 'Paste your inventory from the mod and see which recipes you can make right now, and which are one ingredient away.',
   level: 'The fastest and cheapest recipes to raise each crafting skill.',
@@ -961,6 +962,7 @@ const INTRO = {
   power: 'Add the machines you plan to run and see their electricity draw and how many generators you need.',
   diff: 'What changed in the last game update: items, recipes, furniture and shops.',
   best: 'What to craft for money with the skills you have: the best recipes by profit and by profit per hour at real shop prices, and which skill levels would unlock better ones.',
+  alc: 'The most valuable drinks you can grow and make with your skill levels.',
   skills: 'Your level in each crafting skill, so recipes can show the quality (and the price) of what you would make.',
   items: 'Every item in the game. ◆ can be found in containers or shops · ⚒ can be crafted. Use “Any effect” to find food, drink and medicine by what they do to depression, nutrition, thirst and more.',
   recipes: 'Every recipe with its ingredients, station, skill and time.',
@@ -1567,7 +1569,7 @@ function renderDetailBase() {
   el.scrollTop = 0;
 }
 // Print and copy as text, for lists, recipes and items
-const TOOLSEC = new Set(['list', 'recipes', 'items', 'now', 'best', 'rtable', 'level', 'food']);
+const TOOLSEC = new Set(['list', 'recipes', 'items', 'now', 'best', 'alc', 'rtable', 'level', 'food']);
 function renderDetail() {
   renderDetailBase();
   const el = $('#dbDetail'); if (!el || !TOOLSEC.has(V.sec) || (V.key == null && !BARE.has(V.sec))) return;
@@ -1723,6 +1725,83 @@ EXTRA.now = function () {
   return head + `<p class="muted">Loaded ${esc(invData.at)} - ${have} kinds of item. <label><input type="checkbox" id="invMine" ${invOnlyMine ? 'checked' : ''}> Only recipes at my skill levels</label></p>
     <h3>You can make now - ${rows.length}</h3>${rows.length ? `<div class="facts">${rows.slice(0, 60).map(x => `<span>${rIco(x.r[0])}${link('recipes', x.r[0], x.r[1])}<br><small class="muted">up to ${x.n >= 1e6 ? 'any number' : x.n} craft${x.n === 1 ? '' : 's'} - ${esc(x.r[2])}</small></span><span class="${x.p > 0 ? 'good' : 'bad'}">${x.p >= 0 ? '+' : ''}${fmt(x.p)} OC<br><small class="muted">per craft</small></span>`).join('')}</div>${rows.length > 60 ? `<p class="muted">Showing the 60 with the best profit.</p>` : ''}` : '<p class="muted">Nothing yet.</p>'}
     <h3>One ingredient short - ${near.length}</h3>${near.length ? `<div class="facts">${near.slice(0, 40).map(x => `<span>${rIco(x.r[0])}${link('recipes', x.r[0], x.r[1])}</span><span><small class="muted">needs ${num(x.miss[1])} more</small> ${il(x.miss[0])}</span>`).join('')}</div>` : '<p class="muted">None.</p>'}</div>`;
+};
+
+// ---------- Best alcohol: each good drink traced back to the crops it is made from, priced at the quality your levels give ----------
+// Quality carries down the chain (the game's CraftingBase.GetQualityFactor): crop -> mash -> wine -> spirit. The water you mash with multiplies it too.
+const ALC_WATER = [['1', 'Clean water', 1], ['2', 'Pure water', 2], ['3', 'Spring water', 2.75], ['0', 'Dirty water', 0.65]];
+const ALC_MADE = new Set(['Mashing', 'Fermenter', 'Distillery', 'Malting']);
+const ALC_YEAST = new Set([17310, 19670]), ALC_WATERID = 14880;
+let alcOpt = lsGet('obs-alc', { w: '1', sort: 'harvest', all: false });
+const clampQ = q => Math.max(0.05, Math.min(2, q));
+// How to get one unit of an item: grow it, make it, or buy it. crops = units of each crop needed per unit (fail losses counted).
+function alcRoute(id, water, seen) {
+  if (seen.has(id)) return null;
+  seen = new Set(seen).add(id);
+  const it = DB.items[id]; if (!it) return null;
+  const found = [];
+  for (const rid of X.makes[id] || []) {
+    const r = X.R[rid], out = r[8].find(x => x[0] === id); if (!out) continue;
+    const x = r[13] || [1, 1, 0], fail = failNow(r);
+    if (/^Grow/.test(r[2])) {   // planting: quality comes from your Farming level, not from what you plant
+      found.push({ crops: { [id]: 1 }, grow: { [id]: { rid, n: out[1] * (1 - fail) } }, buys: [], needs: { [r[3]]: r[4] || 0 }, q: hasQuality(id) ? clampQ(lvlOf(r[3]) * 0.2 * x[0] * (1 - (r[5] || 0)) * x[1]) : null });
+      continue;
+    }
+    if (!ALC_MADE.has(r[2]) || mainOut(r) !== id || fail >= 1) continue;
+    const node = { crops: {}, grow: {}, buys: [], needs: { [r[3]]: r[4] || 0 }, q: null }, qs = [];
+    let wet = 1, ok = true, watered = false;
+    for (const [iid, a] of r[7]) {
+      if (iid === ALC_WATERID) { wet = water; watered = true; continue; }
+      if (ALC_YEAST.has(iid)) continue;
+      const c = alcRoute(iid, water, seen); if (!c) { ok = false; break; }
+      const per = a / X.div(r, iid) / (out[1] * (1 - fail));
+      for (const k in c.crops) node.crops[k] = (node.crops[k] || 0) + c.crops[k] * per;
+      Object.assign(node.grow, c.grow);
+      for (const b of c.buys) if (!node.buys.includes(b)) node.buys.push(b);
+      for (const k in c.needs) node.needs[k] = Math.max(node.needs[k] || 0, c.needs[k]);
+      if (c.q != null) qs.push([c.q, isLiquid(iid) ? 1 : a]);   // the game averages per item; a liquid input counts as one
+    }
+    if (!ok) continue;
+    if (watered) qs.push([1, 1]);   // the water itself counts as a plain-quality ingredient, its kind multiplies the result
+    const avg = qs.length ? qs.reduce((a, b) => a + b[0] * b[1], 0) / qs.reduce((a, b) => a + b[1], 0) : 1;
+    if (hasQuality(id)) node.q = x[2] > 0 ? x[2] : clampQ(lvlOf(r[3]) * 0.2 * x[0] * (1 - (r[5] || 0)) * eqOf(r) * x[1] * wet * avg);
+    found.push(node);
+  }
+  for (const m of it[6] || []) { const c = alcRoute(m, water, seen); if (c) found.push(c); }   // any member of an item group will do
+  if (!found.length) return { crops: {}, grow: {}, buys: [id], needs: {}, q: hasQuality(id) ? 1 : null };
+  const units = n => Object.values(n.crops).reduce((a, b) => a + b, 0), met = n => Object.entries(n.needs).every(([k, v]) => k === 'None' || lvlOf(k) >= v);
+  return found.sort((a, b) => a.buys.length - b.buys.length || met(b) - met(a) || (b.q || 0) - (a.q || 0) || units(a) - units(b))[0];
+}
+function alcRows() {
+  const water = (ALC_WATER.find(w => w[0] === alcOpt.w) || ALC_WATER[0])[2], rows = [];
+  for (const [key, it] of Object.entries(DB.items)) {
+    const id = +key;
+    if (!it[2].includes('Alcohol') || !(alcOpt.all || it[2].includes('Alcohol Good'))) continue;
+    if (![...(X.makes[id] || [])].some(rid => ALC_MADE.has(X.R[rid][2]))) continue;
+    const n = alcRoute(id, water, new Set()); if (!n) continue;
+    const q = n.q == null ? 1 : n.q, perL = it[1] * (n.q == null ? 1 : qualityValue(q));
+    // the main crop is the one that asks for the most Farming; the others are listed as plants needed beside it
+    // one entry per plant: a juniper tree gives berries and branches, so it needs only as many trees as the scarcer of the two asks for
+    const by1 = {};
+    for (const c in n.crops) { const g = n.grow[c], units = n.crops[c], o = by1[g.rid]; if (!o || units / g.n > o.units / o.yield) by1[g.rid] = { rid: g.rid, units, yield: g.n }; }
+    const crops = Object.values(by1).sort((a, b) => (X.R[b.rid][4] || 0) - (X.R[a.rid][4] || 0) || b.units / b.yield - a.units / a.yield);
+    const main = crops[0], litres = main ? main.yield / main.units : null;
+    const short = Object.entries(n.needs).filter(([k, v]) => k !== 'None' && lvlOf(k) < v);
+    rows.push({ id, n, q, perL, crops, litres, harvest: main && !n.buys.length ? litres * perL : null, short });
+  }
+  const by = alcOpt.sort === 'litre' ? (a, b) => b.perL - a.perL : (a, b) => (b.harvest ?? -1) - (a.harvest ?? -1) || b.perL - a.perL;
+  return rows.sort(by);
+}
+EXTRA.alc = function () {
+  const rows = alcRows(), can = rows.filter(x => !x.short.length), later = rows.filter(x => x.short.length);
+  const plant = x => !x.crops.length ? 'nothing to plant' : x.crops.map((c, i) => `${i ? num(Math.ceil(c.units * x.litres / c.yield * 10) / 10) : 1}× ${link('recipes', c.rid, X.R[c.rid][1])}${(X.R[c.rid][10] || []).length ? ` (${X.R[c.rid][10].join(', ')})` : ''}`).join(' + ');
+  const row = x => `<span>${iIco(x.id)}${link('items', x.id, iname(x.id))}<br><small class="muted">Plant: ${plant(x)}${x.n.buys.length ? ' · buy ' + x.n.buys.map(b => link('items', b, iname(b))).join(', ') : ''}<br>Needs ${Object.entries(x.n.needs).filter(([k, v]) => k !== 'None' && v > 0).map(([k, v]) => `<span class="${lvlOf(k) >= v ? '' : 'bad'}">${esc(k)} ${v}</span>`).join(', ') || 'no level'}</small></span><span><b class="good">${x.harvest != null ? fmt(Math.round(x.harvest)) + ' OC' : fmt(Math.round(x.perL)) + ' OC/L'}</b><br><small class="muted">${x.harvest != null ? `${num(Math.round(x.litres * 10) / 10)} L × ${fmt(Math.round(x.perL))} OC · ` : ''}quality ${num(Math.round(x.q * 100) / 100)}</small></span>`;
+  const list = a => a.length ? `<div class="facts">${a.map(row).join('')}</div>` : '<p class="muted">None.</p>';
+  return `<div class="card"><h2>Best alcohol</h2><div class="sub">What to plant and make, at your skill levels (a skill left alone counts as level 5)</div>
+    <p><select id="alcSort" aria-label="Sort by"><option value="harvest" ${alcOpt.sort === 'harvest' ? 'selected' : ''}>Value per harvest</option><option value="litre" ${alcOpt.sort === 'litre' ? 'selected' : ''}>Value per litre</option></select> <select id="alcW" aria-label="Water you mash with">${ALC_WATER.map(w => `<option value="${w[0]}" ${alcOpt.w === w[0] ? 'selected' : ''}>${w[1]}</option>`).join('')}</select> <label><input type="checkbox" id="alcAll" ${alcOpt.all ? 'checked' : ''}> Show all alcohol, not only Alcohol Good</label> <a href="#/db/skills">Set your levels</a></p>
+    <h3>You can make now</h3>${list(can)}
+    <h3>Needs higher levels</h3>${list(later)}
+    <p class="muted">A harvest is one plant of the first crop listed, with enough of the others beside it. Values are the item's base value at the quality you would make, before shop prices. Failed crafts are counted. Yeast and water are not. Growing time is not counted.</p></div>`;
 };
 
 // --- Skill levelling guide ---
@@ -2193,6 +2272,8 @@ $('#regionTabs').addEventListener('click', e => { if (isDb() && e.target.closest
 function fallbackCopy(t, ok) { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); ok(); } catch (_) { } a.remove(); }
 document.addEventListener('change', e => { const q = e.target.closest('[data-shopset]'); if (q) { shopSet(q.dataset.shopset, q.value); if (V.sec === 'list') renderDetail(); else document.querySelectorAll('.shopwrap').forEach(w => { if (w.dataset.rid === q.dataset.shopset) w.innerHTML = shopCtl(q.dataset.shopset); }); return; }
   const bsk = e.target.closest('#bestSk'); if (bsk) { bestSk = bsk.value; renderDetail(); return; }
+  const alc = e.target.closest('#alcSort, #alcW, #alcAll');
+  if (alc) { alcOpt = { w: $('#alcW').value, sort: $('#alcSort').value, all: $('#alcAll').checked }; lsSet('obs-alc', alcOpt); renderDetail(); return; }
   const bse = e.target.closest('#bestEst'); if (bse) { bestEst = bse.checked; renderDetail(); return; }
   const sk = e.target.closest('[data-skill]'); if (sk) { setSkill(sk.dataset.skill, +sk.value); return; }
   const stn = e.target.closest('[data-station]'); if (stn) { setStation(stn.dataset.station, stn.value); return; }
