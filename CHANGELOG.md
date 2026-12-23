@@ -1,6 +1,7 @@
 # Changelog - Loot Map (in-game mod)
 
 ## Unreleased
+- **Alcohol tab** (mod, big window): the same list in game, using your live skill levels, with Craft and Find buttons.
 - **Best alcohol** (website, new Database page): every Alcohol Good drink traced back to what you plant, priced at the quality your skill levels, workstation and mash water give, split into what you can make now and what needs higher levels.
 - Haggling price settings are now on the Skill XP page with the other mod settings: Discount per level and Sell bonus per level (type them, or load them from your Haggling .cfg file or the live game). Item and recipe prices use your numbers.
 - Item pages: a Skills Pack **Haggling** switch and level above the shop lists. When on, every shop price (Where to buy, Where to sell, price by quality) counts your Haggling bonus (1.2% per level, up to 12% at level 10). It is the same setting as on the Your skills page.
