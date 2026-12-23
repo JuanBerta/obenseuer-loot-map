@@ -320,29 +320,51 @@ namespace ObenseuerLootMap
             if (shopList == null) return;
             try
             {
-                foreach (var r in shopList.raw)
-                    have[r.Key] = (Inventory.instance != null ? Mathf.FloorToInt((float)Inventory.instance.CountItemsDialogue(r.Key, false, true, -1.0, Db.IsLiquid(r.Key))) : 0) + (Db.IsLiquid(r.Key) ? 0 : BankHave(r.Key));
+                foreach (var r in shopList.raw) have[r.Key] = CountOwned(r.Key);
             }
             catch { }
         }
-        // Items stored by the Bank Inventory mod (when it is installed): read through its own counter, so its settings (stolen goods, on/off) apply.
-        static System.Reflection.MethodInfo bankCount; static bool bankLooked;
-        int BankHave(int id)
+        // The items an entry stands for: a group ("Malts", "Yeast", "Water") is filled by any of its members.
+        List<int> Members(int id)
         {
-            if (!cfgCountBank.Value) return 0;
+            var l = new List<int>();
+            if (Db.items.TryGetValue(id.ToString(), out var it) && it.Count > 6 && it[6] is JArray m) foreach (var x in m) l.Add((int)x);
+            if (l.Count == 0) l.Add(id);
+            return l;
+        }
+        // How much of an item you own (litres for a liquid): inventory and backpack, plus the Bank Inventory mod's bank.
+        int CountOwned(int id)
+        {
+            float n = 0f;
+            var bank = BankStacks();
+            foreach (int member in Members(id))
+            {
+                bool liquid = Db.IsLiquid(member) || Db.IsLiquid(id);
+                try { if (Inventory.instance != null) n += (float)Inventory.instance.CountItemsDialogue(member, false, true, -1.0, liquid); } catch { }
+                foreach (var sc in bank) { try { n += ItemOperations.GetItemAmountFromSlot(sc, member, false, true, -1, liquid); } catch { } }
+            }
+            return Mathf.FloorToInt(n + 0.001f);
+        }
+        // The bank stacks the Bank Inventory mod (when installed) would use, read through its own list so its settings (stolen goods) apply.
+        static System.Reflection.MethodInfo bankSlots; static bool bankLooked;
+        List<SlotController> BankStacks()
+        {
+            var l = new List<SlotController>();
+            if (!cfgCountBank.Value) return l;
             if (!bankLooked)
             {
                 bankLooked = true;
                 foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
                 {
-                    Type t = null; try { t = asm.GetType("BankInventoryMod.TenementFromBank", false); } catch { }
+                    Type t = null; try { t = asm.GetType("BankInventoryMod.CraftFromBank", false); } catch { }
                     if (t == null) continue;
-                    bankCount = t.GetMethod("BankCount", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+                    bankSlots = t.GetMethod("BankSlots", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
                     break;
                 }
             }
-            if (bankCount == null) return 0;
-            try { return (int)bankCount.Invoke(null, new object[] { id }); } catch { return 0; }
+            if (bankSlots == null) return l;
+            try { if (bankSlots.Invoke(null, null) is IEnumerable<SlotController> found) l.AddRange(found); } catch { }
+            return l;
         }
         int Have(int id) => have.TryGetValue(id, out var n) ? n : 0;
         List<KeyValuePair<int, int>> Missing() => shopList == null ? new List<KeyValuePair<int, int>>() : shopList.raw.Where(r => Have(r.Key) < r.Value).ToList();
@@ -573,10 +595,11 @@ namespace ObenseuerLootMap
         (float p, VendorData v) PickShop(int id, List<VendorData> vendors)
         {
             (float p, VendorData v) c = (-1f, null); float bestScore = float.MaxValue; int mode = cfgShopChoice != null ? cfgShopChoice.Value : 1;
+            foreach (int item in Members(id))
             foreach (var v in vendors)
             {
-                if (!Db.Sells(v, id)) continue;
-                var p = PayAt(v, id); int tr = Db.StockTier(v, id);
+                if (!Db.Sells(v, item)) continue;
+                var p = PayAt(v, item); int tr = Db.StockTier(v, item);
                 float sc = mode == 1 ? p : mode == 2 ? (4 - tr) * 1e6f + p : p / (tr == 3 ? 1f : tr == 2 ? 0.8f : 0.5f);
                 if (c.v == null || sc < bestScore) { c = (p, v); bestScore = sc; }
             }

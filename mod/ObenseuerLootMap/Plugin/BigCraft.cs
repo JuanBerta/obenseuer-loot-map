@@ -54,7 +54,7 @@ namespace ObenseuerLootMap
 
         int InvCount(int id)
         {
-            try { return Inventory.instance != null ? Mathf.FloorToInt((float)Inventory.instance.CountItemsDialogue(id, false, true, -1.0, Db.IsLiquid(id))) : 0; } catch { return 0; }
+            return CountOwned(id);
         }
 
         void OpenCraft(int id, string key)
@@ -90,7 +90,9 @@ namespace ObenseuerLootMap
                 float outPer = 0f;
                 foreach (JArray x in (JArray)r[5]) if ((int)x[0] == id) outPer += (float)x[1];
                 if (outPer <= 0f) outPer = 1f;
-                n.crafts = Mathf.Max(1, Mathf.CeilToInt(need / outPer - 0.001f));
+                // below the top item, only craft what you don't already own
+                float make = forceKey == null ? Mathf.Max(0f, need - n.have) : need;
+                n.crafts = Mathf.Max(1, Mathf.CeilToInt(make / outPer - 0.001f));
                 n.how = "craft"; n.recipe = (string)r[0]; n.station = (string)r[1]; n.made = n.crafts * outPer;
                 var next = new HashSet<int>(path) { id };
                 bool ammo = r.Count > 10 && Convert.ToInt32(r[10]) == 1;
@@ -176,6 +178,20 @@ namespace ObenseuerLootMap
             sb.AppendLine("Needs:");
             foreach (var kv in craftRaw) sb.AppendLine("  " + Mathf.CeilToInt(kv.Value - 0.001f) + "× " + Db.AmtName(kv.Key));
             return sb.ToString();
+        }
+
+        string saleText, saleSig; float saleAt;
+        // What the shops pay for the result: the Profit finder's own figure (your quality, the best buyer, the chosen bottle), not the plain base value.
+        string SaleText()
+        {
+            string sig = craftKey + "|" + craftQty;
+            if (saleText != null && sig == saleSig && Time.unscaledTime - saleAt < 1f) return saleText;
+            saleSig = sig; saleAt = Time.unscaledTime;
+            TradeRow row = null;
+            try { row = BuildTradeCore(false, craftKey).FirstOrDefault(); } catch (Exception) { }
+            return saleText = row != null && craftRoot != null
+                ? "Shops pay about  <b>" + Mathf.RoundToInt(row.rev * craftRoot.crafts) + " OC</b>"
+                : "Base value  <b>" + (Db.ValueOf(craftId) * craftQty) + " OC</b>";
         }
 
         void BigCraft()
@@ -269,7 +285,7 @@ namespace ObenseuerLootMap
             // Footer: totals and actions.
             GUILayout.BeginHorizontal(bigCard);
             GUILayout.Label("Still to buy, at the chosen shops:  <b>" + craftCost.ToString("0.#") + " OC</b>", bigWrap, GUILayout.ExpandWidth(true));
-            GUILayout.Label("Result worth about  <b>" + (Db.ValueOf(craftId) * craftQty) + " OC</b>", bigWrap, GUILayout.ExpandWidth(false));
+            GUILayout.Label(SaleText(), bigWrap, GUILayout.ExpandWidth(false));
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Shops: " + ShopChoiceLabel(), btnStyle)) NextShopChoice();
